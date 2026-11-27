@@ -123,7 +123,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Create `test/properties/stateMachine.test.ts`
   - Add file header comments for Properties 6, 7, and 8
   - **Property 6**: `fc.array(fc.oneof(fc.constant('CRON'), fc.constant('CHECKIN')))` for event sequence × `fc.integer({ min: 0, max: 100 })` for time steps → simulate tick() with arbitrary positive `msPerDay` → if final state is RELEASED assert `now >= graceStartAt + intervalDays * msPerDay`
-  - **Property 7**: same generator → collect distinct states in order → assert the sequence is a valid prefix of `['ACTIVE', 'OVERDUE', 'FINAL_REMINDER', 'GRACE', 'RELEASED']`; assert no event from RELEASED leads to a different state
+  - **Property 7**: use `fc.array(fc.oneof(fc.constant('CRON'), fc.constant('CHECKIN'), fc.constant('PING')))` for event sequence; assert (a) each CRON moves at most one step forward; (b) CHECKIN in any non-RELEASED state → ACTIVE; (c) PING in OVERDUE → ACTIVE only when recalculated due date is in the future; (d) no event from RELEASED changes state
   - **Property 8**: `fc.constantFrom('OVERDUE', 'FINAL_REMINDER', 'GRACE')` → apply CHECKIN → assert ACTIVE → apply CRON at `lastCheckinAt + intervalMs - 1` → assert still ACTIVE
   - Use `fc.assert(fc.property(...))` with at least 100 iterations for each
   - Run `npx vitest run test/properties/stateMachine.test.ts` and confirm all three properties pass
@@ -133,8 +133,8 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - **Property 6: State machine never releases early**
   - **Validates: Requirements 16.1, 11.2**
 
-- [ ] 14.2 Property 7 passes (transitions are forward-only)
-  - **Property 7: State machine transitions are forward-only**
+- [ ] 14.2 Property 7 passes (transition rules)
+  - **Property 7: State machine transition rules**
   - **Validates: Requirements 16.2**
 
 - [ ] 14.3 Property 8 passes (check-in resets machine correctly)
@@ -150,7 +150,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Trusted-contact and release-screen strings must follow the calm, kind, plain tone: portal intro, decryption complete message, share error
   - Every error string must include both what happened and what to do next, following the pattern in `ux-tone.md`. Examples:
     - `magicLinkExpired`: "This link has already been used. Request a new one from the sign-in page."
-    - `wrongPassphrase`: "Incorrect passphrase. Try again, or contact support if you have forgotten it."
+    - `wrongPassphrase`: "Incorrect passphrase. Try again. It cannot be reset — we never see it."
     - `shareInvalid`: "That share does not look right. Check for missing characters and re-enter it."
     - `shareDeliveryFailed`: "The share email could not be delivered. Check the address and re-send from the contacts page."
     - `demoModeBlocked`: "Demo mode cannot be enabled on a vault with existing entries. Create a fresh account to try the demo."

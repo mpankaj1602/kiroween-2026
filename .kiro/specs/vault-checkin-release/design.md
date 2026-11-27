@@ -334,9 +334,13 @@ export interface ReleaseLink {
 
 ---
 
-### Property 7: State machine transitions are forward-only
+### Property 7: State machine transition rules
 
-*For any* valid event sequence, the sequence of distinct states visited by the state machine is a subsequence of [ACTIVE, OVERDUE, FINAL_REMINDER, GRACE, RELEASED] in that order. Once in RELEASED, no event produces a different state.
+*For any* valid event sequence applied to the state machine:
+(a) each CRON event moves the machine at most one step forward in the sequence [ACTIVE, OVERDUE, FINAL_REMINDER, GRACE, RELEASED];
+(b) a CHECKIN event in any non-RELEASED state moves the machine to ACTIVE regardless of the current state;
+(c) a PING event in OVERDUE moves the machine to ACTIVE if and only if the recalculated due date (max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2 × interval)) + interval) is in the future; in all other non-RELEASED states a PING changes nothing;
+(d) once the machine is in RELEASED, no event produces any state change.
 
 **Validates: Requirements 16.2**
 
@@ -435,7 +439,7 @@ Property-based tests live in `test/properties/`. Each test file uses `fc.assert(
 
 - Uses `src/shared/stateMachine.ts`, which is a **pure function** `tick(state: CheckInState, event: Event, now: number, msPerDay: number): CheckInState`. No I/O; no Resend calls; safe for 100 iterations.
 - **Property 6** — `fc.array(fc.oneof(fc.constant('CRON'), fc.constant('CHECKIN')))` for event sequence; `fc.integer({min:0, max:100})` for time steps. Simulate, record each `state.releasedAt`. Assert if `state === 'RELEASED'` then `now >= state.graceStartAt + state.intervalDays * msPerDay`.
-- **Property 7** — Same generator. Collect the state after each event. Assert the resulting state sequence is a valid prefix of the forward order; assert no event causes a transition away from RELEASED.
+- **Property 7** — Use `fc.array(fc.oneof(fc.constant('CRON'), fc.constant('CHECKIN'), fc.constant('PING')))` for event sequence. Assert: (a) each CRON advances at most one step forward; (b) CHECKIN in any non-RELEASED state produces ACTIVE; (c) PING in OVERDUE produces ACTIVE only when the recalculated due date is in the future; (d) no event from RELEASED changes state.
 - **Property 8** — `fc.constantFrom('OVERDUE', 'FINAL_REMINDER', 'GRACE')` for initial state. Apply CHECKIN. Assert ACTIVE. Apply CRON at now = lastCheckinAt + intervalMs - 1. Assert still ACTIVE.
 
 ### Integration / smoke tests
