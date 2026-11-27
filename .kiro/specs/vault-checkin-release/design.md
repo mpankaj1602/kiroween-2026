@@ -78,15 +78,16 @@ Cloudflare Cron fires the `scheduled()` handler on the configured schedule (ever
 | `crypto/entries.ts` | `encryptEntry`, `decryptEntry` (AES-GCM) |
 | `crypto/shares.ts` | `splitKey`, `combineShares` (wraps `shamir-secret-sharing`) |
 | `crypto/hex.ts` | `toHex`, `fromHex` (pure encode/decode utilities) |
+| `copy.ts` | All user-facing strings: page headings, button labels, empty-state messages, error messages (each including what happened and what to do next), input warning text, demo/judge banners, disclaimer footer summary. No string literals for user-facing text appear in components or hooks; they import from this module instead. |
 | `components/VaultEditor.tsx` | Entry list, add/edit/delete, AI flag toggle |
-| `components/InputWarning.tsx` | Pattern matcher + inline warning display |
+| `components/InputWarning.tsx` | Pattern matcher + inline warning display. Warning text sourced from `copy.ts`. |
 | `components/ContactSetup.tsx` | Contact form, threshold picker, share generation trigger |
 | `components/CheckInBanner.tsx` | Check-in due date, "Check In Now" button |
 | `components/Release/ShareCollector.tsx` | Coordinator UI: collect k shares, reconstruct, decrypt |
 | `components/Demo/Outbox.tsx` | In-app email outbox for demo mode |
 | `components/Demo/AdvanceClock.tsx` | Manual Cron trigger button. Also drives a client-side `setInterval` that calls `POST /api/demo/advance-clock` every 2 seconds while the demo screen is mounted, so the state machine advances without the presenter having to click repeatedly. The interval is cleared on unmount. |
 | `components/Disclaimer.tsx` | Full disclaimer modal (first session) + persistent footer |
-| `hooks/useVaultKey.ts` | Session-scoped Vault_Key state; passphrase prompt on mount |
+| `hooks/useVaultKey.ts` | Session-scoped Vault_Key state; passphrase prompt on mount. Error messages sourced from `copy.ts`. |
 
 ### Shared (src/shared/)
 
@@ -350,6 +351,8 @@ export interface ReleaseLink {
 ---
 
 ## Error Handling
+
+All user-facing error strings are defined in `src/client/copy.ts`; components and hooks import them rather than embedding string literals.
 
 ### Authentication errors
 

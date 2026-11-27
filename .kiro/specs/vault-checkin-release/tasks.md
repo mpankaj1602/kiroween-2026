@@ -155,6 +155,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Create `src/worker/routes/auth.ts` with two routes:
     - `POST /api/auth/request-link`: validate email format → upsert `owners` row → insert `magic_links` row (token stored as SHA-256 hash only, expires 15 min) → send magic-link email via Resend wrapped in `ctx.waitUntil()` → return 200
     - `GET /api/auth/verify?token=...`: look up `magic_links` by `token_hash`; if expired or already used return 400 with the message "This link has expired or already been used. Please request a new one."; otherwise mark used, upsert `sessions` row, set the HttpOnly session cookie on `Set-Cookie`, redirect to vault editor
+  - Error response strings (`magicLinkExpired`, `sessionInvalid`) must match the strings defined in `copy.ts` so the client can surface them verbatim
   - _Requirements: 1.1–1.6_
 
 - [ ]* 17.1 Write unit tests for auth routes
@@ -259,26 +260,44 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
 - [ ] 25. Checkpoint — all backend routes complete, all tests pass
   - Run `npx vitest run` and confirm all property tests and unit tests pass. Ask the user if any test fails before proceeding.
 
-- [ ] 26. React app scaffold and vault key hook
+- [ ] 26. Create user-facing copy module
+  - Create `src/client/copy.ts` exporting a typed `COPY` object (or named exports) containing every user-facing string in the application
+  - Owner-screen strings must follow the playful-spooky ghost tone from `.kiro/steering/ux-tone.md`: empty-state messages, button labels, check-in prompts, share delivery confirmations
+  - Trusted-contact and release-screen strings must follow the calm, kind, plain tone: portal intro, decryption complete message, share error
+  - Every error string must include both what happened and what to do next, following the pattern in `ux-tone.md`. Examples:
+    - `magicLinkExpired`: "This link has already been used. Request a new one from the sign-in page."
+    - `wrongPassphrase`: "Incorrect passphrase. Try again, or contact support if you have forgotten it."
+    - `shareInvalid`: "That share does not look right. Check for missing characters and re-enter it."
+    - `shareDeliveryFailed`: "The share email could not be delivered. Check the address and re-send from the contacts page."
+    - `demoModeBlocked`: "Demo mode cannot be enabled on a vault with existing entries. Create a fresh account to try the demo."
+    - `checkinLinkExpired`: "This check-in link has expired. No check-in was recorded. Use the Check In Now button in the app instead."
+    - `vaultNotReleased`: "The vault has not been released yet. You will receive an email when it is ready."
+    - `decryptionFailed`: "Decryption failed. One or more shares may be incorrect. Check each share and try again."
+  - Include empty-state copy for the vault editor (ghost-guided), the demo outbox, and the contacts list
+  - _Requirements: 1.3, 4.2, 5.6, 6.6, 7.4, 9.3, 12.2, 13.4, 13.7, 18.4_
+
+- [ ] 27. React app scaffold and vault key hook
   - Create `src/client/main.tsx` mounting the React root with React Router
   - Create `src/client/hooks/useVaultKey.ts`: session-scoped state holding the `CryptoKey`; on mount, fetch wrapped key + salt from `/api/settings/vault-key`; prompt owner for passphrase; call `unwrapVaultKey`; on success store key in state; on failure display "Incorrect passphrase. Please try again." and re-prompt; discard key on unmount (session end)
+  - Import error messages (`wrongPassphrase`) from `copy.ts`
   - Set up React Router routes: `/` (sign-in), `/vault` (vault editor, authenticated), `/checkin/verify` (check-in link handler), `/release` (release portal), `/demo` (judge demo), `/demo/outbox` (demo outbox)
   - _Requirements: 5.4–5.6, 7.1–7.5_
 
-- [ ] 27. Disclaimer components
+- [ ] 28. Disclaimer components
   - Create `src/client/components/Disclaimer.tsx` with:
     - Full-screen modal on first sign-in: render `DISCLAIMER.md` content; require explicit acknowledgement button click; call `PUT /api/settings/disclaimer-ack` on acknowledge; block vault editor until acknowledged
     - Persistent non-dismissible footer: shown on every vault editor page after first ack; displays disclaimer summary with link to full text
     - First-save session reminder: non-blocking modal shown once per session before first entry save; links to full disclaimer
   - _Requirements: 2.1–2.4_
 
-- [ ] 28. Input warning component
+- [ ] 29. Input warning component
   - Create `src/client/components/InputWarning.tsx` accepting `value: string` prop; call `detectSensitivePattern(value)` from `src/shared/patterns.ts` on each render; if a match is returned render the inline, non-blocking warning: "This looks like [category]. Last Will.exe is not a secure credential store — see the disclaimer before saving."
   - The warning must disappear when the field value no longer matches any pattern
   - Pattern evaluation is purely client-side; no data is sent to the server
+  - Import the input warning string template from `copy.ts` rather than embedding the string literal in the component
   - _Requirements: 4.1–4.5_
 
-- [ ] 29. Vault editor component
+- [ ] 30. Vault editor component
   - Create `src/client/components/VaultEditor.tsx`:
     - Fetch and decrypt all entries on mount using `decryptEntry` with the vault key from `useVaultKey`
     - Support creating, editing, and deleting entries of the four types (letter, account, wish, contact)
@@ -289,7 +308,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
     - Enforce disclaimer first-save reminder via `Disclaimer.tsx`
   - _Requirements: 2.3, 3.1–3.7, 4.1–4.5, 17.4_
 
-- [ ] 30. Contact setup component
+- [ ] 31. Contact setup component
   - Create `src/client/components/ContactSetup.tsx`:
     - Form to add/remove contacts (3–5), set threshold k (2 ≤ k ≤ n)
     - On confirm: call `splitKey(vaultKey bytes, n, k)` → encrypt each share with vault key via `encryptEntry` → POST contacts + encrypted shares to `/api/contacts` → browser polls delivery status
@@ -298,28 +317,29 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
     - On contact list or threshold change: regenerate vault key → re-encrypt all entries → re-split → re-wrap → upload; warn owner before proceeding
   - _Requirements: 6.1–6.8_
 
-- [ ] 31. Check-in banner component
+- [ ] 32. Check-in banner component
   - Create `src/client/components/CheckInBanner.tsx`:
     - Fetch current check-in state from the server; display next check-in due date
     - Render "Check In Now" button; on click POST `/api/checkin`; show confirmation
     - If state is OVERDUE, FINAL_REMINDER, or GRACE: display a prominent warning and countdown
   - _Requirements: 9.4, 10.1–10.6_
 
-- [ ] 32. Release portal component
+- [ ] 33. Release portal component
   - Create `src/client/components/Release/ShareCollector.tsx`:
     - On load, verify the release link token via `GET /api/release/verify`; if not RELEASED show "The vault has not been released." error page
     - Display the owner's share to the visiting contact (from their release email) so they can copy it to the coordinator
     - Coordinator UI: collect k share strings (typed or pasted); call `combineShares` → `unwrapVaultKey` → `decryptEntry` for each ciphertext blob → display decrypted vault contents
     - Plaintext never sent to server during reconstruction
+    - Import all portal strings (intro, share error, decryption complete, vault-not-released error) from `copy.ts`
   - _Requirements: 12.1–12.6_
 
-- [ ] 33. Demo mode components
+- [ ] 34. Demo mode components
   - Create `src/client/components/Demo/Outbox.tsx`: fetch and display `demo_outbox` rows ordered by newest first; show recipient, subject, and full body for each; auto-refresh every 2 seconds while mounted
   - Create `src/client/components/Demo/AdvanceClock.tsx`: render "Advance Clock" button; on mount start a `setInterval` calling `POST /api/demo/advance-clock` every 2 seconds; clear interval on unmount; the button also fires the call immediately on click
   - Add demo mode banner: persistent "DEMO MODE — time is compressed" banner on every screen when `owner.demo_mode = 1`
   - _Requirements: 13.1–13.6_
 
-- [ ] 34. Judge demo flow
+- [ ] 35. Judge demo flow
   - Add "Try the demo" button to the sign-in page alongside the magic-link form
   - On click: call `POST /api/demo/create` → receive `ownerId` and `demoPassphrase`
   - Browser-side seeding (all in the browser, never plaintext to server):
@@ -330,18 +350,18 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Display vault passphrase prominently: "Vault passphrase: demo-passphrase"
   - _Requirements: 18.1–18.7_
 
-- [ ] 35. Checkpoint — full application wired, manual smoke test
+- [ ] 36. Checkpoint — full application wired, manual smoke test
   - Run `npx vitest run` and confirm all tests pass
   - Start `npx wrangler dev` locally and manually verify: sign-in flow, vault add/edit/delete, disclaimer modal + footer, input warnings, contact setup, check-in button, demo mode advance clock, outbox, judge demo seeding. Ask the user if any issue arises before proceeding.
 
-- [ ] 36. Cloudflare deployment configuration
+- [ ] 37. Cloudflare deployment configuration
   - Verify `wrangler.toml` has correct Worker name, D1 database binding name `DB`, Cron schedule `0 * * * *`, and `[site]` or `[assets]` block pointing at the Vite build output directory
   - Add a `build` script in `package.json` that runs `vite build` before `wrangler deploy`
   - Document `npx wrangler secret put RESEND_API_KEY` and any other required secrets in `README.md`
   - Confirm `.kiro/` is NOT in `.gitignore` (judging requirement)
   - _Requirements: 1.1 (Resend delivery SLA), 8.4 (Cron schedule)_
 
-- [ ] 37. Final checkpoint — deploy and verify live URL
+- [ ] 38. Final checkpoint — deploy and verify live URL
   - Run `npx vitest run` one last time; confirm all tests pass
   - Run `npm run build && npx wrangler deploy` and confirm the Worker deploys without errors
   - Verify the live URL is accessible and the judge demo flow works end-to-end. Ask the user if any deployment issue arises.
@@ -350,7 +370,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
 
 - Sub-tasks marked with `*` are optional for a faster MVP build, but the three property test files (tasks 7, 9, 12, 13) are a judging criterion and SHOULD be completed
 - Each task references specific requirements for traceability
-- Checkpoints (tasks 14, 25, 35, 37) validate incremental progress before moving to the next phase
+- Checkpoints (tasks 14, 25, 36, 38) validate incremental progress before moving to the next phase
 - The `tick()` function in `src/shared/stateMachine.ts` is intentionally pure (no I/O) so property tests can run 100+ iterations without hitting network or database
 - All email sends in both request handlers and the `scheduled()` handler MUST be wrapped in `ctx.waitUntil()` to prevent dropped emails on early isolate termination
 - The judge demo seeding path runs entirely in the browser; the server never sees the vault key, the passphrase, or any plaintext entry
@@ -376,13 +396,13 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
     { "id": 13, "tasks": ["21.1", "22.1"] },
     { "id": 14, "tasks": ["23.1", "24.1"] },
     { "id": 15, "tasks": ["25"] },
-    { "id": 16, "tasks": ["26", "27", "28"] },
-    { "id": 17, "tasks": ["29", "30", "31"] },
-    { "id": 18, "tasks": ["32", "33"] },
-    { "id": 19, "tasks": ["34"] },
-    { "id": 20, "tasks": ["35"] },
-    { "id": 21, "tasks": ["36"] },
-    { "id": 22, "tasks": ["37"] }
+    { "id": 16, "tasks": ["26", "27", "28", "29"] },
+    { "id": 17, "tasks": ["30", "31", "32"] },
+    { "id": 18, "tasks": ["33", "34"] },
+    { "id": 19, "tasks": ["35"] },
+    { "id": 20, "tasks": ["36"] },
+    { "id": 21, "tasks": ["37"] },
+    { "id": 22, "tasks": ["38"] }
   ]
 }
 ```
