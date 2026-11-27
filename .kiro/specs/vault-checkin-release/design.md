@@ -67,7 +67,7 @@ Cloudflare Cron fires the `scheduled()` handler on the configured schedule (ever
 | `routes/demo.ts` | `POST /api/demo/create`, `POST /api/demo/advance-clock`. `POST /api/demo/advance-clock` calls `tick()` for the requesting owner immediately with `msPerDay = 1_000`, persists the new state, and dispatches any resulting emails to the demo outbox — all within the request handler using `ctx.waitUntil()`. It does not wait for the hourly Cron. |
 | `routes/settings.ts` | Interval config, passphrase-wrapped key storage |
 | `jobs/stateMachine.ts` | Pure state-transition logic called by `scheduled()` |
-| `jobs/emailDispatch.ts` | Resend wrapper; in demo mode writes to D1 outbox table. All calls are wrapped in `ctx.waitUntil()` by the caller. |
+| `routes/ping.ts` | `POST /api/ping/:token` (session-free); rate-limit: ignore pings within 60 min; records `lastPingAt`; handles rotation and revocation |
 | `lib/tokens.ts` | Cryptographically random token generation + SHA-256 hashing |
 
 ### Client (src/client/)
@@ -83,6 +83,7 @@ Cloudflare Cron fires the `scheduled()` handler on the configured schedule (ever
 | `components/InputWarning.tsx` | Pattern matcher + inline warning display. Warning text sourced from `copy.ts`. |
 | `components/ContactSetup.tsx` | Contact form, threshold picker, share generation trigger |
 | `components/CheckInBanner.tsx` | Check-in due date, "Check In Now" button |
+| `components/CheckIn/PingPanel.tsx` | Proof-of-life ping URL display (session-only, never re-fetched), last ping time, cap-date message, copy button, demo "Simulate ping" button; all strings from `copy.ts` |
 | `components/Release/ShareCollector.tsx` | Coordinator UI: collect k shares, reconstruct, decrypt |
 | `components/Demo/Outbox.tsx` | In-app email outbox for demo mode |
 | `components/Demo/AdvanceClock.tsx` | Manual Cron trigger button. Also drives a client-side `setInterval` that calls `POST /api/demo/advance-clock` every 2 seconds while the demo screen is mounted, so the state machine advances without the presenter having to click repeatedly. The interval is cleared on unmount. |
@@ -95,7 +96,7 @@ Cloudflare Cron fires the `scheduled()` handler on the configured schedule (ever
 |---|---|
 | `types.ts` | Shared TypeScript interfaces: `Owner`, `VaultEntry`, `Contact`, `CheckInState`, `StateMachineState` enum |
 | `patterns.ts` | Six pattern-matching regexes for sensitive-data detection (client-side only; the server never receives plaintext, so server-side validation is not applicable) |
-| `stateMachine.ts` | **Pure** state-transition function `tick(state, event, now, msPerDay)` (no I/O); imported by worker job and by test suite. `msPerDay` is `86_400_000` in production and `1_000` in demo mode (1 second represents one day). The Cron job passes the value derived from the owner's `demo_mode` flag. Property tests pass arbitrary positive values to exercise the arithmetic independently of wall-clock time. |
+| `stateMachine.ts` | **Pure** state-transition function `tick(state, event, now, msPerDay)` (no I/O); imported by worker job and by test suite. `msPerDay` is `86_400_000` in production and `1_000` in demo mode (1 second represents one day). The Cron job passes the value derived from the owner's `demo_mode` flag. Property tests pass arbitrary positive values to exercise the arithmetic independently of wall-clock time. Event union: `'CRON' | 'CHECKIN' | 'PING'`. PING event behaviour: in ACTIVE, records `lastPingAt` and recalculates due date using `max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2 × interval)) + interval` without changing state; in OVERDUE, recalculates due date and transitions to ACTIVE only if the result is in the future; in FINAL_REMINDER, GRACE, or RELEASED, PING has no effect. |
 
 ---
 
@@ -115,6 +116,8 @@ CREATE TABLE owners (
   threshold_k                 INTEGER,                   -- Shamir threshold k; NULL until contacts configured
   demo_mode                   INTEGER NOT NULL DEFAULT 0, -- 0=off, 1=on
   disclaimer_acknowledged_at  INTEGER,                   -- Unix epoch ms; NULL until owner acknowledges
+  ping_token_hash             TEXT UNIQUE,               -- SHA-256(Ping_Token), hex-encoded; NULL until owner generates a ping token
+  last_ping_at                INTEGER,                   -- Unix epoch ms; NULL until first ping received
   created_at                  INTEGER NOT NULL,          -- Unix epoch ms
   updated_at                  INTEGER NOT NULL
 );
@@ -173,7 +176,8 @@ CREATE TABLE checkin_state (
   overdue_at          INTEGER,               -- when first reminder was sent
   final_reminder_at   INTEGER,               -- when second reminder was sent
   grace_start_at      INTEGER,               -- when GRACE was entered
-  released_at         INTEGER                -- when RELEASED was entered
+  released_at         INTEGER,               -- when RELEASED was entered
+  last_ping_at        INTEGER                -- Unix epoch ms of most recent valid Proof_Of_Life_Ping; NULL until first ping
 );
 
 -- Check-in link tokens
@@ -234,6 +238,8 @@ export interface Owner {
   thresholdK: number | null;
   demoMode: boolean;
   disclaimerAcknowledgedAt: number | null;
+  pingTokenHash: string | null;
+  lastPingAt: number | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -247,6 +253,7 @@ export interface CheckInState {
   finalReminderAt: number | null;
   graceStartAt: number | null;
   releasedAt: number | null;
+  lastPingAt: number | null;   // Unix epoch ms of most recent valid Proof_Of_Life_Ping; NULL until first ping
 }
 
 export interface VaultEntry {
@@ -354,6 +361,22 @@ export interface ReleaseLink {
 
 ---
 
+### Property 9: Pings never trigger or hasten release
+
+*For any* event sequence containing CRON, CHECKIN, and PING events, if the machine reaches RELEASED at time t, then the same sequence with all PING events removed reaches RELEASED by time t (pings cannot accelerate release).
+
+**Validates: Requirements 19.4, 19.5, 19.6**
+
+---
+
+### Property 10: Passive extension is bounded
+
+*For any* event sequence of only CRON and PING events after the last CHECKIN, the machine enters OVERDUE no later than `lastCheckinAt + 3 × interval + 1 Cron step` (the cap holds).
+
+**Validates: Requirements 19.3**
+
+---
+
 ## Error Handling
 
 All user-facing error strings are defined in `src/client/copy.ts`; components and hooks import them rather than embedding string literals.
@@ -435,12 +458,16 @@ Property-based tests live in `test/properties/`. Each test file uses `fc.assert(
 // Feature: vault-checkin-release, Property 6: State machine never releases early
 // Feature: vault-checkin-release, Property 7: State machine transitions are forward-only
 // Feature: vault-checkin-release, Property 8: Check-in resets machine correctly
+// Feature: vault-checkin-release, Property 9: Pings never trigger or hasten release
+// Feature: vault-checkin-release, Property 10: Passive extension is bounded
 ```
 
 - Uses `src/shared/stateMachine.ts`, which is a **pure function** `tick(state: CheckInState, event: Event, now: number, msPerDay: number): CheckInState`. No I/O; no Resend calls; safe for 100 iterations.
-- **Property 6** — `fc.array(fc.oneof(fc.constant('CRON'), fc.constant('CHECKIN')))` for event sequence; `fc.integer({min:0, max:100})` for time steps. Simulate, record each `state.releasedAt`. Assert if `state === 'RELEASED'` then `now >= state.graceStartAt + state.intervalDays * msPerDay`.
+- **Property 6** — `fc.array(fc.oneof(fc.constant('CRON'), fc.constant('CHECKIN'), fc.constant('PING')))` for event sequence; `fc.integer({min:0, max:100})` for time steps. Simulate, record each `state.releasedAt`. Assert if `state === 'RELEASED'` then `now >= state.graceStartAt + state.intervalDays * msPerDay`.
 - **Property 7** — Use `fc.array(fc.oneof(fc.constant('CRON'), fc.constant('CHECKIN'), fc.constant('PING')))` for event sequence. Assert: (a) each CRON advances at most one step forward; (b) CHECKIN in any non-RELEASED state produces ACTIVE; (c) PING in OVERDUE produces ACTIVE only when the recalculated due date is in the future; (d) no event from RELEASED changes state.
 - **Property 8** — `fc.constantFrom('OVERDUE', 'FINAL_REMINDER', 'GRACE')` for initial state. Apply CHECKIN. Assert ACTIVE. Apply CRON at now = lastCheckinAt + intervalMs - 1. Assert still ACTIVE.
+- **Property 9** — Generate a CRON/CHECKIN/PING event sequence. Run the simulation once with all events (recording RELEASED time `t_ping`). Run again with all PING events removed (recording RELEASED time `t_no_ping`). Assert if the machine reached RELEASED in the ping run then `t_ping >= t_no_ping` (pings cannot accelerate release).
+- **Property 10** — Generate CRON+PING-only event sequences with a fixed `lastCheckinAt`. Assert that OVERDUE is entered at a simulated time no later than `lastCheckinAt + 3 × interval + 1 Cron step` (the passive cap holds regardless of ping frequency).
 
 ### Integration / smoke tests
 
