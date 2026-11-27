@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Spec Task Journal",
+      "trigger": "PostTaskExec",
+      "description": "After each spec task completes, appends a journal entry (date, task name, Kiro features used, notes) to docs/kiro-journal.md",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task just finished. Append exactly one line to docs/kiro-journal.md (create the file if it doesn't exist) in this format:\n\n`YYYY-MM-DD | <task name> | features: <comma-separated list of Kiro features actually used from: spec, steering, hook, MCP> | <one sentence of anything notable, or \"nothing notable\">`\n\nDerive the task name from the task that just completed. List only the Kiro features that were genuinely used during this task. Do not add headers, blank lines, or any other content \u2014 just the single appended line."
+      },
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run property-based tests on crypto/stateMachine save",
+      "trigger": "PostFileSave",
+      "description": "When a file in src/client/crypto/ or src/shared/stateMachine.ts is saved, run the property-based tests in test/properties/ and report any failure.",
+      "matcher": "src/client/crypto/|src/shared/stateMachine\\.ts",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run test/properties",
+        "timeout": 120
+      },
+      "enabled": true
+    }
+  ]
+}
