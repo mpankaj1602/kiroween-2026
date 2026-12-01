@@ -2,3 +2,4 @@
 2026-12-01 | Cloudflare deployment — hello-world Worker | features: spec, steering | Registered workers.dev subdomain lastwill-exe via API; deployed https://last-will-exe.lastwill-exe.workers.dev.
 2026-12-01 | D1 database schema migration | features: spec, steering | Applied to local and remote D1; added three owner_id indexes.
 2026-12-01 | Shared TypeScript types | features: spec, steering | lastPingAt only on CheckInState.
+2026-12-01 | Pure state machine | features: spec, steering | Added dueAt and pingIgnoreWindowMs helpers (msPerDay/24).
