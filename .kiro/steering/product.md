@@ -14,14 +14,23 @@ Users check in on a schedule. If check-ins stop, encrypted instructions — pass
 - **Centrepiece of the pitch**: the AI executor that guides the family, not the cryptography itself.
 - **Target audience**: anyone who wants to protect their family from account lockout and unclear instructions after death; especially relevant for solo-dwellers and digital-first people.
 
-## Timeline (today: Nov 27, ~7 days remaining)
+## Timeline (today: Dec 1, 3 days remaining)
 
 | By | Goal |
 |---|---|
-| Dec 1 | Core features complete (vault, check-in, release flow, AI executor) |
-| Dec 2 | Polish: UI, edge cases, disclaimer flow, input warnings |
-| Dec 3 | Demo video recorded, write-up drafted |
+| Dec 2 (end) | Spec 1 built (vault, check-in, release flow, proof-of-life ping) |
+| Dec 3 | Spec 2 built (AI executor, Calavera check-ins, Death Drill, "Before I die" list) |
+| Dec 3–4 | Demo video and write-up |
 | Dec 4 AM PT | Submit |
+
+## Signature features
+
+- **Proof-of-life ping** (spec 1): a secret URL a phone or browser can call to extend the check-in deadline passively, capped so the owner must still check in personally.
+- **Calavera check-ins** (spec 2): every check-in returns a short satirical mock-epitaph about the owner, in the Día de Muertos *calavera literaria* tradition, credited in the UI. It teases and is never cruel. Owner screens only, never contact or release screens. Build a template bank in `copy.ts` first, with AI as the upgrade.
+- **Death Drill** (spec 2): the executor rehearses the owner's death now, using only shareable entries. The output is a day-by-day story of what the family would struggle with, plus a gap list. It shares one engine with the real executor mode, and falls back to a rule-based checklist without AI.
+- **"Before I die I want to…" list** (spec 2): a few owner-only personal goals, not part of the will, with done ticks and "days since you wrote it". Calaveras tease about unfinished items, and the drill ends with what the owner never got to do. The AI sees an item only if the owner ticks "AI may use this".
+
+**Out of scope:** journaling, daily quotes, reading other apps' data, native apps.
 
 ## Hackathon constraints
 
