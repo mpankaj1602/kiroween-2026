@@ -14,16 +14,41 @@ Tick items off as they are done.
 
 ## Now: before running the first spec's tasks
 
-- [ ] Hook: on save of crypto files, run the property-based tests.
-- [ ] Hook: when a spec task completes, append a line to `docs/kiro-journal.md` (feeds the Kiro write-up).
-- [ ] MCP: add the Cloudflare docs server (`https://docs.mcp.cloudflare.com/mcp`) so Kiro checks current
+- [x] Hook: on save of crypto files, run the property-based tests.
+- [x] Hook: when a spec task completes, append a line to `docs/kiro-journal.md` (feeds the Kiro write-up).
+- [x] MCP: add the Cloudflare docs server (`https://docs.mcp.cloudflare.com/mcp`) so Kiro checks current
       Workers/D1/Wrangler APIs instead of guessing.
-- [ ] Steering `ux-tone.md`: owner side playful-spooky; trusted-contact/release side calm and kind;
+- [x] Steering `ux-tone.md`: owner side playful-spooky; trusted-contact/release side calm and kind;
       every error message says what to do next; all user-facing text lives in one copy module.
-- [ ] Open-source licence file (MIT) so GitHub shows it in the About section.
+- [x] Open-source licence file (MIT) so GitHub shows it in the About section.
+- [ ] Spec 1: add the **proof-of-life ping** (decided Nov 27) before its tasks run, because it changes the
+      state machine. A secret per-owner URL that any phone automation can call (for example "when I open
+      an app I use daily"), so check-ins happen without effort. Guardrails: a ping can only postpone,
+      never trigger or hasten release; pings stop counting from FINAL_REMINDER on; pings can extend the
+      deadline by at most 2 intervals past the last real check-in; token stored hashed, rotatable, POST only.
+      Why not read streaks from other apps directly: no official APIs (unofficial ones break and may breach
+      terms), and on-device usage data needs a native app. Google's Inactive Account Manager uses the same
+      idea (sign-ins, Gmail use, Android check-ins as activity signals).
+- [ ] Task 2 (hello-world deploy) needs a free Cloudflare account and `npx wrangler login` from the user.
 
 ## Before spec 2 (AI executor)
 
+- [x] Decided Nov 27 (the plain "dead man's switch + AI executor" already exists on Devpost — Last Safe,
+      DeadVault, Lifeline, Passage — so it is the idea other AI-assisted builders converge on). Spec 2 scope:
+  - **Death Drill:** the executor rehearses your death with you now, using only shareable entries, and
+    narrates what your family would struggle with day by day. One AI engine, two modes: drill now, real
+    executor after release. Without AI: a rule-based gap checklist.
+  - **Calavera check-ins:** each check-in returns a short satirical mock-epitaph about the owner, in the
+    Día de Muertos tradition (credited in the UI). Owner screens only, never on contact or release screens.
+    Without AI: a template bank in `copy.ts`. Build the templates first so it ships even if AI slips.
+  - **"Before I die I want to…" line:** a short personal bucket list (owner-only, not part of the will).
+    Calaveras tease you about unfinished items; the Death Drill ends with what you never got to do.
+    Just "done" ticks and "days since you wrote it": no planner, no daily tracking.
+    Spec 2 design must decide what text the AI may see (opt-in per item; data-policy.md applies).
+- [x] Rejected for this hackathon (to ROADMAP.md): wind-down journal, daily quotes, reading streaks from
+      other apps' APIs, native app with on-device usage signals. Reason: second products dilute the
+      30-second pitch, journals hold sensitive data the vault is not for, quotes are the generic default,
+      and notes/task apps won nothing in the Meta VR 2025 data.
 - [ ] Pick one specific community for the pitch and demo data (product.md currently says "anyone").
       Candidate: families split across countries — the executor guides relatives in their own language.
 - [ ] Judge demo sample entries tell that persona's story.
