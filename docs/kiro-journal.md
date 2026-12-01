@@ -12,3 +12,4 @@
 2026-12-01 | Crypto utility — entry encryption/decryption | features: spec, steering | nothing notable
 2026-12-01 | Property tests for encryption | features: spec, steering | Properties 4, 5 pass (100 runs each).
 2026-12-01 | Property tests for state machine | features: spec, steering | Properties 6-10 pass; repaired a corrupted stateMachine.ts doc comment that broke parsing.
+2026-12-01 | Checkpoint — all property tests green | features: spec, steering | 11/11 tests pass; fixed corrupted types.ts, tsconfig for TS 7, BufferSource typing; tsc clean.

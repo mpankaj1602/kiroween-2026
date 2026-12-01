@@ -29,7 +29,11 @@ export interface CheckInState {
   intervalDays: number; // 7 | 14 | 30 | 60 | 90
   lastCheckinAt: number; // Unix epoch ms
   overdueAt: number | null;
-  finalReminderAt: number | null  finalReminderAt: number | null  finalReminderAt: number | null  finalReminderAt: number | null  finalReminderAt: number | null  finalReminderAt: number | null  fit: number | null;
+  finalReminderAt: number | null;
+  graceStartAt: number | null;
+  releasedAt: number | null;
+  /** Unix epoch ms of the most recent valid Proof_Of_Life_Ping; null until first ping. */
+  lastPingAt: number | null;
 }
 
 export interface VaultEntry {

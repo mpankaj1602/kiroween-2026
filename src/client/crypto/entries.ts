@@ -9,6 +9,6 @@ export async function encryptEntry(
 
 /** Rejects (no partial plaintext) if authentication fails. */
 export async function decryptEntry(ciphertext: Uint8Array, iv: Uint8Array, vaultKey: CryptoKey): Promise<string> {
-  const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, vaultKey, ciphertext);
+  const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(iv) }, vaultKey, new Uint8Array(ciphertext));
   return new TextDecoder().decode(buf);
 }

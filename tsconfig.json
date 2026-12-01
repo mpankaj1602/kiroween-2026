@@ -9,11 +9,10 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["@cloudflare/workers-types", "node"],
-    "baseUrl": ".",
     "paths": {
-      "@worker/*": ["src/worker/*"],
-      "@client/*": ["src/client/*"],
-      "@shared/*": ["src/shared/*"]
+      "@worker/*": ["./src/worker/*"],
+      "@client/*": ["./src/client/*"],
+      "@shared/*": ["./src/shared/*"]
     }
   },
   "include": ["src", "test", "vite.config.ts"]
