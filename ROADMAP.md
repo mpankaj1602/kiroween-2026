@@ -26,3 +26,7 @@ Features and decisions deferred from the hackathon build because they require st
 - Account deletion and vault wipe flow with certificate of deletion.
 - Native mobile app (iOS / Android) for check-in notifications.
 - Per-device share submission for release (each Trusted_Contact enters their own share on their own device; the browser aggregates shares without a single coordinator). Current implementation requires one coordinator to collect all k shares manually.
+- **Wind-down journal.** A private journal that feeds the executor and the release letters. Deferred: needs a decision on what it may store and whether the AI may read it.
+- **Daily quotes.** A daily memento-mori quote on the check-in screen. Deferred: not core to the hackathon story.
+- **Native app with on-device usage signals.** A native app that uses on-device usage signals as passive liveness (replacing the ping URL). Needs privacy and platform-permission review.
+- **Living wake.** Friends write your eulogy now, while you are alive, and it is held for release. Needs consent design for contributors (their data) and moderation.
