@@ -2,12 +2,28 @@ import type { CheckInState } from './types';
 
 export type CheckInEvent = 'CRON' | 'CHECKIN' | 'PING';
 
-/** Gap between OVERDUE -> FINAL_REMINDER and FINAL_REMINDER -> GRACE, in days. */
+/** Gap between OVERDUE to FINAL_REMINDER and FINAL_REMINDER to GRACE, in days. */
 export const REMINDER_GAP_DAYS = 2;
 
 /**
  * Next check-in due date:
- * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  * max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2  /
+ *   max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2 * interval)) + interval
+ * Passive pings can therefore extend the deadline up to lastCheckinAt + 3 * interval.
+ */
+export function dueAt(s: CheckInState, msPerDay: number): number {
+  const interval = s.intervalDays * msPerDay;
+  const pingCredit = s.lastPingAt === null ? s.lastCheckinAt : Math.min(s.lastPingAt, s.lastCheckinAt + 2 * interval);
+  return Math.max(s.lastCheckinAt, pingCredit) + interval;
+}
+
+/** Ping rate-limit window: 1 hour live, 1/24 second in demo mode (msPerDay / 24). */
+export function pingIgnoreWindowMs(msPerDay: number): number {
+  return msPerDay / 24;
+}
+
+/**
+ * Pure state transition. No I/O. msPerDay is 86_400_000 live and 1_000 in demo mode.
+ */
 export function tick(state: CheckInState, event: CheckInEvent, now: number, msPerDay: number): CheckInState {
   const interval = state.intervalDays * msPerDay;
   const gap = REMINDER_GAP_DAYS * msPerDay;
