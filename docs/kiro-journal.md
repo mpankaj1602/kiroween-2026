@@ -5,3 +5,4 @@
 2026-12-01 | Pure state machine | features: spec, steering | Added dueAt and pingIgnoreWindowMs helpers (msPerDay/24).
 2026-12-01 | Input pattern matchers | features: spec, steering | BIP-39 wordlist embedded so seed detection is exact; client-only module.
 2026-12-01 | Crypto utility — hex encoding | features: spec, steering | nothing notable
+2026-12-01 | Property test for hex round-trip | features: spec, steering | Property 3 passes (200 runs).

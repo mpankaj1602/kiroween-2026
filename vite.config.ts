@@ -8,9 +8,9 @@ export default defineConfig({
   root: '.',
   resolve: {
     alias: {
-      '@worker': path.resolve(__dirname, 'src/worker'),
-      '@client': path.resolve(__dirname, 'src/client'),
-      '@shared': path.resolve(__dirname, 'src/shared'),
+      '@worker': path.resolve(import.meta.dirname, 'src/worker'),
+      '@client': path.resolve(import.meta.dirname, 'src/client'),
+      '@shared': path.resolve(import.meta.dirname, 'src/shared'),
     },
   },
   build: { outDir: 'dist', emptyOutDir: true },
