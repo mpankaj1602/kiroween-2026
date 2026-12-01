@@ -18,5 +18,5 @@ crons = ["0 * * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "last-will-exe"
-database_id = "REPLACE_ME"
+database_id = "a485c211-4b79-4e7e-8fe1-c1f760540727"
 migrations_dir = "migrations"

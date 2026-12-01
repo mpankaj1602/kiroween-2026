@@ -18,3 +18,16 @@ closing your accounts.
 Last Will.exe is a hackathon prototype. It is **not** a legal, financial, estate-planning or security product, and it is not a substitute for a valid will or a professional secrets manager.
 
 See [DISCLAIMER.md](DISCLAIMER.md) for the full disclaimer, including the list of data types that must never be stored in the vault, and [ROADMAP.md](ROADMAP.md) for features deferred pending security or legal review.
+
+## Deploy and secrets
+
+```bash
+npm install
+npm run build                              # vite build -> dist/
+npx wrangler d1 migrations apply last-will-exe --remote   # apply migrations/*.sql to D1
+npx wrangler deploy                        # or: npm run deploy
+npx wrangler secret put RESEND_API_KEY     # email delivery (Resend)
+npx wrangler secret put GROQ_API_KEY       # AI executor (later spec)
+```
+
+For local development put the same keys in `.dev.vars` (gitignored) and run `npx wrangler d1 migrations apply last-will-exe --local` then `npx wrangler dev`.
