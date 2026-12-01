@@ -1,0 +1,22 @@
+name = "last-will-exe"
+main = "src/worker/index.ts"
+compatibility_date = "2025-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Static frontend (Vite build output). Replaces the legacy [site] block.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Hourly Cron (state machine tick)
+[triggers]
+crons = ["0 * * * *"]
+
+# D1 database id is filled in by `wrangler d1 create` (task 2)
+[[d1_databases]]
+binding = "DB"
+database_name = "last-will-exe"
+database_id = "REPLACE_ME"
+migrations_dir = "migrations"
