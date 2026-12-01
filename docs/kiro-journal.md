@@ -6,3 +6,4 @@
 2026-12-01 | Input pattern matchers | features: spec, steering | BIP-39 wordlist embedded so seed detection is exact; client-only module.
 2026-12-01 | Crypto utility — hex encoding | features: spec, steering | nothing notable
 2026-12-01 | Property test for hex round-trip | features: spec, steering | Property 3 passes (200 runs).
+2026-12-01 | Crypto utility — Shamir secret sharing | features: spec, steering | Library is async and Uint8Array-native, so splitKey/combineShares are async and skip hex conversion.
