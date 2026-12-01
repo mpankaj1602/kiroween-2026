@@ -31,3 +31,5 @@ npx wrangler secret put GROQ_API_KEY       # AI executor (later spec)
 ```
 
 For local development put the same keys in `.dev.vars` (gitignored) and run `npx wrangler d1 migrations apply last-will-exe --local` then `npx wrangler dev`.
+
+Migrations live in `migrations/`. Apply locally with `npx wrangler d1 migrations apply last-will-exe --local`, and to production with `--remote`.
