@@ -9,3 +9,4 @@
 2026-12-01 | Crypto utility — Shamir secret sharing | features: spec, steering | Library is async and Uint8Array-native, so splitKey/combineShares are async and skip hex conversion.
 2026-12-01 | Property tests for secret sharing | features: spec, steering | Properties 1, 2 pass (100 runs each); Property 3 passed in task 8.
 2026-12-01 | Crypto utility — vault key generation and wrapping | features: spec, steering | Added exportVaultKey/importVaultKey helpers for Shamir splitting.
+2026-12-01 | Crypto utility — entry encryption/decryption | features: spec, steering | nothing notable
