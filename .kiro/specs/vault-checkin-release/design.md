@@ -67,7 +67,7 @@ Cloudflare Cron fires the `scheduled()` handler on the configured schedule (ever
 | `routes/demo.ts` | `POST /api/demo/create`, `POST /api/demo/advance-clock`. `POST /api/demo/advance-clock` calls `tick()` for the requesting owner immediately with `msPerDay = 1_000`, persists the new state, and dispatches any resulting emails to the demo outbox — all within the request handler using `ctx.waitUntil()`. It does not wait for the hourly Cron. |
 | `routes/settings.ts` | Interval config, passphrase-wrapped key storage |
 | `jobs/stateMachine.ts` | Pure state-transition logic called by `scheduled()` |
-| `routes/ping.ts` | `POST /api/ping/:token` (session-free); rate-limit: ignore pings within 60 min; records `lastPingAt`; handles rotation and revocation |
+| `routes/ping.ts` | `POST /api/ping/:token` (session-free); rate-limit: ignore pings within `msPerDay / 24` ms of the last ping (1 hour live; scales with Demo_Mode); records `lastPingAt`; handles rotation and revocation |
 | `lib/tokens.ts` | Cryptographically random token generation + SHA-256 hashing |
 
 ### Client (src/client/)
@@ -117,7 +117,6 @@ CREATE TABLE owners (
   demo_mode                   INTEGER NOT NULL DEFAULT 0, -- 0=off, 1=on
   disclaimer_acknowledged_at  INTEGER,                   -- Unix epoch ms; NULL until owner acknowledges
   ping_token_hash             TEXT UNIQUE,               -- SHA-256(Ping_Token), hex-encoded; NULL until owner generates a ping token
-  last_ping_at                INTEGER,                   -- Unix epoch ms; NULL until first ping received
   created_at                  INTEGER NOT NULL,          -- Unix epoch ms
   updated_at                  INTEGER NOT NULL
 );
@@ -239,7 +238,6 @@ export interface Owner {
   demoMode: boolean;
   disclaimerAcknowledgedAt: number | null;
   pingTokenHash: string | null;
-  lastPingAt: number | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -466,7 +464,7 @@ Property-based tests live in `test/properties/`. Each test file uses `fc.assert(
 - **Property 6** — `fc.array(fc.oneof(fc.constant('CRON'), fc.constant('CHECKIN'), fc.constant('PING')))` for event sequence; `fc.integer({min:0, max:100})` for time steps. Simulate, record each `state.releasedAt`. Assert if `state === 'RELEASED'` then `now >= state.graceStartAt + state.intervalDays * msPerDay`.
 - **Property 7** — Use `fc.array(fc.oneof(fc.constant('CRON'), fc.constant('CHECKIN'), fc.constant('PING')))` for event sequence. Assert: (a) each CRON advances at most one step forward; (b) CHECKIN in any non-RELEASED state produces ACTIVE; (c) PING in OVERDUE produces ACTIVE only when the recalculated due date is in the future; (d) no event from RELEASED changes state.
 - **Property 8** — `fc.constantFrom('OVERDUE', 'FINAL_REMINDER', 'GRACE')` for initial state. Apply CHECKIN. Assert ACTIVE. Apply CRON at now = lastCheckinAt + intervalMs - 1. Assert still ACTIVE.
-- **Property 9** — Generate a CRON/CHECKIN/PING event sequence. Run the simulation once with all events (recording RELEASED time `t_ping`). Run again with all PING events removed (recording RELEASED time `t_no_ping`). Assert if the machine reached RELEASED in the ping run then `t_ping >= t_no_ping` (pings cannot accelerate release).
+- **Property 9** — Generate a CRON/CHECKIN/PING event sequence. Run the simulation once with all events (recording RELEASED time `t_ping`). Run again with all PING events removed (recording RELEASED time `t_no_ping`). First assert that the no-ping run also reached RELEASED (a null `t_no_ping` must fail the property, since `t_ping >= null` is true in JavaScript). Then, if the ping run reached RELEASED, assert `t_ping >= t_no_ping` (pings cannot accelerate release).
 - **Property 10** — Generate CRON+PING-only event sequences with a fixed `lastCheckinAt`. Assert that OVERDUE is entered at a simulated time no later than `lastCheckinAt + 3 × interval + 1 Cron step` (the passive cap holds regardless of ping frequency).
 
 ### Integration / smoke tests

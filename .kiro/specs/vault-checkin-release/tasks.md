@@ -128,7 +128,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - **Property 6**: `fc.array(fc.oneof(fc.constant('CRON'), fc.constant('CHECKIN'), fc.constant('PING')))` for event sequence × `fc.integer({ min: 0, max: 100 })` for time steps → simulate tick() with arbitrary positive `msPerDay` → if final state is RELEASED assert `now >= graceStartAt + intervalDays * msPerDay`
   - **Property 7**: use `fc.array(fc.oneof(fc.constant('CRON'), fc.constant('CHECKIN'), fc.constant('PING')))` for event sequence; assert (a) each CRON moves at most one step forward; (b) CHECKIN in any non-RELEASED state → ACTIVE; (c) PING in OVERDUE → ACTIVE only when recalculated due date is in the future; (d) no event from RELEASED changes state
   - **Property 8**: `fc.constantFrom('OVERDUE', 'FINAL_REMINDER', 'GRACE')` → apply CHECKIN → assert ACTIVE → apply CRON at `lastCheckinAt + intervalMs - 1` → assert still ACTIVE
-  - **Property 9**: generate CRON/CHECKIN/PING sequence; run with pings; run with pings stripped; assert RELEASED time with pings ≥ RELEASED time without pings
+  - **Property 9**: generate CRON/CHECKIN/PING sequence; run with pings; run with pings stripped; if the ping run reached RELEASED, first assert the no-ping run also reached RELEASED (null must not pass the comparison), then assert RELEASED time with pings ≥ RELEASED time without pings
   - **Property 10**: generate CRON+PING-only sequence after fixed lastCheckinAt; assert OVERDUE entered ≤ lastCheckinAt + 3 × interval + 1 Cron step
   - Use `fc.assert(fc.property(...))` with at least 100 iterations for each
   - Run `npx vitest run test/properties/stateMachine.test.ts` and confirm all five properties pass
@@ -272,7 +272,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
 
 - [ ] 25. Proof-of-life ping route
   - Create `src/worker/routes/ping.ts` with:
-    - `POST /api/ping/:token`: look up owner by `ping_token_hash = SHA-256(token)`; return HTTP 404 if not found or revoked; if a ping was recorded within the last 60 minutes return HTTP 200 with no D1 write; otherwise update `checkin_state.last_ping_at = now` and, if state is OVERDUE and new due date is in the future, call `tick(state, 'PING', now, msPerDay)` and persist updated state
+    - `POST /api/ping/:token`: look up owner by `ping_token_hash = SHA-256(token)`; return HTTP 404 if not found or revoked; if a ping was recorded within the last `msPerDay / 24` ms (1 hour live; scales with Demo_Mode, using the same `msPerDay` as the Cron job) return HTTP 200 with no D1 write; otherwise update `checkin_state.last_ping_at = now` and, if state is OVERDUE and new due date is in the future, call `tick(state, 'PING', now, msPerDay)` and persist updated state
     - `POST /api/settings/ping-token`: authenticated; generate a new Ping_Token, store SHA-256 hash in `owners.ping_token_hash`, return the plaintext token to the browser once; it is NEVER stored server-side
     - `DELETE /api/settings/ping-token`: authenticated; set `owners.ping_token_hash = NULL` (revoke without replacement)
   - _Requirements: 19.1–19.7_

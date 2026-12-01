@@ -406,7 +406,7 @@ shareable, so that sensitive vault contents are never sent to a third-party LLM 
 #### Acceptance Criteria
 
 1. THE App SHALL allow the Owner to generate a Ping_Token of at least 128 bits of cryptographic randomness; the token SHALL be shown to the Owner once in the browser and SHALL NOT be stored in plaintext on the server; the server SHALL store only SHA-256(token).
-2. THE App SHALL provide `POST /api/ping/:token` as a session-free endpoint; WHEN the token matches a valid, non-revoked Ping_Token hash, THE App SHALL record `lastPingAt = now` on the owner's checkin_state; IF a Ping has been recorded within the previous 60 minutes, THE App SHALL ignore the request and return HTTP 200 without writing to D1.
+2. THE App SHALL provide `POST /api/ping/:token` as a session-free endpoint; WHEN the token matches a valid, non-revoked Ping_Token hash, THE App SHALL record `lastPingAt = now` on the owner's checkin_state; IF a Ping has been recorded within the previous `msPerDay / 24` milliseconds (1 hour in live mode; 1/24 second in Demo_Mode, where 1 day = 1 second), THE App SHALL ignore the request and return HTTP 200 without writing to D1.
 3. THE App SHALL calculate the owner's next check-in due date as: `due = max(lastCheckinAt, min(lastPingAt, lastCheckinAt + 2 × interval)) + interval`; this caps passive extension at `lastCheckinAt + 3 × interval`.
 4. WHILE the State_Machine is in ACTIVE state, a Ping SHALL update `lastPingAt` and recalculate the due date without changing the state.
 5. WHILE the State_Machine is in OVERDUE state, a Ping SHALL transition the State_Machine to ACTIVE if the recalculated due date is in the future; otherwise the Ping SHALL have no effect.
