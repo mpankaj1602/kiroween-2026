@@ -4,3 +4,4 @@
 2026-12-01 | Shared TypeScript types | features: spec, steering | lastPingAt only on CheckInState.
 2026-12-01 | Pure state machine | features: spec, steering | Added dueAt and pingIgnoreWindowMs helpers (msPerDay/24).
 2026-12-01 | Input pattern matchers | features: spec, steering | BIP-39 wordlist embedded so seed detection is exact; client-only module.
+2026-12-01 | Crypto utility — hex encoding | features: spec, steering | nothing notable
