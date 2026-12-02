@@ -24,3 +24,4 @@
 2026-12-02 | Check-in routes and Cron job | features: spec, MCP | Added migrations/0002_cron_errors.sql (spec says log failures to D1 but had no table), APP_URL var for Cron links, demo check-in links last at least 1 h.
 2026-12-02 | Proof-of-life ping route | features: spec, MCP | Ping time is recorded in every non-RELEASED state; only ACTIVE/OVERDUE can change state, via tick(). Rate window is msPerDay/24.
 2026-12-02 | Release routes | features: spec, MCP, steering | Release link marks used_at on first fetch but allows re-fetch for 1 h so a reload does not strand a contact (Req 12.6 allows this reading). Error copy follows the calm release tone.
+2026-12-02 | Demo routes | features: spec, MCP | Demo accounts start with a 7-day interval; advance-clock rejects non-demo owners; live demo accounts capped at 300; cleanup job already runs from scheduled().

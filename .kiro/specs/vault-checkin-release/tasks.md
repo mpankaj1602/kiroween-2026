@@ -289,7 +289,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Test that non-RELEASED access returns "The vault has not been released."
   - _Requirements: 12.1–12.2_
 
-- [ ] 27. Demo routes
+- [x] 27. Demo routes
   - Create `src/worker/routes/demo.ts` with:
     - `POST /api/demo/create`: create a bare `owners` row (no wrapped_vault_key, no entries) with `demo_mode = 1`; insert a `demo_sessions` row with `expires_at = created_at + 2 h`; set session cookie; return `ownerId` and `demoPassphrase = "demo-passphrase"` so the browser can seed the vault
     - `POST /api/demo/advance-clock`: authenticated; call `runCronTick` immediately for this owner only with `msPerDay = 1_000`; persist new state; dispatch any resulting emails to demo outbox via `ctx.waitUntil()`
