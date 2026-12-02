@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { AppEnv, Env } from './env';
 import { authRoutes } from './routes/auth';
+import { settingsRoutes } from './routes/settings';
 
 const app = new Hono<AppEnv>();
 
@@ -8,6 +9,7 @@ app.get('/api/health', (c) => c.text('Last Will.exe \u2014 coming soon'));
 
 // Route modules are registered here as they are added.
 app.route('/', authRoutes);
+app.route('/', settingsRoutes);
 
 app.notFound((c) => {
   if (c.req.path.startsWith('/api/')) return c.json({ error: 'Not found' }, 404);

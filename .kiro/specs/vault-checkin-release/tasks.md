@@ -202,7 +202,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Confirm token hash storage (SHA-256, not plaintext)
   - _Requirements: 1.3–1.5_
 
-- [ ] 20. Settings routes
+- [x] 20. Settings routes
   - Create `src/worker/routes/settings.ts` with:
     - `PUT /api/settings/vault-key`: authenticated; store `wrapped_vault_key`, `pbkdf2_salt`, and `iteration_count` on the owner's row in D1
     - `GET /api/settings/vault-key`: authenticated; return `wrapped_vault_key`, `pbkdf2_salt`, `iteration_count`
