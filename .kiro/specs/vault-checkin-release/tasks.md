@@ -173,7 +173,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Include empty-state copy for the vault editor (ghost-guided), the demo outbox, and the contacts list
   - _Requirements: 1.3, 4.2, 5.6, 6.6, 7.4, 9.3, 12.2, 13.4, 13.7, 18.4_
 
-- [ ] 17. Worker infrastructure — token utilities and Hono app wiring
+- [x] 17. Worker infrastructure — token utilities and Hono app wiring
   - Create `src/worker/lib/tokens.ts` exporting:
     - `generateToken(): Promise<string>` — 128-bit random token encoded as hex (32 hex chars) using `crypto.getRandomValues`
     - `hashToken(token: string): Promise<string>` — SHA-256 of the UTF-8 token bytes, returned as hex; this is the value stored in D1; the plaintext token is NEVER stored

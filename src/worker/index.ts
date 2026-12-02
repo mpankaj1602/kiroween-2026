@@ -1,18 +1,20 @@
 import { Hono } from 'hono';
+import type { AppEnv, Env } from './env';
 
-export interface Env {
-  DB: D1Database;
-  ASSETS: Fetcher;
-  RESEND_API_KEY?: string;
-}
+const app = new Hono<AppEnv>();
 
-const app = new Hono<{ Bindings: Env }>();
+app.get('/api/health', (c) => c.text('Last Will.exe \u2014 coming soon'));
 
-app.get('/api/health', (c) => c.text('Last Will.exe — coming soon'));
+// Route modules are registered here as they are added.
+
+app.notFound((c) => {
+  if (c.req.path.startsWith('/api/')) return c.json({ error: 'Not found' }, 404);
+  return c.env.ASSETS.fetch(c.req.raw);
+});
 
 export default {
   fetch: app.fetch,
   async scheduled(_event: ScheduledController, _env: Env, _ctx: ExecutionContext): Promise<void> {
-    // no-op until the state machine job lands
+    // Cron handler is wired in task 24.
   },
 };
