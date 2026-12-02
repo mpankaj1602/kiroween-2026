@@ -48,6 +48,10 @@ export interface CheckinInfo {
   intervalDays: number;
   lastCheckinAt: number;
   lastPingAt: number | null;
+  overdueAt: number | null;
+  finalReminderAt: number | null;
+  graceStartAt: number | null;
+  releasedAt: number | null;
   dueAt: number;
   capAt: number;
 }

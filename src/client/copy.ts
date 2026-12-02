@@ -118,6 +118,13 @@ export const COPY = {
     prompt: 'Still with us? Tap below to let us know.',
     button: 'Check in now',
     backToVault: 'Back to your vault',
+    timeLeft: (d: string) => `(${d} left)`,
+    releaseIn: (d: string) => `Your vault will be released in ${d} unless you check in.`,
+    warning: {
+      OVERDUE: 'You are overdue. The ghost has sent a reminder. Check in now to stop what comes next.',
+      FINAL_REMINDER: 'This is your final reminder. Check in now, or the grace period begins.',
+      GRACE: 'You are in the grace period. Check in now to cancel the release.',
+    },
     done: 'Welcome back. The ghost has noted that you are very much alive.',
     nextDue: (date: string) => `Your next check-in is due ${date}.`,
     intervalLabel: 'How often should we hear from you?',
@@ -151,6 +158,7 @@ export const COPY = {
   settings: {
     heading: 'Settings',
     demoModeLabel: 'Demo mode (1 day = 1 second)',
+    demoSaved: 'Demo mode updated.',
   },
 
   // ---------- Demo ----------

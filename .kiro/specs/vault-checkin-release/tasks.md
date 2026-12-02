@@ -349,7 +349,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
     - On contact list or threshold change: regenerate vault key → re-encrypt all entries → re-split → re-wrap → upload; warn owner before proceeding
   - _Requirements: 6.1–6.8_
 
-- [ ] 34. Check-in banner component
+- [x] 34. Check-in banner component
   - Create `src/client/components/CheckInBanner.tsx`:
     - Fetch current check-in state from the server; display next check-in due date
     - Render "Check In Now" button; on click POST `/api/checkin`; show confirmation

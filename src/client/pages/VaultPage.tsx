@@ -5,6 +5,8 @@ import { VaultEditor } from '../components/VaultEditor';
 import { PassphraseGate } from '../components/PassphraseGate';
 import { OwnerShell } from '../components/Shell';
 import { api, type Me } from '../api';
+import { CheckInBanner } from '../components/CheckInBanner';
+import { SettingsPanel } from '../components/SettingsPanel';
 import { ContactSetup } from '../components/ContactSetup';
 import { DisclaimerFooter, DisclaimerModal } from '../components/Disclaimer';
 import { useState } from 'react';
@@ -12,7 +14,7 @@ import { useMe } from '../hooks/useMe';
 import { useVaultKey } from '../hooks/useVaultKey';
 
 export default function VaultPage() {
-  const { me, loading, unauthorized, refresh } = useMe();
+  const { me, loading, unauthorized, refresh } = useMe(3000);
   const [acking, setAcking] = useState(false);
   if (unauthorized) return <Navigate to="/" replace />;
   if (loading || !me) return <OwnerShell><p className="text-slate-400">{COPY.app.loading}</p></OwnerShell>;
@@ -30,7 +32,9 @@ export default function VaultPage() {
         />
       ) : (
         <>
+          <CheckInBanner me={me} onChanged={() => void refresh()} />
           <VaultArea me={me} />
+          <SettingsPanel me={me} onChanged={() => void refresh()} />
           <DisclaimerFooter />
         </>
       )}

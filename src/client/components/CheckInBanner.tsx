@@ -1,0 +1,72 @@
+import { useEffect, useState } from 'react';
+import { api, ApiError, type Me } from '../api';
+import { COPY, GHOST } from '../copy';
+import { formatDate, formatDuration } from '../lib/format';
+import { buttonClass, Card, ErrorText } from './Shell';
+
+export function CheckInBanner({ me, onChanged }: { me: Me; onChanged: () => void }) {
+  const [now, setNow] = useState(Date.now());
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const c = me.checkin;
+  if (!c) return null;
+
+  const warning = c.state === 'OVERDUE' || c.state === 'FINAL_REMINDER' || c.state === 'GRACE';
+  const releaseAt = c.graceStartAt !== null ? c.graceStartAt + c.intervalDays * me.msPerDay : null;
+
+  const checkIn = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api('/api/checkin', { body: {} });
+      setMessage(COPY.checkin.done);
+      onChanged();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : COPY.errors.serverError);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card className={warning ? 'border-amber-500' : ''}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold">
+            <span aria-hidden="true">{GHOST} </span>
+            {COPY.checkin.heading}
+          </h2>
+          <p className="text-sm text-slate-300" data-testid="checkin-state">
+            {COPY.checkin.stateLabels[c.state]}
+          </p>
+          {c.state === 'RELEASED' ? null : (
+            <p className="text-sm text-slate-400">
+              {COPY.checkin.nextDue(formatDate(c.dueAt))} {c.state === 'ACTIVE' && COPY.checkin.timeLeft(formatDuration(c.dueAt - now, me.demoMode))}
+            </p>
+          )}
+        </div>
+        {c.state !== 'RELEASED' && (
+          <button className={buttonClass} onClick={() => void checkIn()} disabled={busy}>
+            {COPY.checkin.button}
+          </button>
+        )}
+      </div>
+      {c.state !== 'ACTIVE' && c.state !== 'RELEASED' && (
+        <p role="alert" className="mt-3 rounded bg-amber-500/10 p-3 text-sm text-amber-200">
+          {COPY.checkin.warning[c.state]}
+          {c.state === 'GRACE' && releaseAt !== null && <> {COPY.checkin.releaseIn(formatDuration(releaseAt - now, me.demoMode))}</>}
+        </p>
+      )}
+      {c.state === 'RELEASED' && <p role="alert" className="mt-3 text-sm text-rose-300">{COPY.errors.alreadyReleased}</p>}
+      {message && <p className="mt-2 text-sm text-emerald-300">{message}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
+    </Card>
+  );
+}

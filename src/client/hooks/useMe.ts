@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type Me } from '../api';
 
 /** Current owner profile. `unauthorized` is true when there is no valid session. */
-export function useMe() {
+export function useMe(pollMs?: number) {
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
   const [unauthorized, setUnauthorized] = useState(false);
@@ -24,6 +24,12 @@ export function useMe() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    if (!pollMs) return;
+    const id = setInterval(() => void refresh(), pollMs);
+    return () => clearInterval(id);
+  }, [pollMs, refresh]);
 
   return { me, loading, unauthorized, error, refresh };
 }
