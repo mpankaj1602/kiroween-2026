@@ -5,6 +5,7 @@ import { settingsRoutes } from './routes/settings';
 import { vaultRoutes } from './routes/vault';
 import { contactRoutes } from './routes/contacts';
 import { checkinRoutes } from './routes/checkin';
+import { pingRoutes } from './routes/ping';
 import { cleanupDemoSessions, runCronTick } from './jobs/stateMachine';
 
 const app = new Hono<AppEnv>();
@@ -17,6 +18,7 @@ app.route('/', settingsRoutes);
 app.route('/', vaultRoutes);
 app.route('/', contactRoutes);
 app.route('/', checkinRoutes);
+app.route('/', pingRoutes);
 
 app.notFound((c) => {
   if (c.req.path.startsWith('/api/')) return c.json({ error: 'Not found' }, 404);

@@ -22,3 +22,4 @@
 2026-12-02 | Vault routes | features: spec, MCP | Ciphertext and IV travel as base64 strings and are validated for shape and size only.
 2026-12-02 | Contact routes | features: spec, MCP, steering | POST /api/contacts also receives plaintext shares once, to email them (Req 6.4); they are never written to D1. Data-policy: no share reaches the AI.
 2026-12-02 | Check-in routes and Cron job | features: spec, MCP | Added migrations/0002_cron_errors.sql (spec says log failures to D1 but had no table), APP_URL var for Cron links, demo check-in links last at least 1 h.
+2026-12-02 | Proof-of-life ping route | features: spec, MCP | Ping time is recorded in every non-RELEASED state; only ACTIVE/OVERDUE can change state, via tick(). Rate window is msPerDay/24.

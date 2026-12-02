@@ -270,7 +270,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Verify GRACE daily reminder suppression in demo mode
   - _Requirements: 10.1–10.6, 11.1–11.2, 13.6_
 
-- [ ] 25. Proof-of-life ping route
+- [x] 25. Proof-of-life ping route
   - Create `src/worker/routes/ping.ts` with:
     - `POST /api/ping/:token`: look up owner by `ping_token_hash = SHA-256(token)`; return HTTP 404 if not found or revoked; if a ping was recorded within the last `msPerDay / 24` ms (1 hour live; scales with Demo_Mode, using the same `msPerDay` as the Cron job) return HTTP 200 with no D1 write; otherwise update `checkin_state.last_ping_at = now` and, if state is OVERDUE and new due date is in the future, call `tick(state, 'PING', now, msPerDay)` and persist updated state
     - `POST /api/settings/ping-token`: authenticated; generate a new Ping_Token, store SHA-256 hash in `owners.ping_token_hash`, return the plaintext token to the browser once; it is NEVER stored server-side
