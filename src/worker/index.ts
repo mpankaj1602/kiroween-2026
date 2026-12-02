@@ -3,6 +3,7 @@ import type { AppEnv, Env } from './env';
 import { authRoutes } from './routes/auth';
 import { settingsRoutes } from './routes/settings';
 import { vaultRoutes } from './routes/vault';
+import { contactRoutes } from './routes/contacts';
 
 const app = new Hono<AppEnv>();
 
@@ -12,6 +13,7 @@ app.get('/api/health', (c) => c.text('Last Will.exe \u2014 coming soon'));
 app.route('/', authRoutes);
 app.route('/', settingsRoutes);
 app.route('/', vaultRoutes);
+app.route('/', contactRoutes);
 
 app.notFound((c) => {
   if (c.req.path.startsWith('/api/')) return c.json({ error: 'Not found' }, 404);

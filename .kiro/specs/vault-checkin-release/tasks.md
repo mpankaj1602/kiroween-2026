@@ -236,7 +236,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Test live-mode routing: when `demo_mode = 0`, assert Resend is called with correct recipient and subject
   - _Requirements: 13.2_
 
-- [ ] 23. Contact routes
+- [x] 23. Contact routes
   - Create `src/worker/routes/contacts.ts` with:
     - `GET /api/contacts`: authenticated; return all contacts for owner (email, delivery_status, id; NOT encrypted_share)
     - `POST /api/contacts`: authenticated; insert contact rows; validate 3–5 contacts and 2 ≤ k ≤ n; store `encrypted_share` and `share_iv` as uploaded by the browser; trigger share delivery emails via `sendEmail` wrapped in `ctx.waitUntil()`; update `delivery_status` based on result

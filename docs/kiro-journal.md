@@ -20,3 +20,4 @@
 2026-12-02 | Auth routes | features: spec, MCP | Added logout; verify claims the link with a conditional UPDATE so a link works once.
 2026-12-02 | Settings routes | features: spec, MCP | Added GET /api/me and PUT /api/settings/disclaimer-ack (needed by tasks 29-30); demo-mode block message uses copy.ts.
 2026-12-02 | Vault routes | features: spec, MCP | Ciphertext and IV travel as base64 strings and are validated for shape and size only.
+2026-12-02 | Contact routes | features: spec, MCP, steering | POST /api/contacts also receives plaintext shares once, to email them (Req 6.4); they are never written to D1. Data-policy: no share reaches the AI.
