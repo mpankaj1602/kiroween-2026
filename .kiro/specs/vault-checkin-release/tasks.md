@@ -398,7 +398,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Run `npx vitest run` and confirm all tests pass
   - Start `npx wrangler dev` locally and manually verify: sign-in flow, vault add/edit/delete, disclaimer modal + footer, input warnings, contact setup, check-in button, demo mode advance clock, outbox, judge demo seeding. Ask the user if any issue arises before proceeding.
 
-- [ ] 40. Final checkpoint — deploy and verify live URL
+- [x] 40. Final checkpoint — deploy and verify live URL
   - Run `npx vitest run` one last time; confirm all tests pass
   - Run `npx wrangler deploy` to push the final build, verify the live URL is accessible, and confirm the judge demo flow works end-to-end. Ask the user if any deployment issue arises.
 
