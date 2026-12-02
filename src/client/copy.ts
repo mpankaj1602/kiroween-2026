@@ -51,6 +51,8 @@ export const COPY = {
     submit: 'Unlock the vault',
     setHeading: 'Choose a passphrase for your vault',
     setHint: 'It cannot be reset. We never see it, and neither does the ghost.',
+    setSubmit: 'Create my vault',
+    working: 'Working\u2026',
   },
   vault: {
     heading: 'Your vault',
@@ -107,6 +109,7 @@ export const COPY = {
     heading: 'Still with us?',
     prompt: 'Still with us? Tap below to let us know.',
     button: 'Check in now',
+    backToVault: 'Back to your vault',
     done: 'Welcome back. The ghost has noted that you are very much alive.',
     nextDue: (date: string) => `Your next check-in is due ${date}.`,
     intervalLabel: 'How often should we hear from you?',
@@ -217,6 +220,7 @@ export const COPY = {
     notFound: 'That item no longer exists. Go back to the list and refresh it.',
     badRequest: 'The request was not understood. Reload the page and try again.',
     pingTokenUnknown: 'This ping link is not valid. Create a new one from the settings page.',
+    network: 'The connection dropped. Check your internet connection and try again.',
     serverError: 'Something broke on our side. Wait a moment and try again.',
   },
 } as const;

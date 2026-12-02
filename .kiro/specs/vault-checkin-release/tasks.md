@@ -306,7 +306,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
 - [x] 28. Checkpoint — all backend routes complete, all tests pass
   - Run `npx vitest run` and confirm all property tests and unit tests pass. Ask the user if any test fails before proceeding.
 
-- [ ] 29. React app scaffold and vault key hook
+- [x] 29. React app scaffold and vault key hook
   - Create `src/client/main.tsx` mounting the React root with React Router
   - Create `src/client/hooks/useVaultKey.ts`: session-scoped state holding the `CryptoKey`; on mount, fetch wrapped key + salt from `/api/settings/vault-key`; prompt owner for passphrase; call `unwrapVaultKey`; on success store key in state; on failure display "Incorrect passphrase. Please try again." and re-prompt; discard key on unmount (session end)
   - Import error messages (`wrongPassphrase`) from `copy.ts`

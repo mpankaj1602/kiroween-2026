@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { deleteCookie, setCookie } from 'hono/cookie';
 import { COPY } from '../../client/copy';
 import { SESSION_COOKIE, type AppEnv } from '../env';
@@ -47,15 +47,13 @@ authRoutes.get('/api/auth/verify', async (c) => {
         .bind(await hashToken(token))
         .first<{ id: string; owner_id: string; expires_at: number; used_at: number | null }>()
     : null;
-  if (!row || row.used_at !== null || row.expires_at <= now) {
-    return c.json({ error: COPY.errors.magicLinkExpired }, 400);
-  }
+  if (!row || row.used_at !== null || row.expires_at <= now) return linkError(c);
 
   // Single use: only one concurrent request can flip used_at from NULL.
   const claimed = await c.env.DB.prepare('UPDATE magic_links SET used_at = ? WHERE id = ? AND used_at IS NULL')
     .bind(now, row.id)
     .run();
-  if (!claimed.meta.changes) return c.json({ error: COPY.errors.magicLinkExpired }, 400);
+  if (!claimed.meta.changes) return linkError(c);
 
   const sessionToken = await generateToken();
   await c.env.DB.prepare(
@@ -67,6 +65,12 @@ authRoutes.get('/api/auth/verify', async (c) => {
   setSessionCookie(c, sessionToken);
   return c.redirect('/vault');
 });
+
+/** Browsers get sent to the sign-in page with a friendly message; API clients get the 400 JSON. */
+function linkError(c: Context<AppEnv>) {
+  if ((c.req.header('accept') ?? '').includes('text/html')) return c.redirect('/?error=link');
+  return c.json({ error: COPY.errors.magicLinkExpired }, 400);
+}
 
 authRoutes.post('/api/auth/logout', async (c) => {
   deleteCookie(c, SESSION_COOKIE, { path: '/' });
