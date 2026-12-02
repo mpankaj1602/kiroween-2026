@@ -356,7 +356,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
     - If state is OVERDUE, FINAL_REMINDER, or GRACE: display a prominent warning and countdown
   - _Requirements: 9.4, 10.1–10.6_
 
-- [ ] 35. Proof-of-life ping UI
+- [x] 35. Proof-of-life ping UI
   - Create `src/client/components/CheckIn/PingPanel.tsx`:
     - On first mount after token generation: display the full ping URL with a copy button; store URL in browser session memory only; blur/hide after copy (never re-fetched from server after page reload)
     - Display last ping timestamp (or "No pings recorded yet." in ghost tone)

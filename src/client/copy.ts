@@ -152,6 +152,7 @@ export const COPY = {
     lastPing: (when: string) => `Last ping: ${when}`,
     capMessage: (date: string) => `Pings alone keep you alive until ${date}; after that, check in yourself.`,
     simulate: 'Simulate phone ping',
+    simulateNeedsLink: 'To simulate a ping, make a new ping link first. The old one cannot be shown again.',
     overdueCapReached: (days: number) =>
       `Your phone has been vouching for you, but it has been ${days} days since you last checked in yourself. Please check in now.`,
   },
