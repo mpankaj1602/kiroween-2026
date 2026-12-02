@@ -92,6 +92,12 @@ export const COPY = {
     resend: 'Send their share again',
     remove: 'Remove',
     resent: 'Share sent again.',
+    ownerFallbackName: 'A friend of yours',
+    passphraseLabel: 'Your vault passphrase (needed to re-lock the vault with the new key)',
+    thresholdSummary: (k: number, n: number) => `Any ${k} of your ${n} keepers can open the vault.`,
+    change: 'Change keepers',
+    rekeyWarning:
+      'Changing your keepers makes a new vault key. Every share you sent before stops working, and you will need to send fresh shares to everyone. Continue?',
     sendWithMailApp: 'Send with my email app',
     copyShare: 'Copy share',
     shareCopied: 'Share copied.',
@@ -224,6 +230,7 @@ export const COPY = {
     pingTokenUnknown: 'This ping link is not valid. Create a new one from the settings page.',
     network: 'The connection dropped. Check your internet connection and try again.',
     entryUnreadable: 'This entry could not be decrypted. Check that you unlocked the vault with the right passphrase.',
+    copyFailed: 'The share could not be copied. Select it and copy it by hand, or use the email button instead.',
     serverError: 'Something broke on our side. Wait a moment and try again.',
   },
 } as const;

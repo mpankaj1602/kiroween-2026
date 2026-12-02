@@ -30,3 +30,4 @@
 2026-12-02 | Disclaimer components | features: spec, steering | Renders DISCLAIMER.md via ?raw import with a small markdown renderer; first-save reminder is once per browser session (sessionStorage).
 2026-12-02 | Input warning component | features: spec, steering | Warning text comes from COPY.inputWarning (data-policy wording).
 2026-12-02 | Vault editor component | features: spec, steering | Entry plaintext is JSON {title, body}, encrypted in the browser; first-save reminder wired through useFirstSaveReminder.
+2026-12-02 | Contact setup component | features: spec, steering | Uses mailto: in the browser (see commit 'Shares never leave the browser'); key rotation, share encryption and re-wrap go in one atomic POST /api/contacts with a rekey block; owner re-enters passphrase, verified by unwrap before anything is replaced.

@@ -4,7 +4,8 @@ import { DemoBanners } from '../components/Banners';
 import { VaultEditor } from '../components/VaultEditor';
 import { PassphraseGate } from '../components/PassphraseGate';
 import { OwnerShell } from '../components/Shell';
-import { api } from '../api';
+import { api, type Me } from '../api';
+import { ContactSetup } from '../components/ContactSetup';
 import { DisclaimerFooter, DisclaimerModal } from '../components/Disclaimer';
 import { useState } from 'react';
 import { useMe } from '../hooks/useMe';
@@ -29,7 +30,7 @@ export default function VaultPage() {
         />
       ) : (
         <>
-          <VaultArea demo={me.demoMode} />
+          <VaultArea me={me} />
           <DisclaimerFooter />
         </>
       )}
@@ -37,11 +38,13 @@ export default function VaultPage() {
   );
 }
 
-function VaultArea({ demo }: { demo: boolean }) {
+function VaultArea({ me }: { me: Me }) {
   const vault = useVaultKey();
+  const [reload, setReload] = useState(0);
   return (
-    <PassphraseGate vault={vault} demo={demo}>
-      {vault.key && <VaultEditor vaultKey={vault.key} />}
+    <PassphraseGate vault={vault} demo={me.demoMode}>
+      {vault.key && <VaultEditor vaultKey={vault.key} reloadSignal={reload} />}
+      <ContactSetup vault={vault} me={me} onRekeyed={() => setReload((n) => n + 1)} />
     </PassphraseGate>
   );
 }

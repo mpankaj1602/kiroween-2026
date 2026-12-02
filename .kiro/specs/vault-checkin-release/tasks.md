@@ -338,7 +338,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
     - Enforce disclaimer first-save reminder via `Disclaimer.tsx`
   - _Requirements: 2.3, 3.1–3.7, 4.1–4.5, 17.4_
 
-- [ ] 33. Contact setup component
+- [x] 33. Contact setup component
   - Create `src/client/components/ContactSetup.tsx`:
     - Form to add/remove contacts (3–5), set threshold k (2 ≤ k ≤ n)
     - On confirm: ask for the passphrase again and verify it by unwrapping; generate a new vault key, re-encrypt all entries, `splitKey(new key bytes, n, k)`, encrypt each share with the new vault key via `encryptEntry`, re-wrap the key, and POST contacts + encrypted shares + `rekey` block to `/api/contacts` in one request
