@@ -44,6 +44,7 @@ export const COPY = {
       'A gentle reminder: this is not a secure credential store and not a legal will. Check the disclaimer before you save.',
     firstSaveReminderLink: 'Read the disclaimer',
     firstSaveContinue: 'Got it, save',
+    close: 'Close',
   },
   passphrase: {
     heading: 'Whisper the passphrase',

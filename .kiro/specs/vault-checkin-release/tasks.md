@@ -313,7 +313,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Set up React Router routes: `/` (sign-in), `/vault` (vault editor, authenticated), `/checkin/verify` (check-in link handler), `/release` (release portal), `/demo` (judge demo), `/demo/outbox` (demo outbox)
   - _Requirements: 5.4–5.6, 7.1–7.5_
 
-- [ ] 30. Disclaimer components
+- [x] 30. Disclaimer components
   - Create `src/client/components/Disclaimer.tsx` with:
     - Full-screen modal on first sign-in: render `DISCLAIMER.md` content; require explicit acknowledgement button click; call `PUT /api/settings/disclaimer-ack` on acknowledge; block vault editor until acknowledged
     - Persistent non-dismissible footer: shown on every vault editor page after first ack; displays disclaimer summary with link to full text
