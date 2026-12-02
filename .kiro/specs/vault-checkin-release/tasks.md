@@ -277,7 +277,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
     - `DELETE /api/settings/ping-token`: authenticated; set `owners.ping_token_hash = NULL` (revoke without replacement)
   - _Requirements: 19.1–19.7_
 
-- [ ] 26. Release routes
+- [x] 26. Release routes
   - Create `src/worker/routes/release.ts` with:
     - `GET /api/release/verify?token=...`: validate `release_links` token; return 400 "The vault has not been released." if owner state is not RELEASED; otherwise return the release metadata (owner display name, number of entries) without ciphertext
     - `GET /api/release/entries?token=...`: validate token and RELEASED state; return all ciphertext blobs + IVs to the browser; mark `release_links.used_at` on first use
