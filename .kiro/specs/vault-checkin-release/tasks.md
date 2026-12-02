@@ -180,7 +180,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Create `src/worker/index.ts` as the Worker entry point: instantiate the Hono app, register all route modules, export `{ fetch: app.fetch, scheduled }` where `scheduled` is the Cron handler
   - _Requirements: 1.4–1.5, 9.2_
 
-- [ ] 18. Auth middleware
+- [x] 18. Auth middleware
   - Create `src/worker/middleware/auth.ts` exporting a Hono middleware that:
     - Reads the `session` HttpOnly cookie from the request
     - Looks up `sessions` by `token_hash = SHA-256(cookie value)` in D1

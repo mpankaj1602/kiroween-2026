@@ -15,3 +15,4 @@
 2026-12-01 | Checkpoint — all property tests green | features: spec, steering | 11/11 tests pass; fixed corrupted types.ts, tsconfig for TS 7, BufferSource typing; tsc clean.
 2026-12-02 | Create user-facing copy module | features: spec, steering | Worker imports error strings from copy.ts so API and UI messages match.
 2026-12-02 | Worker infrastructure — token utilities and Hono app wiring | features: spec, MCP | Looked up scheduled handler and D1 API in Cloudflare docs; ciphertext stored as base64 text since D1 returns BLOBs as number arrays.
+2026-12-02 | Auth middleware | features: spec | Rolling 7-day session expiry updated on each request.
