@@ -382,7 +382,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Add demo mode banner: persistent "DEMO MODE — time is compressed" banner on every screen when `owner.demo_mode = 1`
   - _Requirements: 13.1–13.6_
 
-- [ ] 38. Judge demo flow
+- [x] 38. Judge demo flow
   - Add "Try the demo" button to the sign-in page alongside the magic-link form
   - On click: call `POST /api/demo/create` → receive `ownerId` and `demoPassphrase`
   - Browser-side seeding (all in the browser, never plaintext to server):

@@ -35,3 +35,4 @@
 2026-12-02 | Proof-of-life ping UI | features: spec, steering | Ping URL lives only in component state and is blurred after copy; the simulate button needs a freshly generated link because the server keeps only a token hash.
 2026-12-02 | Release portal component | features: spec, steering | Calm tone with no ghost; k share fields come from thresholdK, shares are combined and entries decrypted in the browser only; demo shares are read from localStorage when verify returns demoOwnerId.
 2026-12-02 | Demo mode components | features: spec, steering | Outbox and AdvanceClock both poll every 2s while mounted and render on the vault page in demo mode; the banner component already existed from the scaffold.
+2026-12-02 | Judge demo flow | features: spec, steering | Seeding runs wholly in the browser (key, wrap, four entries, 2-of-3 shares) and the demo contacts use .invalid addresses; the passphrase hint is shown by the existing passphrase gate.

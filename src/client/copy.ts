@@ -169,6 +169,7 @@ export const COPY = {
     passphraseLabel: 'Vault passphrase: demo-passphrase',
     advanceClock: 'Advance clock',
     notInDemo: 'Demo mode is off. Turn it on from the settings on your vault page.',
+    seeding: 'Stitching your demo vault together\u2026',
     advanceExplain: 'The clock also advances by itself every 2 seconds while this page is open.',
     outboxHeading: 'Demo outbox',
     outboxEmpty: 'The outbox is empty. Nobody has been emailed, which is the point of a demo.',
@@ -252,3 +253,26 @@ export const COPY = {
 } as const;
 
 export type Copy = typeof COPY;
+
+/** Sample vault content for the judge demo. Entries are plain {title, body}, encrypted in the browser before upload. */
+export const DEMO_CONTENT = {
+  contactEmails: ['keeper-one@demo.invalid', 'keeper-two@demo.invalid', 'keeper-three@demo.invalid'],
+  entries: {
+    letter: {
+      title: 'A letter to my family',
+      body: 'If you are reading this, the switch did its job. Thank you for looking after each other. Please keep the garden going.',
+    },
+    account: {
+      title: 'Closing my streaming accounts',
+      body: 'Cancel the streaming subscriptions from the billing pages. My email account can be closed last, once everything else is sorted.',
+    },
+    wish: {
+      title: 'A small wish',
+      body: 'Play something loud at the gathering, and share the good stories rather than the sad ones.',
+    },
+    contact: {
+      title: 'Who to call',
+      body: 'My old flatmate knows where the spare keys are. My accountant can explain the paperwork.',
+    },
+  },
+} as const;

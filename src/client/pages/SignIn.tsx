@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../api';
 import { COPY, GHOST } from '../copy';
-import { OwnerShell, Card, buttonClass, ErrorText, inputClass } from '../components/Shell';
+import { createAndSeedDemo } from '../lib/seedDemo';
+import { OwnerShell, Card, buttonClass, ghostButtonClass, ErrorText, inputClass } from '../components/Shell';
 
 export default function SignIn() {
   const [params] = useSearchParams();
@@ -11,6 +13,19 @@ export default function SignIn() {
   const [error, setError] = useState<string | null>(params.get('error') === 'link' ? COPY.errors.magicLinkExpired : null);
   const [busy, setBusy] = useState(false);
 
+  const navigate = useNavigate();
+  const [seeding, setSeeding] = useState(false);
+  const tryDemo = async () => {
+    setSeeding(true);
+    setError(null);
+    try {
+      await createAndSeedDemo();
+      navigate('/vault');
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : COPY.errors.serverError);
+      setSeeding(false);
+    }
+  };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -51,6 +66,12 @@ export default function SignIn() {
             {COPY.signIn.submit}
           </button>
         </form>
+        <div className="space-y-1 border-t border-slate-800 pt-4">
+          <button className={ghostButtonClass} onClick={() => void tryDemo()} disabled={seeding}>
+            {seeding ? COPY.demo.seeding : COPY.signIn.tryDemo}
+          </button>
+          <p className="text-xs text-slate-500">{COPY.signIn.tryDemoHint}</p>
+        </div>
       </Card>
     </OwnerShell>
   );
