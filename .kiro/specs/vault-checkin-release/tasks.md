@@ -327,7 +327,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Import the input warning string template from `copy.ts` rather than embedding the string literal in the component
   - _Requirements: 4.1–4.5_
 
-- [ ] 32. Vault editor component
+- [x] 32. Vault editor component
   - Create `src/client/components/VaultEditor.tsx`:
     - Fetch and decrypt all entries on mount using `decryptEntry` with the vault key from `useVaultKey`
     - Support creating, editing, and deleting entries of the four types (letter, account, wish, contact)

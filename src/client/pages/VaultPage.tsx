@@ -1,8 +1,9 @@
 import { Navigate } from 'react-router-dom';
 import { COPY } from '../copy';
 import { DemoBanners } from '../components/Banners';
+import { VaultEditor } from '../components/VaultEditor';
 import { PassphraseGate } from '../components/PassphraseGate';
-import { OwnerShell, Card } from '../components/Shell';
+import { OwnerShell } from '../components/Shell';
 import { api } from '../api';
 import { DisclaimerFooter, DisclaimerModal } from '../components/Disclaimer';
 import { useState } from 'react';
@@ -40,9 +41,7 @@ function VaultArea({ demo }: { demo: boolean }) {
   const vault = useVaultKey();
   return (
     <PassphraseGate vault={vault} demo={demo}>
-      <Card>
-        <h2 className="text-lg font-semibold">{COPY.vault.heading}</h2>
-      </Card>
+      {vault.key && <VaultEditor vaultKey={vault.key} />}
     </PassphraseGate>
   );
 }

@@ -29,3 +29,4 @@
 2026-12-02 | React app scaffold and vault key hook | features: spec, steering | Added react-router-dom, shared api helper, sign-in page, passphrase gate; bad magic links redirect to /?error=link for browsers.
 2026-12-02 | Disclaimer components | features: spec, steering | Renders DISCLAIMER.md via ?raw import with a small markdown renderer; first-save reminder is once per browser session (sessionStorage).
 2026-12-02 | Input warning component | features: spec, steering | Warning text comes from COPY.inputWarning (data-policy wording).
+2026-12-02 | Vault editor component | features: spec, steering | Entry plaintext is JSON {title, body}, encrypted in the browser; first-save reminder wired through useFirstSaveReminder.

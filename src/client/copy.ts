@@ -76,6 +76,7 @@ export const COPY = {
     },
     aiFlagLabel: 'Let the AI executor use this entry',
     aiFlagBadge: 'AI may use this',
+    aiFlagNotice: 'This entry will be shared with an AI model when the executor runs.',
   },
   contacts: {
     heading: 'Your keepers',
@@ -222,6 +223,7 @@ export const COPY = {
     badRequest: 'The request was not understood. Reload the page and try again.',
     pingTokenUnknown: 'This ping link is not valid. Create a new one from the settings page.',
     network: 'The connection dropped. Check your internet connection and try again.',
+    entryUnreadable: 'This entry could not be decrypted. Check that you unlocked the vault with the right passphrase.',
     serverError: 'Something broke on our side. Wait a moment and try again.',
   },
 } as const;
