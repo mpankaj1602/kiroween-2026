@@ -394,7 +394,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Display vault passphrase prominently: "Vault passphrase: demo-passphrase"
   - _Requirements: 18.1–18.7_
 
-- [ ] 39. Checkpoint — full application wired, manual smoke test
+- [x] 39. Checkpoint — full application wired, manual smoke test
   - Run `npx vitest run` and confirm all tests pass
   - Start `npx wrangler dev` locally and manually verify: sign-in flow, vault add/edit/delete, disclaimer modal + footer, input warnings, contact setup, check-in button, demo mode advance clock, outbox, judge demo seeding. Ask the user if any issue arises before proceeding.
 
