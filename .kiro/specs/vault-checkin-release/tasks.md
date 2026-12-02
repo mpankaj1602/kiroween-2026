@@ -320,7 +320,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
     - First-save session reminder: non-blocking modal shown once per session before first entry save; links to full disclaimer
   - _Requirements: 2.1–2.4_
 
-- [ ] 31. Input warning component
+- [x] 31. Input warning component
   - Create `src/client/components/InputWarning.tsx` accepting `value: string` prop; call `detectSensitivePattern(value)` from `src/shared/patterns.ts` on each render; if a match is returned render the inline, non-blocking warning: "This looks like [category]. Last Will.exe is not a secure credential store — see the disclaimer before saving."
   - The warning must disappear when the field value no longer matches any pattern
   - Pattern evaluation is purely client-side; no data is sent to the server
