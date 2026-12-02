@@ -11,6 +11,7 @@ export const checkinRoutes = new Hono<AppEnv>();
 async function recordCheckin(env: Env, ownerId: string) {
   const state = await getCheckinState(env, ownerId);
   if (!state) return null;
+  if (state.state === 'RELEASED') return 'RELEASED' as const;
   const msPerDay = msPerDayFor(await getOwnerDemoMode(env, ownerId));
   const next = tick(state, 'CHECKIN', Date.now(), msPerDay);
   await saveCheckinState(env, next);
@@ -19,6 +20,7 @@ async function recordCheckin(env: Env, ownerId: string) {
 
 checkinRoutes.post('/api/checkin', requireAuth, async (c) => {
   const out = await recordCheckin(c.env, c.get('ownerId'));
+  if (out === 'RELEASED') return c.json({ error: COPY.errors.alreadyReleased }, 409);
   if (!out) return c.json({ error: COPY.errors.notFound }, 404);
   return c.json({ ok: true, ...out });
 });
@@ -41,6 +43,7 @@ checkinRoutes.get('/api/checkin/verify', async (c) => {
   if (!claimed.meta.changes) return c.json({ error: COPY.errors.checkinLinkExpired }, 400);
 
   const out = await recordCheckin(c.env, link.owner_id);
+  if (out === 'RELEASED') return c.json({ error: COPY.errors.alreadyReleased }, 409);
   if (!out) return c.json({ error: COPY.errors.checkinLinkExpired }, 400);
   return c.json({ ok: true, message: COPY.checkin.done, ...out });
 });

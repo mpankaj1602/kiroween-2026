@@ -25,3 +25,4 @@
 2026-12-02 | Proof-of-life ping route | features: spec, MCP | Ping time is recorded in every non-RELEASED state; only ACTIVE/OVERDUE can change state, via tick(). Rate window is msPerDay/24.
 2026-12-02 | Release routes | features: spec, MCP, steering | Release link marks used_at on first fetch but allows re-fetch for 1 h so a reload does not strand a contact (Req 12.6 allows this reading). Error copy follows the calm release tone.
 2026-12-02 | Demo routes | features: spec, MCP | Demo accounts start with a 7-day interval; advance-clock rejects non-demo owners; live demo accounts capped at 300; cleanup job already runs from scheduled().
+2026-12-02 | Checkpoint — all backend routes complete, all tests pass | features: spec, MCP | 11/11 property tests pass; local wrangler dev smoke test ran demo create -> release end to end; fixed check-in after RELEASED returning a false welcome (now 409).

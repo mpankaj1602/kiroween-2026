@@ -302,7 +302,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Verify `advance-clock` calls tick with msPerDay = 1_000 and routes emails to outbox
   - _Requirements: 13.2–13.5, 18.2_
 
-- [ ] 28. Checkpoint — all backend routes complete, all tests pass
+- [x] 28. Checkpoint — all backend routes complete, all tests pass
   - Run `npx vitest run` and confirm all property tests and unit tests pass. Ask the user if any test fails before proceeding.
 
 - [ ] 29. React app scaffold and vault key hook

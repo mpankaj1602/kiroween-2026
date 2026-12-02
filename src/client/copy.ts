@@ -198,6 +198,8 @@ export const COPY = {
     checkinLinkExpired:
       'This check-in link has expired. No check-in was recorded. Use the Check In Now button in the app instead.',
     vaultNotReleased: 'The vault has not been released yet. You will receive an email when it is ready.',
+    alreadyReleased:
+      'The vault has already been released, so a check-in can no longer stop it. Contact your keepers to talk it through.',
     releaseLinkInvalid: 'This link is not valid. Use the link from the most recent email you received.',
     decryptionFailed: 'Decryption failed. One or more shares may be incorrect. Check each share and try again.',
     invalidInterval: 'That interval is not available. Choose 7, 14, 30, 60 or 90 days.',
