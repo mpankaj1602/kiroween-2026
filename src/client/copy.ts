@@ -88,6 +88,20 @@ export const COPY = {
     resend: 'Send their share again',
     remove: 'Remove',
     resent: 'Share sent again.',
+    sendWithMailApp: 'Send with my email app',
+    copyShare: 'Copy share',
+    shareCopied: 'Share copied.',
+    markSent: 'I\u2019ve sent it',
+    sentTick: 'Sent',
+    notSentYet: 'Not sent yet. Send their share from your own email app, then tick \u201cI\u2019ve sent it\u201d.',
+    shareViaEmailOnly:
+      'Shares travel only through your own email. Our server never sees them, and neither does our email provider.',
+    mailSubject: (name: string) => `A piece of ${name}\u2019s key, for safekeeping`,
+    mailBody: (name: string, shareHex: string, portalUrl: string) =>
+      `${name} has named you a trusted contact. This email holds one piece of a key.\n\nYour share:\n${shareHex}\n\nWhat it is: one piece of a secret key that protects ${name}\u2019s digital vault. On its own it opens nothing.\nWhat to do now: nothing. Keep this email safe.\nIf ${name} stops checking in, you will get a second email with a link. Open the release portal (${portalUrl}), enter this share and the shares from the other trusted contacts, and the vault will open.`,
+    noticeSubject: (name: string) => `${name} named you a trusted contact`,
+    noticeBody: (name: string) =>
+      `${name} named you a trusted contact; they\u2019ll send you a piece of a key from their own email.\n\nKeep that email safe. You do not need to do anything until it arrives.`,
   },
   checkin: {
     heading: 'Still with us?',
@@ -155,9 +169,6 @@ export const COPY = {
     sharesNeeded: (have: number, need: number) => `${have} of ${need} shares entered.`,
     unlock: 'Open the vault',
     decrypted: (name: string) => `Here are the messages and instructions ${name} left for you.`,
-    shareEmailSubject: (name: string) => `${name} has trusted you with a share`,
-    shareEmailBody: (name: string, shareHex: string) =>
-      `${name} has chosen you to hold one piece of their digital vault.\n\nYour share:\n\n${shareHex}\n\nKeep this email safe. If ${name} stops checking in, you will receive a second email with a link. You will then need to enter this share, together with shares from other trusted people, to open the vault.\n\nYou do not need to do anything now.`,
     releaseEmailSubject: (name: string) => `The vault of ${name} has been released`,
     releaseEmailBody: (name: string, link: string) =>
       `${name} stopped checking in, and the waiting period has ended. You are one of the people they trusted.\n\nWhen you are ready, open this link. You will need your share and enough shares from the other trusted people.\n\n${link}\n\nTake your time.`,
@@ -180,7 +191,6 @@ export const COPY = {
     graceSubject: 'Your vault will be released soon',
     graceBody: (link: string) =>
       `You are in the grace period. Check in with this link to cancel the release.\n\n${link}`,
-    shareDeliverySubject: 'Your share',
   },
 
   // ---------- Errors (what happened + what to do next) ----------
@@ -191,8 +201,8 @@ export const COPY = {
     invalidEmail: 'That email address does not look right. Check it and try again.',
     wrongPassphrase: 'Incorrect passphrase. Try again. It cannot be reset \u2014 we never see it.',
     shareInvalid: 'That share does not look right. Check for missing characters and re-enter it.',
-    shareDeliveryFailed:
-      'The share email could not be delivered. Check the address and re-send from the contacts page.',
+    plaintextShareRejected:
+      'Shares are never accepted by the server. Send each share from your own email app, then tick \u201cI\u2019ve sent it\u201d.',
     demoModeBlocked:
       'Demo mode cannot be enabled on a vault with existing entries. Create a fresh account to try the demo.',
     checkinLinkExpired:

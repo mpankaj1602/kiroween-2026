@@ -40,6 +40,7 @@ Vault contents are encrypted in the browser with AES-GCM before leaving your dev
 
 - The app has not undergone a professional cryptographic audit.
 - Key management, share delivery and the release flow involve attack surfaces that have not been independently reviewed.
+- Shares of the key travel only through your own email: the app builds the message in your browser and you send it from your own email app. Our servers and our email provider never receive a share. Our email provider only sends sign-in links, check-in reminders and release links.
 - Items marked as shareable with the AI executor are sent in plaintext to a third-party LLM API (Groq or Cloudflare Workers AI). Do not mark sensitive data shareable with AI.
 
 ## No guarantees

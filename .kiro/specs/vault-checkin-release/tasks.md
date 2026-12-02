@@ -239,15 +239,16 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
 - [x] 23. Contact routes
   - Create `src/worker/routes/contacts.ts` with:
     - `GET /api/contacts`: authenticated; return all contacts for owner (email, delivery_status, id; NOT encrypted_share)
-    - `POST /api/contacts`: authenticated; insert contact rows; validate 3–5 contacts and 2 ≤ k ≤ n; store `encrypted_share` and `share_iv` as uploaded by the browser; trigger share delivery emails via `sendEmail` wrapped in `ctx.waitUntil()`; update `delivery_status` based on result
-    - `POST /api/contacts/:id/resend-share`: authenticated; return the contact's `encrypted_share` and `share_iv` to the browser (browser decrypts, then sends share via `POST /api/contacts/:id/deliver-share`)
-    - `POST /api/contacts/:id/deliver-share`: authenticated; browser sends the plaintext share here and the route emails it via `sendEmail`; the plaintext share MUST NOT be persisted to D1
+    - `POST /api/contacts`: authenticated; replace the contact list; validate 3-5 contacts and 2 <= k <= n; store `encrypted_share` and `share_iv` as uploaded by the browser; REJECT (HTTP 400) any request that includes a plaintext `share`; optional `rekey` block (new wrapped key + every entry re-encrypted) applied in the same D1 batch; email each contact a notice that contains no share via `sendEmail`
+    - `POST /api/contacts/:id/resend-share`: authenticated; return the contact's `encrypted_share` and `share_iv` to the browser (the browser decrypts it and rebuilds the `mailto:` link)
+    - `POST /api/contacts/:id/mark-sent`: authenticated; set `delivery_status = 'sent'` (the owner's "I've sent it" tick)
+    - There is NO deliver-share route: plaintext shares never reach the server or Resend
     - `DELETE /api/contacts/:id`: authenticated; remove contact; caller must re-generate shares if needed
   - _Requirements: 6.1–6.8_
 
 - [ ]* 23.1 Write unit tests for contact routes
-  - Test that `encrypted_share` is stored but plaintext share is never logged or persisted
-  - Test delivery status update on Resend non-2xx
+  - Test that `encrypted_share` is stored and that a request containing a plaintext `share` is rejected
+  - Test that `mark-sent` sets `delivery_status = 'sent'`
   - _Requirements: 6.5–6.6_
 
 - [x] 24. Check-in routes and Cron job
@@ -340,9 +341,11 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
 - [ ] 33. Contact setup component
   - Create `src/client/components/ContactSetup.tsx`:
     - Form to add/remove contacts (3–5), set threshold k (2 ≤ k ≤ n)
-    - On confirm: call `splitKey(vaultKey bytes, n, k)` → encrypt each share with vault key via `encryptEntry` → POST contacts + encrypted shares to `/api/contacts` → browser polls delivery status
-    - Re-send flow: fetch `encrypted_share` + `share_iv` from `/api/contacts/:id/resend-share` → `decryptEntry` in browser → POST plaintext share to `/api/contacts/:id/deliver-share`; plaintext share is never stored on server
-    - Show delivery status per contact; on failure display alert with the affected email address
+    - On confirm: ask for the passphrase again and verify it by unwrapping; generate a new vault key, re-encrypt all entries, `splitKey(new key bytes, n, k)`, encrypt each share with the new vault key via `encryptEntry`, re-wrap the key, and POST contacts + encrypted shares + `rekey` block to `/api/contacts` in one request
+    - Per contact: a "Send with my email app" button that opens a `mailto:` link built in the browser (subject, the share, a short explanation, the release portal URL), a Copy button, and an "I've sent it" tick that calls `POST /api/contacts/:id/mark-sent`
+    - Re-send flow: fetch `encrypted_share` + `share_iv` from `/api/contacts/:id/resend-share` -> `decryptEntry` in the browser -> rebuild the `mailto:` link; plaintext shares never go to the server
+    - Plaintext shares are held in browser memory for the current page only. Demo owners (throwaway accounts) also keep them in localStorage under `demo-shares:<ownerId>` for the demo release portal
+    - Show delivery status per contact (pending until ticked); show a reminder next to any contact not yet marked sent
     - On contact list or threshold change: regenerate vault key → re-encrypt all entries → re-split → re-wrap → upload; warn owner before proceeding
   - _Requirements: 6.1–6.8_
 
@@ -366,8 +369,9 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
 - [ ] 36. Release portal component
   - Create `src/client/components/Release/ShareCollector.tsx`:
     - On load, verify the release link token via `GET /api/release/verify`; if not RELEASED show "The vault has not been released." error page
-    - Display the owner's share to the visiting contact (from their release email) so they can copy it to the coordinator
-    - Coordinator UI: collect k share strings (typed or pasted); call `combineShares` → `unwrapVaultKey` → `decryptEntry` for each ciphertext blob → display decrypted vault contents
+    - Tell the visiting contact to enter the share they received by email (never display shares from the server)
+    - Demo only: when `release/verify` returns a `demoOwnerId` and localStorage holds `demo-shares:<ownerId>`, show a "Fill in the demo shares" button that fills the share fields
+    - Coordinator UI: collect k share strings (typed or pasted); call `combineShares` → `importVaultKey` → `decryptEntry` for each ciphertext blob → display decrypted vault contents
     - Plaintext never sent to server during reconstruction
     - Import all portal strings (intro, share error, decryption complete, vault-not-released error) from `copy.ts`
   - _Requirements: 12.1–12.6_
@@ -385,6 +389,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
     - Generate fresh 256-bit AES-GCM vault key via `generateVaultKey`
     - Derive wrapping key from `"demo-passphrase"` + returned salt via PBKDF2-SHA256 → wrap vault key via `wrapVaultKey` → `PUT /api/settings/vault-key`
     - Encrypt four sample entries (one of each type: Personal Letter, Account Instructions, Personal Wish, Contact Note) via `encryptEntry` → `POST /api/vault/entries` for each
+    - Split the vault key into 3 shares (k = 2) for three demo contacts, POST the encrypted shares to `/api/contacts`, and store the plaintext shares in localStorage under `demo-shares:<ownerId>` (demo only)
   - Display persistent banner "JUDGE DEMO — this account and all its data will be deleted after 2 hours."
   - Display vault passphrase prominently: "Vault passphrase: demo-passphrase"
   - _Requirements: 18.1–18.7_

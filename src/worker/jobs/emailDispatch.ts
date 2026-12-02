@@ -12,7 +12,7 @@ const DEFAULT_FROM = 'Last Will.exe <onboarding@resend.dev>';
 
 /**
  * Send an email on behalf of an owner.
- * - Demo mode (owners.demo_mode = 1): write to demo_outbox. Works with no Resend key.
+ * - Demo mode (owners.demo_mode = 1) or no RESEND_API_KEY (local dev): write to demo_outbox.
  * - Live mode: POST to Resend using env.RESEND_API_KEY (never logged).
  * The work is registered with ctx.waitUntil() so the isolate stays alive; the returned
  * promise lets callers update delivery_status fields when they care about the result.
@@ -33,17 +33,14 @@ export function sendEmail(
 async function deliver(env: Env, ownerId: string, to: string, subject: string, body: string): Promise<DeliveryResult> {
   const owner = await env.DB.prepare('SELECT demo_mode FROM owners WHERE id = ?').bind(ownerId).first<{ demo_mode: number }>();
 
-  if (owner?.demo_mode === 1) {
+  // Demo owners, and any environment without a Resend key (local dev), use the in-app outbox.
+  if (owner?.demo_mode === 1 || !env.RESEND_API_KEY) {
     await env.DB.prepare(
       'INSERT INTO demo_outbox (id, owner_id, recipient, subject, body, created_at) VALUES (?, ?, ?, ?, ?, ?)',
     )
       .bind(crypto.randomUUID(), ownerId, to, subject, body, Date.now())
       .run();
     return { ok: true, channel: 'outbox' };
-  }
-
-  if (!env.RESEND_API_KEY) {
-    return { ok: false, channel: 'resend', error: 'RESEND_API_KEY is not configured' };
   }
 
   try {

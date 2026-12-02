@@ -15,13 +15,14 @@ type LinkContext = {
   display_name: string | null;
   email: string | null;
   threshold_k: number | null;
+  demo_mode: number;
   state: string;
 };
 
 async function lookup(env: Env, token: string | undefined): Promise<LinkContext | null> {
   if (!token) return null;
   return env.DB.prepare(
-    `SELECT rl.id AS link_id, rl.used_at, o.id AS owner_id, o.display_name, o.email, o.threshold_k, s.state
+    `SELECT rl.id AS link_id, rl.used_at, o.id AS owner_id, o.display_name, o.email, o.threshold_k, o.demo_mode, s.state
        FROM release_links rl
        JOIN contacts c ON c.id = rl.contact_id
        JOIN owners o ON o.id = c.owner_id
@@ -44,6 +45,8 @@ releaseRoutes.get('/api/release/verify', async (c) => {
     ownerName: ctx.display_name || ctx.email || null,
     entryCount: count?.n ?? 0,
     thresholdK: ctx.threshold_k,
+    // Only throwaway demo owners expose their id: the demo portal uses it to find demo shares in localStorage.
+    demoOwnerId: ctx.demo_mode ? ctx.owner_id : null,
   });
 });
 

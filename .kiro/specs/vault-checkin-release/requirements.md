@@ -174,13 +174,11 @@ that my vault can only be opened when enough of them cooperate.
    Trusted_Contacts.
 3. WHEN the Owner confirms the contact list and threshold, THE App SHALL use the Shamir_Library to split the
    Vault_Key into n shares with threshold k.
-4. THE App SHALL send each Trusted_Contact exactly one Share via Resend with instructions explaining what it is
-   and how to use it during a release.
+4. THE App SHALL NOT transmit plaintext Shares to the server or to the email provider. For each Trusted_Contact the browser SHALL build a `mailto:` link containing a subject, that contact's Share, a short explanation of what the Share is and what to do with it, and the release portal URL, so that the Owner sends the Share from their own email app. THE App SHALL also offer a Copy button for the Share and an "I've sent it" tick that sets that contact's delivery-status to `sent`. THE App MAY email each Trusted_Contact a notice that contains no Share ("<name> named you a trusted contact; they'll send you a piece of a key from their own email."). `POST /api/contacts` SHALL reject any request that carries a plaintext Share.
 5. THE App SHALL store a record per contact in D1 containing: email address, a delivery-status flag, and the Share encrypted with the Vault_Key using AES-GCM (Encrypted_Share); it SHALL NOT store the plaintext Share; the server can never read the Share because it never holds the Vault_Key.
-6. IF Resend returns a non-2xx status for a share delivery email, THEN THE App SHALL mark that contact's
-   delivery-status as failed and display an alert to the Owner with the affected email address.
-7. THE App SHALL allow the Owner to re-send a share email to a specific contact without regenerating all shares; to do so, THE App SHALL retrieve the contact's Encrypted_Share from D1, decrypt it in the browser using the in-session Vault_Key, and send the plaintext Share to the contact via Resend; the plaintext Share SHALL NOT be sent to or stored on the server during this operation.
-8. WHEN the Owner changes the contact list or the Threshold k, THE App SHALL generate a new Vault_Key, re-encrypt every existing vault entry with the new key, re-split the new key into n shares using the Shamir_Library, re-wrap the new Vault_Key with the Owner's passphrase-derived wrapping key, store the updated wrapped Vault_Key on the server, and email each contact their new share; previously issued shares for removed or changed contacts SHALL become cryptographically useless.
+6. THE App SHALL show each contact's delivery-status as `pending` until the Owner ticks "I've sent it", and SHALL show a reminder next to every contact that is not yet marked `sent`.
+7. THE App SHALL allow the Owner to re-send a share to a specific contact without regenerating all shares; to do so, THE App SHALL retrieve the contact's Encrypted_Share from D1, decrypt it in the browser using the in-session Vault_Key, and rebuild the `mailto:` link in the browser; the plaintext Share SHALL NOT be sent to or stored on the server during this operation.
+8. WHEN the Owner changes the contact list or the Threshold k, THE App SHALL generate a new Vault_Key, re-encrypt every existing vault entry with the new key, re-split the new key into n shares using the Shamir_Library, re-wrap the new Vault_Key with the Owner's passphrase-derived wrapping key, store the updated wrapped Vault_Key on the server, and give the Owner a fresh `mailto:` link for each contact's new share; previously issued shares for removed or changed contacts SHALL become cryptographically useless.
 
 ---
 

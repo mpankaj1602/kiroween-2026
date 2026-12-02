@@ -2,7 +2,7 @@
 
 ## Overview
 
-Last Will.exe is a browser-encrypted digital-legacy dead man's switch. The application is a single Cloudflare Worker that serves both a Hono JSON API and a React + Vite single-page application. All cryptographic operations — key generation, entry encryption, Shamir splitting, passphrase-based key-wrapping — execute entirely in the owner's browser. The server stores only ciphertext, a wrapped vault key, and AES-GCM-encrypted share blobs. It never sees plaintext entries, the vault key, or raw Shamir shares.
+Last Will.exe is a browser-encrypted digital-legacy dead man's switch. The application is a single Cloudflare Worker that serves both a Hono JSON API and a React + Vite single-page application. All cryptographic operations — key generation, entry encryption, Shamir splitting, passphrase-based key-wrapping — execute entirely in the owner's browser. The server stores only ciphertext, a wrapped vault key, and AES-GCM-encrypted share blobs. It never sees plaintext entries, the vault key, or raw Shamir shares. Shares reach contacts only through the owner's own email app (a `mailto:` link built in the browser); the Worker and Resend never receive a plaintext share.
 
 The design covers six coupled slices: authentication, vault management, trusted contacts and secret sharing, check-in scheduling, vault release, and demo / judge mode.
 
@@ -61,7 +61,7 @@ Cloudflare Cron fires the `scheduled()` handler on the configured schedule (ever
 | `middleware/auth.ts` | Session cookie validation; reads the HttpOnly session cookie, looks up `sessions` table, verifies token hash, attaches `ownerId` to Hono context |
 | `routes/auth.ts` | `POST /api/auth/request-link`, `GET /api/auth/verify` |
 | `routes/vault.ts` | CRUD for vault entries (ciphertext in, ciphertext out) |
-| `routes/contacts.ts` | Contact management, share delivery, re-send |
+| `routes/contacts.ts` | Contact management. `POST /api/contacts` accepts encrypted shares only (and rejects any plaintext `share`), optionally applies an atomic `rekey` block, and emails each contact a notice with no share. `POST /api/contacts/:id/resend-share` returns the encrypted share for the browser to decrypt. `POST /api/contacts/:id/mark-sent` records the owner's "I've sent it" tick. There is no deliver-share route. |
 | `routes/checkin.ts` | `POST /api/checkin` (button), `GET /api/checkin/verify` (link token) |
 | `routes/release.ts` | Release portal validation; ciphertext retrieval |
 | `routes/demo.ts` | `POST /api/demo/create`, `POST /api/demo/advance-clock`. `POST /api/demo/advance-clock` calls `tick()` for the requesting owner immediately with `msPerDay = 1_000`, persists the new state, and dispatches any resulting emails to the demo outbox — all within the request handler using `ctx.waitUntil()`. It does not wait for the hourly Cron. |
@@ -81,7 +81,7 @@ Cloudflare Cron fires the `scheduled()` handler on the configured schedule (ever
 | `copy.ts` | All user-facing strings: page headings, button labels, empty-state messages, error messages (each including what happened and what to do next), input warning text, demo/judge banners, disclaimer footer summary. No string literals for user-facing text appear in components or hooks; they import from this module instead. |
 | `components/VaultEditor.tsx` | Entry list, add/edit/delete, AI flag toggle |
 | `components/InputWarning.tsx` | Pattern matcher + inline warning display. Warning text sourced from `copy.ts`. |
-| `components/ContactSetup.tsx` | Contact form, threshold picker, share generation trigger |
+| `components/ContactSetup.tsx` | Contact form, threshold picker, share generation, per-contact "Send with my email app" (`mailto:`), Copy, and "I've sent it" tick. Demo owners keep plaintext shares in localStorage under the demo owner id. |
 | `components/CheckInBanner.tsx` | Check-in due date, "Check In Now" button |
 | `components/CheckIn/PingPanel.tsx` | Proof-of-life ping URL display (session-only, never re-fetched), last ping time, cap-date message, copy button, demo "Simulate ping" button; all strings from `copy.ts` |
 | `components/Release/ShareCollector.tsx` | Coordinator UI: collect k shares, reconstruct, decrypt |
@@ -398,7 +398,7 @@ All user-facing error strings are defined in `src/client/copy.ts`; components an
 
 | Scenario | Handling |
 |---|---|
-| Resend returns non-2xx for share delivery | Mark contact `delivery_status = 'failed'`; alert owner with the affected email address (Requirement 6.6) |
+| Share not yet sent | Contact stays `pending`; the UI shows a reminder until the owner ticks "I've sent it" (Requirement 6.6). Shares are never emailed by the server. |
 | Resend non-2xx for release notification | Update `release_links.delivery_status` to `'failed'` and increment `release_links.failure_count`; retry up to 3 times with exponential back-off (1 s, 2 s, 4 s); set `delivery_status = 'permanently_failed'` after third failure (Requirement 11.4) |
 
 ### State machine errors
@@ -470,7 +470,7 @@ Property-based tests live in `test/properties/`. Each test file uses `fc.assert(
 ### Integration / smoke tests
 
 - Full magic-link request → verify → session cycle (Miniflare or `wrangler dev --local`).
-- Contact setup → share generation → re-send share (verify Encrypted_Share decrypt path).
+- Contact setup → share generation → mailto link built in the browser → re-send share (verify Encrypted_Share decrypt path). Verify `POST /api/contacts` rejects a plaintext `share`.
 - State machine Cron job against a local D1 instance: advance time manually, verify emails dispatched to outbox in demo mode.
 - Release portal: seed DB in RELEASED state with known ciphertext; submit k shares; verify decrypted output.
 - Judge demo: `POST /api/demo/create` → browser drives crypto path (generate Vault_Key, wrap with "demo-passphrase" via `crypto/vaultKey.ts` helpers, upload wrapped key, encrypt and upload four sample entries) → verify four entries decryptable, passphrase unlocks vault, expiry = 2 h.

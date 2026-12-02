@@ -30,6 +30,6 @@ npx wrangler secret put RESEND_API_KEY     # email delivery (Resend)
 npx wrangler secret put GROQ_API_KEY       # AI executor (later spec)
 ```
 
-For local development put the same keys in `.dev.vars` (gitignored) and run `npx wrangler d1 migrations apply last-will-exe --local` then `npx wrangler dev`.
+Local development uses no secrets: email goes to the in-app demo outbox and the AI executor uses its non-AI fallback. Real Resend and Groq calls are tested only on the deployed Worker, where the keys are Wrangler secrets. Run `npx wrangler d1 migrations apply last-will-exe --local` then `npx wrangler dev`.
 
 Migrations live in `migrations/`. Apply locally with `npx wrangler d1 migrations apply last-will-exe --local`, and to production with `--remote`.
