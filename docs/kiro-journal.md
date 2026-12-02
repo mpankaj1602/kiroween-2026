@@ -19,3 +19,4 @@
 2026-12-02 | Email dispatch module | features: spec, MCP | Done before task 19 because auth needs it. Returns a Promise<DeliveryResult> instead of void; added sendEmailWithRetry (3 attempts, 1s/2s back-off); demo mode needs no key.
 2026-12-02 | Auth routes | features: spec, MCP | Added logout; verify claims the link with a conditional UPDATE so a link works once.
 2026-12-02 | Settings routes | features: spec, MCP | Added GET /api/me and PUT /api/settings/disclaimer-ack (needed by tasks 29-30); demo-mode block message uses copy.ts.
+2026-12-02 | Vault routes | features: spec, MCP | Ciphertext and IV travel as base64 strings and are validated for shape and size only.

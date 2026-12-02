@@ -210,7 +210,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
     - `PUT /api/settings/demo-mode`: authenticated; toggle `owners.demo_mode`; return 400 if enabling demo mode and vault already has entries (message: "Demo mode cannot be enabled on a vault with existing entries.")
   - _Requirements: 5.3, 7.2, 8.1–8.3, 13.1, 13.7_
 
-- [ ] 21. Vault routes
+- [x] 21. Vault routes
   - Create `src/worker/routes/vault.ts` with:
     - `GET /api/vault/entries`: authenticated; return all ciphertext blobs + IVs + metadata for the owner; never return plaintext
     - `POST /api/vault/entries`: authenticated; insert new `vault_entries` row with ciphertext, IV, entry_type, ai_flag, timestamps
