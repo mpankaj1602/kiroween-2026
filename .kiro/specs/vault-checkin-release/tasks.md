@@ -366,7 +366,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Add ping-related strings to `copy.ts` task 16: `pingUrlCopied`, `noPingsYet`, `pingCapMessage`, `simulatePing`, `overdueCapReached`
   - _Requirements: 19.1, 19.9–19.11_
 
-- [ ] 36. Release portal component
+- [x] 36. Release portal component
   - Create `src/client/components/Release/ShareCollector.tsx`:
     - On load, verify the release link token via `GET /api/release/verify`; if not RELEASED show "The vault has not been released." error page
     - Tell the visiting contact to enter the share they received by email (never display shares from the server)

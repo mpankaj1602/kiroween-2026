@@ -168,6 +168,8 @@ export const COPY = {
     judgeBanner: 'JUDGE DEMO \u2014 this account and all its data will be deleted after 2 hours.',
     passphraseLabel: 'Vault passphrase: demo-passphrase',
     advanceClock: 'Advance clock',
+    notInDemo: 'Demo mode is off. Turn it on from the settings on your vault page.',
+    advanceExplain: 'The clock also advances by itself every 2 seconds while this page is open.',
     outboxHeading: 'Demo outbox',
     outboxEmpty: 'The outbox is empty. Nobody has been emailed, which is the point of a demo.',
     outboxTo: 'To',
@@ -184,6 +186,11 @@ export const COPY = {
     heading: 'A message left for you',
     intro: (name: string) =>
       `You have been trusted with part of ${name}\u2019s vault. Enter your share when you are ready.`,
+    loading: 'One moment. Checking your link.',
+    unnamedOwner: 'someone who trusted you',
+    enterShares: (n: number) =>
+      `Enter the share you received by email. ${n > 1 ? `${n} shares are needed in total, so you may need to gather the others from the other trusted people.` : ''}`.trim(),
+    fillDemoShares: 'Fill in the demo shares',
     shareLabel: 'Your share',
     addShare: 'Add another share',
     sharesNeeded: (have: number, need: number) => `${have} of ${need} shares entered.`,
