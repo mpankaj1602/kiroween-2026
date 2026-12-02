@@ -1,0 +1,212 @@
+// All user-facing strings live here (see .kiro/steering/ux-tone.md).
+// Owner screens: playful and spooky, with a guiding ghost.
+// Contact and release screens: calm, kind, plain. No jokes, no ghost.
+// Every error answers two questions: what happened, and what to do next.
+// This module is pure strings and string functions so the Worker can import it too.
+
+import type { SensitiveCategory } from '../shared/patterns';
+
+export const GHOST = '\u{1F47B}';
+
+const INPUT_WARNING_LABELS: Record<SensitiveCategory, string> = {
+  password: 'a password',
+  pin: 'a PIN',
+  '2fa': 'a 2FA code',
+  card: 'a card number',
+  id: 'an ID number',
+  seed: 'a seed phrase',
+};
+
+export const COPY = {
+  app: {
+    name: 'Last Will.exe',
+    tagline: 'A dead man\u2019s switch with manners.',
+    loading: 'The ghost is rummaging through the archives\u2026',
+  },
+
+  // ---------- Owner screens ----------
+  signIn: {
+    heading: 'Sign in, if you dare',
+    emailLabel: 'Your email address',
+    emailPlaceholder: 'you@example.com',
+    submit: 'Send me a magic link',
+    sent: 'A magic link is on its way. It haunts your inbox for 15 minutes.',
+    tryDemo: 'Try the demo',
+    tryDemoHint: 'No email needed. A throwaway account that vanishes after 2 hours.',
+  },
+  disclaimer: {
+    heading: 'Before we begin',
+    acknowledge: 'I understand. Let me in.',
+    footerSummary:
+      'Last Will.exe is a hackathon prototype, not a legal, financial or security product. Never store passwords, PINs, card numbers, ID numbers or seed phrases here.',
+    footerLink: 'Read the full disclaimer',
+    firstSaveReminder:
+      'A gentle reminder: this is not a secure credential store and not a legal will. Check the disclaimer before you save.',
+    firstSaveReminderLink: 'Read the disclaimer',
+    firstSaveContinue: 'Got it, save',
+  },
+  passphrase: {
+    heading: 'Whisper the passphrase',
+    label: 'Vault passphrase',
+    submit: 'Unlock the vault',
+    setHeading: 'Choose a passphrase for your vault',
+    setHint: 'It cannot be reset. We never see it, and neither does the ghost.',
+  },
+  vault: {
+    heading: 'Your vault',
+    empty: 'Your vault is empty \u2014 even ghosts leave notes. Add your first entry.',
+    addEntry: 'Add an entry',
+    save: 'Save entry',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    delete: 'Delete',
+    deleted: 'Entry deleted. The ghost has shredded it.',
+    saved: 'Entry sealed in the vault.',
+    titleLabel: 'Title',
+    bodyLabel: 'What should they know?',
+    typeLabel: 'Type',
+    types: {
+      letter: 'Personal letter',
+      account: 'Account instructions',
+      wish: 'Personal wish',
+      contact: 'Contact note',
+    },
+    aiFlagLabel: 'Let the AI executor use this entry',
+    aiFlagBadge: 'AI may use this',
+  },
+  contacts: {
+    heading: 'Your keepers',
+    empty: 'No keepers yet. Choose 3 to 5 people you trust to hold the pieces of your key.',
+    addContact: 'Add a keeper',
+    emailLabel: 'Keeper\u2019s email',
+    thresholdLabel: 'How many keepers must agree to open the vault?',
+    confirm: 'Seal the shares',
+    deliverySuccess: 'Your keepers have been chosen. The ghost approves.',
+    statusPending: 'Waiting to send',
+    statusSent: 'Delivered',
+    statusFailed: 'Not delivered',
+    resend: 'Send their share again',
+    remove: 'Remove',
+    resent: 'Share sent again.',
+  },
+  checkin: {
+    heading: 'Still with us?',
+    prompt: 'Still with us? Tap below to let us know.',
+    button: 'Check in now',
+    done: 'Welcome back. The ghost has noted that you are very much alive.',
+    nextDue: (date: string) => `Your next check-in is due ${date}.`,
+    intervalLabel: 'How often should we hear from you?',
+    intervalOption: (days: number) => `Every ${days} days`,
+    intervalSaved: 'Schedule saved. The ghost will pace the hallway accordingly.',
+    stateLabels: {
+      ACTIVE: 'All is well',
+      OVERDUE: 'Overdue',
+      FINAL_REMINDER: 'Final reminder sent',
+      GRACE: 'Grace period',
+      RELEASED: 'Released',
+    },
+  },
+  ping: {
+    heading: 'Proof-of-life ping',
+    explain:
+      'A secret link your phone or browser can call on a schedule. It buys you extra time, but only up to a point.',
+    generate: 'Create a ping link',
+    rotate: 'Make a new ping link',
+    revoke: 'Revoke the ping link',
+    urlCopied: 'Ping link copied. It will not be shown again.',
+    urlShownOnce: 'Copy this link now. We only show it once.',
+    copy: 'Copy',
+    noPingsYet: 'No pings yet. The ghost is listening.',
+    lastPing: (when: string) => `Last ping: ${when}`,
+    capMessage: (date: string) => `Pings alone keep you alive until ${date}; after that, check in yourself.`,
+    simulate: 'Simulate phone ping',
+    overdueCapReached: (days: number) =>
+      `Your phone has been vouching for you, but it has been ${days} days since you last checked in yourself. Please check in now.`,
+  },
+  settings: {
+    heading: 'Settings',
+    demoModeLabel: 'Demo mode (1 day = 1 second)',
+  },
+
+  // ---------- Demo ----------
+  demo: {
+    banner: 'DEMO MODE \u2014 time is compressed',
+    judgeBanner: 'JUDGE DEMO \u2014 this account and all its data will be deleted after 2 hours.',
+    passphraseLabel: 'Vault passphrase: demo-passphrase',
+    advanceClock: 'Advance clock',
+    outboxHeading: 'Demo outbox',
+    outboxEmpty: 'The outbox is empty. Nobody has been emailed, which is the point of a demo.',
+    outboxTo: 'To',
+    outboxSubject: 'Subject',
+    simulatePing: 'Simulate phone ping',
+  },
+
+  // ---------- Input warning ----------
+  inputWarning: (category: SensitiveCategory) =>
+    `This looks like ${INPUT_WARNING_LABELS[category]}. Last Will.exe is not a secure credential store \u2014 see the disclaimer before saving.`,
+
+  // ---------- Trusted-contact and release screens (calm, plain, no ghost) ----------
+  release: {
+    heading: 'A message left for you',
+    intro: (name: string) =>
+      `You have been trusted with part of ${name}\u2019s vault. Enter your share when you are ready.`,
+    shareLabel: 'Your share',
+    addShare: 'Add another share',
+    sharesNeeded: (have: number, need: number) => `${have} of ${need} shares entered.`,
+    unlock: 'Open the vault',
+    decrypted: (name: string) => `Here are the messages and instructions ${name} left for you.`,
+    shareEmailSubject: (name: string) => `${name} has trusted you with a share`,
+    shareEmailBody: (name: string, shareHex: string) =>
+      `${name} has chosen you to hold one piece of their digital vault.\n\nYour share:\n\n${shareHex}\n\nKeep this email safe. If ${name} stops checking in, you will receive a second email with a link. You will then need to enter this share, together with shares from other trusted people, to open the vault.\n\nYou do not need to do anything now.`,
+    releaseEmailSubject: (name: string) => `The vault of ${name} has been released`,
+    releaseEmailBody: (name: string, link: string) =>
+      `${name} stopped checking in, and the waiting period has ended. You are one of the people they trusted.\n\nWhen you are ready, open this link. You will need your share and enough shares from the other trusted people.\n\n${link}\n\nTake your time.`,
+  },
+
+  // ---------- Emails to the owner ----------
+  email: {
+    magicLinkSubject: 'Your Last Will.exe sign-in link',
+    magicLinkBody: (link: string) =>
+      `Here is your sign-in link. It works once and expires in 15 minutes.\n\n${link}\n\nIf you did not ask for it, you can ignore this message.`,
+    intervalSubject: 'Your check-in schedule',
+    intervalBody: (days: number, due: string) =>
+      `You will be asked to check in every ${days} days. Your first check-in is due ${due}.`,
+    overdueSubject: 'Time to check in',
+    overdueBody: (link: string) =>
+      `We have not heard from you. Please check in with this link.\n\n${link}\n\nIf you do nothing, a final reminder follows in 2 days.`,
+    finalSubject: 'Final reminder: please check in',
+    finalBody: (link: string) =>
+      `This is the final reminder. Check in with this link to stop the release process.\n\n${link}`,
+    graceSubject: 'Your vault will be released soon',
+    graceBody: (link: string) =>
+      `You are in the grace period. Check in with this link to cancel the release.\n\n${link}`,
+    shareDeliverySubject: 'Your share',
+  },
+
+  // ---------- Errors (what happened + what to do next) ----------
+  errors: {
+    unauthorized: 'You are not signed in. Request a new sign-in link from the sign-in page.',
+    sessionInvalid: 'Your session has ended. Sign in again from the sign-in page.',
+    magicLinkExpired: 'This link has expired or already been used. Please request a new one.',
+    invalidEmail: 'That email address does not look right. Check it and try again.',
+    wrongPassphrase: 'Incorrect passphrase. Try again. It cannot be reset \u2014 we never see it.',
+    shareInvalid: 'That share does not look right. Check for missing characters and re-enter it.',
+    shareDeliveryFailed:
+      'The share email could not be delivered. Check the address and re-send from the contacts page.',
+    demoModeBlocked:
+      'Demo mode cannot be enabled on a vault with existing entries. Create a fresh account to try the demo.',
+    checkinLinkExpired:
+      'This check-in link has expired. No check-in was recorded. Use the Check In Now button in the app instead.',
+    vaultNotReleased: 'The vault has not been released yet. You will receive an email when it is ready.',
+    releaseLinkInvalid: 'This link is not valid. Use the link from the most recent email you received.',
+    decryptionFailed: 'Decryption failed. One or more shares may be incorrect. Check each share and try again.',
+    invalidInterval: 'That interval is not available. Choose 7, 14, 30, 60 or 90 days.',
+    invalidContacts: 'Choose between 3 and 5 different keepers, with a threshold of at least 2 and no more than their number.',
+    notFound: 'That item no longer exists. Go back to the list and refresh it.',
+    badRequest: 'The request was not understood. Reload the page and try again.',
+    pingTokenUnknown: 'This ping link is not valid. Create a new one from the settings page.',
+    serverError: 'Something broke on our side. Wait a moment and try again.',
+  },
+} as const;
+
+export type Copy = typeof COPY;

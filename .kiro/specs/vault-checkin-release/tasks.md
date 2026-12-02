@@ -157,7 +157,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
 - [x] 15. Checkpoint — all property tests green
   - Run `npx vitest run test/properties/` and confirm all property tests pass. Ask the user if any test fails before proceeding.
 
-- [ ] 16. Create user-facing copy module
+- [x] 16. Create user-facing copy module
   - Create `src/client/copy.ts` exporting a typed `COPY` object (or named exports) containing every user-facing string in the application
   - Owner-screen strings must follow the playful-spooky ghost tone from `.kiro/steering/ux-tone.md`: empty-state messages, button labels, check-in prompts, share delivery confirmations
   - Trusted-contact and release-screen strings must follow the calm, kind, plain tone: portal intro, decryption complete message, share error
