@@ -224,7 +224,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Confirm server never receives or logs plaintext
   - _Requirements: 3.2–3.5_
 
-- [ ] 22. Email dispatch module
+- [x] 22. Email dispatch module
   - Create `src/worker/jobs/emailDispatch.ts` exporting `sendEmail(env: Env, ownerId: string, to: string, subject: string, body: string, ctx: ExecutionContext): void`
   - If `owners.demo_mode = 1`: insert a row into `demo_outbox` (recipient, subject, body) instead of calling Resend; wrap the D1 insert in `ctx.waitUntil()`
   - If `owners.demo_mode = 0`: call Resend `POST /emails` with the owner's Resend API key from env; wrap the HTTP call in `ctx.waitUntil()`
