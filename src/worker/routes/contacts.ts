@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { COPY } from '../../client/copy';
-import type { AppEnv, Env } from '../env';
+import type { AppEnv, Ctx, Env } from '../env';
 import { sendEmail } from '../jobs/emailDispatch';
 import { requireAuth } from '../middleware/auth';
 
@@ -26,7 +26,7 @@ async function ownerLabel(env: Env, ownerId: string): Promise<string> {
  */
 async function deliverShare(
   env: Env,
-  ctx: ExecutionContext,
+  ctx: Ctx,
   ownerId: string,
   contactId: string,
   to: string,

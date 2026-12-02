@@ -250,7 +250,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Test delivery status update on Resend non-2xx
   - _Requirements: 6.5–6.6_
 
-- [ ] 24. Check-in routes and Cron job
+- [x] 24. Check-in routes and Cron job
   - Create `src/worker/routes/checkin.ts` with:
     - `POST /api/checkin`: authenticated; call `tick(currentState, 'CHECKIN', Date.now(), msPerDay)` where `msPerDay` is derived from `owner.demo_mode`; write updated state to D1; return 200
     - `GET /api/checkin/verify?token=...`: look up `checkin_links` by token_hash; reject if expired or used (message: "This check-in link has expired. No check-in was recorded."); otherwise mark used, call tick with CHECKIN event, return confirmation page

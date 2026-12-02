@@ -19,3 +19,6 @@ export type App = Hono<AppEnv>;
 export const SESSION_COOKIE = 'session';
 export const DAY_MS = 86_400_000;
 export const DEMO_DAY_MS = 1_000;
+
+/** Minimal execution context: all we need is waitUntil (Hono's context type differs slightly from workers-types). */
+export type Ctx = { waitUntil(promise: Promise<unknown>): void };

@@ -86,3 +86,6 @@ export async function getOwnerDemoMode(env: Env, ownerId: string): Promise<boole
 export function baseUrl(env: Env, requestUrl: string): string {
   return (env.APP_URL ?? new URL(requestUrl).origin).replace(/\/$/, '');
 }
+
+/** Recipient label for demo owners, who have no email address (mail goes to the in-app outbox). */
+export const DEMO_OWNER_EMAIL = 'demo-owner@last-will.invalid';

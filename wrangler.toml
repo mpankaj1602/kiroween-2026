@@ -20,3 +20,7 @@ binding = "DB"
 database_name = "last-will-exe"
 database_id = "a485c211-4b79-4e7e-8fe1-c1f760540727"
 migrations_dir = "migrations"
+
+[vars]
+# Base URL used in email links when there is no request (Cron). Override in .dev.vars for local dev.
+APP_URL = "https://last-will-exe.lastwill-exe.workers.dev"

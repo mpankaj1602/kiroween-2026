@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { COPY } from '../../client/copy';
 import { dueAt } from '../../shared/stateMachine';
 import type { AppEnv } from '../env';
-import { getCheckinState, msPerDayFor, saveCheckinState } from '../lib/db';
+import { DEMO_OWNER_EMAIL, getCheckinState, msPerDayFor, saveCheckinState } from '../lib/db';
 import { sendEmail } from '../jobs/emailDispatch';
 import { requireAuth } from '../middleware/auth';
 
@@ -113,7 +113,7 @@ settingsRoutes.put('/api/settings/interval', async (c) => {
   void sendEmail(
     c.env,
     ownerId,
-    owner?.email ?? 'demo@last-will.invalid',
+    owner?.email ?? DEMO_OWNER_EMAIL,
     COPY.email.intervalSubject,
     COPY.email.intervalBody(intervalDays, due),
     c.executionCtx,

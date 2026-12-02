@@ -1,4 +1,4 @@
-import type { Env } from '../env';
+import type { Ctx, Env } from '../env';
 
 export interface DeliveryResult {
   ok: boolean;
@@ -23,7 +23,7 @@ export function sendEmail(
   to: string,
   subject: string,
   body: string,
-  ctx: ExecutionContext,
+  ctx: Ctx,
 ): Promise<DeliveryResult> {
   const work = deliver(env, ownerId, to, subject, body);
   ctx.waitUntil(work.catch(() => undefined));
@@ -69,7 +69,7 @@ export async function sendEmailWithRetry(
   to: string,
   subject: string,
   body: string,
-  ctx: ExecutionContext,
+  ctx: Ctx,
   delaysMs: number[] = [1000, 2000],
 ): Promise<{ result: DeliveryResult; failures: number }> {
   let failures = 0;

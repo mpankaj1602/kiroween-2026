@@ -4,6 +4,8 @@ import { authRoutes } from './routes/auth';
 import { settingsRoutes } from './routes/settings';
 import { vaultRoutes } from './routes/vault';
 import { contactRoutes } from './routes/contacts';
+import { checkinRoutes } from './routes/checkin';
+import { cleanupDemoSessions, runCronTick } from './jobs/stateMachine';
 
 const app = new Hono<AppEnv>();
 
@@ -14,6 +16,7 @@ app.route('/', authRoutes);
 app.route('/', settingsRoutes);
 app.route('/', vaultRoutes);
 app.route('/', contactRoutes);
+app.route('/', checkinRoutes);
 
 app.notFound((c) => {
   if (c.req.path.startsWith('/api/')) return c.json({ error: 'Not found' }, 404);
@@ -22,7 +25,8 @@ app.notFound((c) => {
 
 export default {
   fetch: app.fetch,
-  async scheduled(_event: ScheduledController, _env: Env, _ctx: ExecutionContext): Promise<void> {
-    // Cron handler is wired in task 24.
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    await runCronTick(env, ctx);
+    await cleanupDemoSessions(env);
   },
 };
