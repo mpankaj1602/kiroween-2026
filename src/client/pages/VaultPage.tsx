@@ -6,6 +6,8 @@ import { PassphraseGate } from '../components/PassphraseGate';
 import { OwnerShell } from '../components/Shell';
 import { api, type Me } from '../api';
 import { CheckInBanner } from '../components/CheckInBanner';
+import { AdvanceClock } from '../components/Demo/AdvanceClock';
+import { Outbox } from '../components/Demo/Outbox';
 import { PingPanel } from '../components/CheckIn/PingPanel';
 import { SettingsPanel } from '../components/SettingsPanel';
 import { ContactSetup } from '../components/ContactSetup';
@@ -35,7 +37,9 @@ export default function VaultPage() {
         <>
           <CheckInBanner me={me} onChanged={() => void refresh()} />
           <VaultArea me={me} />
+          {me.demoMode && <AdvanceClock onAdvanced={() => void refresh()} />}
           <PingPanel me={me} onChanged={() => void refresh()} />
+          {me.demoMode && <Outbox />}
           <SettingsPanel me={me} onChanged={() => void refresh()} />
           <DisclaimerFooter />
         </>

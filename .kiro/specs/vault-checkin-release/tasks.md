@@ -376,7 +376,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
     - Import all portal strings (intro, share error, decryption complete, vault-not-released error) from `copy.ts`
   - _Requirements: 12.1–12.6_
 
-- [ ] 37. Demo mode components
+- [x] 37. Demo mode components
   - Create `src/client/components/Demo/Outbox.tsx`: fetch and display `demo_outbox` rows ordered by newest first; show recipient, subject, and full body for each; auto-refresh every 2 seconds while mounted
   - Create `src/client/components/Demo/AdvanceClock.tsx`: render "Advance Clock" button; on mount start a `setInterval` calling `POST /api/demo/advance-clock` every 2 seconds; clear interval on unmount; the button also fires the call immediately on click
   - Add demo mode banner: persistent "DEMO MODE — time is compressed" banner on every screen when `owner.demo_mode = 1`
