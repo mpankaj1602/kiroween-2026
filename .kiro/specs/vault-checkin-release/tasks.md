@@ -189,7 +189,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - The session cookie must be HttpOnly, Secure, and SameSite=Strict; it is NEVER read from JavaScript
   - _Requirements: 1.6_
 
-- [ ] 19. Auth routes
+- [x] 19. Auth routes
   - Create `src/worker/routes/auth.ts` with two routes:
     - `POST /api/auth/request-link`: validate email format → upsert `owners` row → insert `magic_links` row (token stored as SHA-256 hash only, expires 15 min) → send magic-link email via Resend wrapped in `ctx.waitUntil()` → return 200
     - `GET /api/auth/verify?token=...`: look up `magic_links` by `token_hash`; if expired or already used return 400 with the message "This link has expired or already been used. Please request a new one."; otherwise mark used, upsert `sessions` row, set the HttpOnly session cookie on `Set-Cookie`, redirect to vault editor

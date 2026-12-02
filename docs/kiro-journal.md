@@ -17,3 +17,4 @@
 2026-12-02 | Worker infrastructure — token utilities and Hono app wiring | features: spec, MCP | Looked up scheduled handler and D1 API in Cloudflare docs; ciphertext stored as base64 text since D1 returns BLOBs as number arrays.
 2026-12-02 | Auth middleware | features: spec | Rolling 7-day session expiry updated on each request.
 2026-12-02 | Email dispatch module | features: spec, MCP | Done before task 19 because auth needs it. Returns a Promise<DeliveryResult> instead of void; added sendEmailWithRetry (3 attempts, 1s/2s back-off); demo mode needs no key.
+2026-12-02 | Auth routes | features: spec, MCP | Added logout; verify claims the link with a conditional UPDATE so a link works once.
