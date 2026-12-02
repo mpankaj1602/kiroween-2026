@@ -6,7 +6,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
 
 ## Tasks
 
-- [ ] 1. Project scaffold and configuration
+- [x] 1. Project scaffold and configuration
   - Create `package.json` with all required dependencies: `hono`, `@cloudflare/workers-types`, `react`, `react-dom`, `@vitejs/plugin-react`, `tailwindcss`, `shamir-secret-sharing`, `resend`, `vitest`, `fast-check`, `@vitest/coverage-v8`, wrangler dev deps
   - Create `wrangler.toml` with Worker name, D1 binding (`DB`), Cron trigger (`0 * * * *` = every hour), and `[site]` bucket pointing at `dist/`
   - Create `tsconfig.json` targeting ES2022, `moduleResolution: bundler`, `lib: ["ES2022", "DOM"]`, path aliases for `@worker`, `@client`, `@shared`
@@ -16,7 +16,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Create `test/setup.ts` with the Node 18 Web Crypto polyfill: `import { webcrypto } from 'node:crypto'; (global as any).crypto = webcrypto;`
   - _Requirements: 1.1–1.6, 5.1, 14.1–14.3, 15.1–15.2, 16.1–16.3_
 
-- [ ] 2. Cloudflare deployment — hello-world Worker
+- [x] 2. Cloudflare deployment — hello-world Worker
   - Verify `wrangler.toml` has the correct Worker name, D1 database binding name `DB`, Cron schedule `0 * * * *`, and `[site]` or `[assets]` block pointing at Vite build output
   - Write a minimal `src/worker/index.ts` that exports a `fetch` handler returning `"Last Will.exe — coming soon"` and a no-op `scheduled` handler; this confirms the Worker boots before any real logic is added
   - Run `npm run build && npx wrangler deploy` and confirm the Worker is live at its assigned URL with the D1 binding and Cron trigger configured
@@ -25,18 +25,18 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Confirm `.kiro/` is NOT in `.gitignore` (judging requirement)
   - _Requirements: 1.1 (Resend delivery SLA), 8.4 (Cron schedule)_
 
-- [ ] 3. D1 database schema migration
+- [x] 3. D1 database schema migration
   - Create `migrations/0001_initial.sql` containing all 10 `CREATE TABLE` statements from the design: `owners`, `magic_links`, `sessions`, `vault_entries`, `contacts`, `checkin_state`, `checkin_links`, `release_links`, `demo_outbox`, `demo_sessions`
   - Add all foreign key constraints, `ON DELETE CASCADE`, `NOT NULL` constraints, default values, and unique indexes as specified in the design schema
   - Add `wrangler d1 migrations apply` instructions to `README.md`
   - _Requirements: 1.5, 3.3, 5.3, 6.5, 8.2, 9.2, 10.1–10.3, 11.3, 11.4, 12.1, 13.2, 18.2_
 
-- [ ] 4. Shared TypeScript types
+- [x] 4. Shared TypeScript types
   - Create `src/shared/types.ts` with the `StateMachineState` union type and all five interfaces from the design: `Owner`, `CheckInState`, `VaultEntry`, `Contact`, `ReleaseLink`
   - Export all types; ensure the file has zero I/O and zero browser/Node dependencies
   - _Requirements: 3.1, 3.7, 6.1–6.2, 8.1, 10.1, 11.1_
 
-- [ ] 5. Pure state machine
+- [x] 5. Pure state machine
   - Create `src/shared/stateMachine.ts` exporting the pure function `tick(state: CheckInState, event: 'CRON' | 'CHECKIN' | 'PING', now: number, msPerDay: number): CheckInState`
   - Implement all five state transitions exactly as specified in the design and requirements: ACTIVE→OVERDUE (interval elapsed), OVERDUE→FINAL_REMINDER (48 h gap), FINAL_REMINDER→GRACE (48 h gap), GRACE→RELEASED (full interval elapsed), and CHECKIN event in OVERDUE/FINAL_REMINDER/GRACE → ACTIVE
   - Add `'PING'` to the event union type: `'CRON' | 'CHECKIN' | 'PING'`
@@ -46,19 +46,19 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - `msPerDay` is `86_400_000` in production and `1_000` in demo mode; all interval arithmetic must use this parameter
   - _Requirements: 10.1–10.6, 11.1–11.2, 16.1–16.3, 19.3–19.6_
 
-- [ ] 6. Input pattern matchers
+- [x] 6. Input pattern matchers
   - Create `src/shared/patterns.ts` exporting six compiled `RegExp` constants (one per pattern class) and a `detectSensitivePattern(text: string): string | null` function that returns the matched category label or `null`
   - Pattern classes: passwords/passphrases, PINs (4–8 standalone digits), 2FA/backup codes (6–8 digit TOTP or one-time recovery blocks), payment card numbers (Luhn-valid 13–19 digit strings), government IDs (SSN `XXX-XX-XXXX`, passport `[A-Z]{1,2}[0-9]{6,9}`), and cryptocurrency seed phrases (12 or 24 space-separated BIP-39 words)
   - Include a Luhn-check helper for the payment card pattern
   - This file is consumed only by client-side code; do NOT import it in any worker module
   - _Requirements: 4.1–4.5_
 
-- [ ] 7. Crypto utility — hex encoding
+- [x] 7. Crypto utility — hex encoding
   - Create `src/client/crypto/hex.ts` exporting `toHex(bytes: Uint8Array): string` and `fromHex(hex: string): Uint8Array`
   - Both functions must be pure with no I/O
   - _Requirements: 14.3_
 
-- [ ] 8. Property test for hex round-trip
+- [x] 8. Property test for hex round-trip
   - Create `test/properties/secretSharing.test.ts` (this file will grow across tasks 8, 9, 10)
   - Write Property 3 test first: `fc.uint8Array()` of arbitrary length → `toHex` → `fromHex` → assert byte-for-byte equality
   - Use `fc.assert(fc.property(...))` with at least 100 iterations
@@ -66,16 +66,16 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Run `npx vitest run test/properties/secretSharing.test.ts` and confirm it passes before continuing
   - _Requirements: 14.3_
 
-- [ ] 8.1 Property 3 passes (hex round-trip)
+- [x] 8.1 Property 3 passes (hex round-trip)
   - **Property 3: Hex share round-trip**
   - **Validates: Requirements 14.3**
 
-- [ ] 9. Crypto utility — Shamir secret sharing
+- [x] 9. Crypto utility — Shamir secret sharing
   - Create `src/client/crypto/shares.ts` exporting `splitKey(key: Uint8Array, n: number, k: number): Uint8Array[]` and `combineShares(shares: Uint8Array[]): Uint8Array`
   - Wrap the `shamir-secret-sharing` npm package; use `toHex`/`fromHex` from `crypto/hex.ts` to convert between `Uint8Array` and the library's hex-string interface
   - _Requirements: 6.3, 6.5, 6.7, 12.3–12.4, 14.1–14.2_
 
-- [ ] 10. Property tests for secret sharing
+- [x] 10. Property tests for secret sharing
   - Add Property 1 and Property 2 to `test/properties/secretSharing.test.ts`
   - **Property 1**: `fc.uint8Array({ minLength: 32, maxLength: 32 })` × filtered `(k, n)` with 2 ≤ k ≤ n ≤ 5 → split → pick any k indices → combine → assert equality to original
   - **Property 2**: same generator, constrain k ≥ 3, pick k−1 indices → combine → assert result ≠ original
@@ -84,15 +84,15 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Run `npx vitest run test/properties/secretSharing.test.ts` and confirm all three properties pass
   - _Requirements: 14.1–14.2_
 
-- [ ] 10.1 Property 1 passes (secret sharing round-trip)
+- [x] 10.1 Property 1 passes (secret sharing round-trip)
   - **Property 1: Secret sharing round-trip**
   - **Validates: Requirements 14.1**
 
-- [ ] 10.2 Property 2 passes (insufficient shares do not reconstruct)
+- [x] 10.2 Property 2 passes (insufficient shares do not reconstruct)
   - **Property 2: Insufficient shares do not reconstruct**
   - **Validates: Requirements 14.2**
 
-- [ ] 11. Crypto utility — vault key generation and wrapping
+- [x] 11. Crypto utility — vault key generation and wrapping
   - Create `src/client/crypto/vaultKey.ts` exporting:
     - `generateVaultKey(): Promise<CryptoKey>` — calls `crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt'])`
     - `wrapVaultKey(vaultKey: CryptoKey, passphrase: string, salt: Uint8Array): Promise<{ wrappedKey: ArrayBuffer; salt: Uint8Array }>` — PBKDF2-SHA256 with provided salt and 600,000 iterations → AES-KW wrap
@@ -100,13 +100,13 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - All operations use `globalThis.crypto.subtle` (Web Crypto)
   - _Requirements: 5.1–5.6, 7.1–7.5_
 
-- [ ] 12. Crypto utility — entry encryption/decryption
+- [x] 12. Crypto utility — entry encryption/decryption
   - Create `src/client/crypto/entries.ts` exporting:
     - `encryptEntry(plaintext: string, vaultKey: CryptoKey): Promise<{ ciphertext: Uint8Array; iv: Uint8Array }>` — generates a fresh 12-byte IV per call; encrypts via AES-GCM
     - `decryptEntry(ciphertext: Uint8Array, iv: Uint8Array, vaultKey: CryptoKey): Promise<string>` — decrypts via AES-GCM; rejects (never returns partial plaintext) if authentication fails
   - _Requirements: 3.2–3.4, 15.1–15.2_
 
-- [ ] 13. Property tests for encryption
+- [x] 13. Property tests for encryption
   - Create `test/properties/encryption.test.ts`
   - Add file header comments for Properties 4 and 5
   - **Property 4**: `fc.string()` → generate fresh AES-GCM key per iteration → `encryptEntry` → `decryptEntry` → assert equality; use `fc.assert(fc.asyncProperty(...))`, minimum 100 iterations
@@ -114,15 +114,15 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Run `npx vitest run test/properties/encryption.test.ts` and confirm both properties pass
   - _Requirements: 15.1–15.2_
 
-- [ ] 13.1 Property 4 passes (encryption round-trip)
+- [x] 13.1 Property 4 passes (encryption round-trip)
   - **Property 4: Encryption round-trip**
   - **Validates: Requirements 15.1**
 
-- [ ] 13.2 Property 5 passes (tampered ciphertext fails authentication)
+- [x] 13.2 Property 5 passes (tampered ciphertext fails authentication)
   - **Property 5: Tampered ciphertext fails authentication**
   - **Validates: Requirements 15.2**
 
-- [ ] 14. Property tests for state machine
+- [x] 14. Property tests for state machine
   - Create `test/properties/stateMachine.test.ts`
   - Add file header comments for Properties 6, 7, 8, 9, and 10
   - **Property 6**: `fc.array(fc.oneof(fc.constant('CRON'), fc.constant('CHECKIN'), fc.constant('PING')))` for event sequence × `fc.integer({ min: 0, max: 100 })` for time steps → simulate tick() with arbitrary positive `msPerDay` → if final state is RELEASED assert `now >= graceStartAt + intervalDays * msPerDay`
@@ -134,27 +134,27 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Run `npx vitest run test/properties/stateMachine.test.ts` and confirm all five properties pass
   - _Requirements: 16.1–16.3, 19.3–19.6_
 
-- [ ] 14.1 Property 6 passes (state machine never releases early)
+- [x] 14.1 Property 6 passes (state machine never releases early)
   - **Property 6: State machine never releases early**
   - **Validates: Requirements 16.1, 11.2**
 
-- [ ] 14.2 Property 7 passes (transition rules)
+- [x] 14.2 Property 7 passes (transition rules)
   - **Property 7: State machine transition rules**
   - **Validates: Requirements 16.2**
 
-- [ ] 14.3 Property 8 passes (check-in resets machine correctly)
+- [x] 14.3 Property 8 passes (check-in resets machine correctly)
   - **Property 8: Check-in resets the machine and requires a full interval before re-entering OVERDUE**
   - **Validates: Requirements 16.3, 9.1, 10.6**
 
-- [ ] 14.4 Property 9 passes (pings never trigger or hasten release)
+- [x] 14.4 Property 9 passes (pings never trigger or hasten release)
   - **Property 9: Pings never trigger or hasten release**
   - **Validates: Requirements 19.4, 19.5, 19.6**
 
-- [ ] 14.5 Property 10 passes (passive extension is bounded)
+- [x] 14.5 Property 10 passes (passive extension is bounded)
   - **Property 10: Passive extension is bounded**
   - **Validates: Requirements 19.3**
 
-- [ ] 15. Checkpoint — all property tests green
+- [x] 15. Checkpoint — all property tests green
   - Run `npx vitest run test/properties/` and confirm all property tests pass. Ask the user if any test fails before proceeding.
 
 - [ ] 16. Create user-facing copy module
