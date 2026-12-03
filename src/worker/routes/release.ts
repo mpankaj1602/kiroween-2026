@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { COPY } from '../../client/copy';
 import type { AppEnv, Env } from '../env';
 import { hashToken } from '../lib/tokens';
+import { releasableRows } from '../../shared/releaseFilter';
 
 /** After first use, a release link can still re-fetch ciphertext for this long (so a page reload does not strand a grieving contact). */
 export const RELEASE_REFETCH_WINDOW_MS = 60 * 60_000;
@@ -38,12 +39,13 @@ releaseRoutes.get('/api/release/verify', async (c) => {
   if (!ctx) return c.json({ error: COPY.errors.releaseLinkInvalid }, 400);
   if (ctx.state !== 'RELEASED') return c.json({ error: COPY.errors.vaultNotReleased }, 400);
 
-  const count = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM vault_entries WHERE owner_id = ?')
+  // Bucket ("Before I die") rows are owner-only: count only what a release exposes.
+  const { results: types } = await c.env.DB.prepare('SELECT entry_type FROM vault_entries WHERE owner_id = ?')
     .bind(ctx.owner_id)
-    .first<{ n: number }>();
+    .all<{ entry_type: string }>();
   return c.json({
     ownerName: ctx.display_name || ctx.email || null,
-    entryCount: count?.n ?? 0,
+    entryCount: releasableRows(types).length,
     thresholdK: ctx.threshold_k,
     // Only throwaway demo owners expose their id: the demo portal uses it to find demo shares in localStorage.
     demoOwnerId: ctx.demo_mode ? ctx.owner_id : null,
@@ -72,7 +74,7 @@ releaseRoutes.get('/api/release/entries', async (c) => {
     .all<{ id: string; entry_type: string; ciphertext: string; iv: string; ai_flag: number; created_at: number }>();
 
   return c.json({
-    entries: results.map((r) => ({
+    entries: releasableRows(results).map((r) => ({
       id: r.id,
       entryType: r.entry_type,
       ciphertext: r.ciphertext,

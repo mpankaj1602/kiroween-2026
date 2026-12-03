@@ -45,5 +45,9 @@ checkinRoutes.get('/api/checkin/verify', async (c) => {
   const out = await recordCheckin(c.env, link.owner_id);
   if (out === 'RELEASED') return c.json({ error: COPY.errors.alreadyReleased }, 409);
   if (!out) return c.json({ error: COPY.errors.checkinLinkExpired }, 400);
-  return c.json({ ok: true, message: COPY.checkin.done, ...out });
+  // The confirmation page shows a template calavera, which needs the owner's name.
+  const owner = await c.env.DB.prepare('SELECT display_name FROM owners WHERE id = ?')
+    .bind(link.owner_id)
+    .first<{ display_name: string | null }>();
+  return c.json({ ok: true, message: COPY.checkin.done, displayName: owner?.display_name ?? null, ...out });
 });

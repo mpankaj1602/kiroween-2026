@@ -1,4 +1,5 @@
 import { COPY } from './copy';
+import type { BUCKET, EstateType } from '../shared/entryTypes';
 
 export class ApiError extends Error {
   constructor(
@@ -71,7 +72,8 @@ export interface Me {
 
 export interface EntryDto {
   id: string;
-  entryType: 'letter' | 'account' | 'wish' | 'contact';
+  /** An estate type, or 'bucket' for an owner-only "Before I die" item. */
+  entryType: EstateType | typeof BUCKET;
   ciphertext: string;
   iv: string;
   aiFlag: boolean;
@@ -79,7 +81,9 @@ export interface EntryDto {
   updatedAt: number;
 }
 
-export type EntryType = EntryDto['entryType'];
+export type EntryType = EstateType;
+/** A vault row known to be an estate entry (the release routes return only these). */
+export type EstateEntryDto = EntryDto & { entryType: EstateType };
 
 export interface EntryPlain {
   title: string;

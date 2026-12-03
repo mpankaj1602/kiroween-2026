@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, ApiError, b64decode, demoSharesKey, type EntryDto, type EntryPlain } from '../../api';
+import { api, ApiError, b64decode, demoSharesKey, type EstateEntryDto, type EntryPlain } from '../../api';
 import { decryptEntry } from '../../crypto/entries';
 import { fromHex } from '../../crypto/hex';
 import { combineShares } from '../../crypto/shares';
@@ -15,7 +15,7 @@ interface Verified {
 
 interface Opened {
   id: string;
-  type: EntryDto['entryType'];
+  type: EstateEntryDto['entryType'];
   title: string;
   body: string;
 }
@@ -78,7 +78,7 @@ export function ShareCollector({ token }: { token: string | null }) {
         return;
       }
       const key = await importVaultKey(raw);
-      const { entries } = await api<{ entries: EntryDto[] }>(`/api/release/entries?token=${encodeURIComponent(token!)}`);
+      const { entries } = await api<{ entries: EstateEntryDto[] }>(`/api/release/entries?token=${encodeURIComponent(token!)}`);
       const out: Opened[] = [];
       for (const e of entries) {
         let plain: EntryPlain;

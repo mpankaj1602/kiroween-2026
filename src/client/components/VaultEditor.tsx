@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { api, ApiError, b64decode, b64encode, type EntryDto, type EntryPlain, type EntryType } from '../api';
+import { useSearchParams } from 'react-router-dom';
+import { isEstateType } from '../../shared/entryTypes';
+import { api, ApiError, b64decode, b64encode, type EntryDto, type EntryPlain, type EntryType, type EstateEntryDto } from '../api';
 import { COPY, GHOST } from '../copy';
 import { decryptEntry, encryptEntry } from '../crypto/entries';
 import { useFirstSaveReminder } from './Disclaimer';
@@ -7,7 +9,7 @@ import { InputWarning } from './InputWarning';
 import { buttonClass, Card, ErrorText, ghostButtonClass, inputClass } from './Shell';
 
 interface Row {
-  dto: EntryDto;
+  dto: EstateEntryDto;
   plain: EntryPlain | null; // null when decryption failed
 }
 
@@ -34,8 +36,10 @@ export function VaultEditor({ vaultKey, reloadSignal = 0 }: { vaultKey: CryptoKe
   const load = useCallback(async () => {
     try {
       const { entries } = await api<{ entries: EntryDto[] }>('/api/vault/entries');
+      // "Before I die" items live in the same table but have their own list.
+      const estate = entries.filter((e): e is EstateEntryDto => isEstateType(e.entryType));
       const decoded = await Promise.all(
-        entries.map(async (dto): Promise<Row> => {
+        estate.map(async (dto): Promise<Row> => {
           try {
             const text = await decryptEntry(b64decode(dto.ciphertext), b64decode(dto.iv), vaultKey);
             return { dto, plain: JSON.parse(text) as EntryPlain };
@@ -53,6 +57,16 @@ export function VaultEditor({ vaultKey, reloadSignal = 0 }: { vaultKey: CryptoKe
   useEffect(() => {
     void load();
   }, [load, reloadSignal]);
+
+  // A Death Drill gap links here with ?new=<type>: open an empty draft of that type.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const t = params.get('new');
+    if (!t) return;
+    if (isEstateType(t)) setDraft({ ...EMPTY, entryType: t });
+    params.delete('new');
+    setParams(params, { replace: true });
+  }, [params, setParams]);
 
   const save = async () => {
     if (!draft) return;

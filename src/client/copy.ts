@@ -249,6 +249,8 @@ export const COPY = {
     entryUnreadable: 'This entry could not be decrypted. Check that you unlocked the vault with the right passphrase.',
     copyFailed: 'The share could not be copied. Select it and copy it by hand, or use the email button instead.',
     serverError: 'Something broke on our side. Wait a moment and try again.',
+    bucketFull: 'Your list is full at 10 items. Tick one off or delete one to make room.',
+    aiTooLarge: 'That rehearsal had too much to read at once. Unflag a few long entries for AI and try again.',
   },
 } as const;
 

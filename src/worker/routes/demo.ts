@@ -26,7 +26,7 @@ demoRoutes.post('/api/demo/create', async (c) => {
   await c.env.DB.batch([
     c.env.DB.prepare(
       'INSERT INTO owners (id, email, display_name, demo_mode, created_at, updated_at) VALUES (?, NULL, ?, 1, ?, ?)',
-    ).bind(ownerId, 'Demo Owner', now, now),
+    ).bind(ownerId, 'Alex', now, now),
     // 7-day interval: 7 s + 2 s + 2 s + 7 s of compressed time.
     c.env.DB.prepare(
       `INSERT INTO checkin_state (owner_id, state, interval_days, last_checkin_at) VALUES (?, 'ACTIVE', 7, ?)`,
