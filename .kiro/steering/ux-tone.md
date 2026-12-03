@@ -17,7 +17,7 @@ and first-run prompts. Write as if the ghost is winking at the reader: warm, sli
 never cruel or clinical.
 
 Examples of the right register:
-- Empty vault: "Your vault is empty -- even ghosts leave notes. Add your first entry."
+- Empty vault: "Your vault is empty. Even ghosts leave notes. Add your first entry."
 - First check-in prompt: "Still with us? Tap below to let us know."
 - Share delivery success: "Your keepers have been chosen. The ghost approves."
 
@@ -63,7 +63,7 @@ This rule applies to:
 - Error messages (including those surfaced from API responses)
 - Inline warnings (e.g. the sensitive-data input warning)
 - Tooltip and helper text
-- The demo mode and judge demo banners
+- The demo mode and public demo banners
 - The disclaimer summary footer text
 
 It does not apply to: HTML aria-label attributes on purely decorative elements, or test fixture strings.

@@ -49,7 +49,7 @@ Warn the user (non-blocking, inline) when typed content in any free-text vault f
 - Looks like a government ID number (common patterns: SSN `XXX-XX-XXXX`, passport `[A-Z]{1,2}[0-9]{6,9}`, etc.).
 - Looks like a cryptocurrency seed phrase (12 or 24 space-separated BIP-39 words).
 
-The warning text should read: *"This looks like [a password / a PIN / a 2FA code / a card number / an ID number / a seed phrase]. Last Will.exe is not a secure credential store — see the disclaimer before saving."*
+The warning text should read: *"This looks like [a password / a PIN / a 2FA code / a card number / an ID number / a seed phrase]. Last Will.exe is not a secure credential store. See the disclaimer before saving."*
 
 ## AI executor data access
 
