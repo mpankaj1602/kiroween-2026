@@ -52,8 +52,21 @@ Tick items off as they are done.
 - [x] Pick one specific community for the pitch and demo data (product.md currently says "anyone").
       Chosen Dec 2 (spec 2 Requirement 11): an owner whose parents live abroad and don't know which bank or
       insurer to call. Use the same story in the pitch, video and write-up.
-- [ ] Judge demo sample entries tell that persona's story.
-- [ ] Executor never receives non-shareable entries (data-policy.md) — re-check in the design review.
+- [x] Judge demo sample entries tell that persona's story (Alex, parents in Lisbon; seeded Dec 3).
+- [x] Executor never receives non-shareable entries (data-policy.md). Verified Dec 3: the AI routes check every
+      ID against D1 for `ai_flag = 1` and the claimed type, and the wish entry in the demo is not flagged.
+
+## Dec 3: spec 2 live review (fix before spec 3 runs)
+
+- [x] Demo clock waits for the judge. Found live: the clock auto-ticks from page load, even behind the disclaimer,
+      so a judge who reads it finds the vault already released and step 1 (check in → calavera) cannot work.
+      Fixed in spec 2 task 9; re-checked live after 28 s on the disclaimer: still active, check-in gave a calavera.
+- [x] AI reliability at least 9 of 10. Live run: calavera 3 of 4 from AI, drill 3 of 6 (2 invalid output,
+      1 provider error); the fallbacks worked every time. After task 10: 5 of 5 in my re-run; Kiro's misses
+      were only Groq's free-tier 8K tokens-per-minute limit during a 20-call burst.
+- [x] Drill gaps never suggest how to unlock a phone or app (live gap: "how to access the banking app and who
+      can unlock it"). Fixed in task 11.
+- [ ] README is stale ("build not started", old AI executor pitch): rewrite for judges before submission.
 
 ## Before spec 3 (spooky UI)
 
@@ -63,8 +76,9 @@ Tick items off as they are done.
 - [ ] Mischievous but clear error messages (owner side only), each with the next step.
 - [ ] Release/family screens stay gentle: no jokes where people are grieving.
 - [ ] Accessibility: readable contrast in dark theme, keyboard navigation, reduced-motion option.
+- [ ] Judges see the ghost: demo accounts skip setup, so the ghost hosts the "Try this" card in demo mode.
 
-## Dec 3: demo video (under 3 minutes, public on YouTube)
+## Dec 4: demo video (under 3 minutes, public on YouTube)
 
 - [ ] Short script written before recording.
 - [ ] Product working on screen within the first 10–15 seconds.
