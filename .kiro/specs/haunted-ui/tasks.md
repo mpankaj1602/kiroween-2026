@@ -40,7 +40,7 @@ Commit each task as "Spec 3 task N: <title>" with its journal line in `docs/kiro
   - `copy.ts`: `ghost.demo`
   - _Requirements: 1.9, 1.10, 1.11_
 
-- [ ] 6. Memorial candles on the release portal
+- [x] 6. Memorial candles on the release portal
   - Create `src/client/components/Release/MemorialCandles.tsx` (k candles, lit by count, polite live region "N of k candles lit", no flicker, calm colours from the contrast table)
   - `ShareCollector`: render it from the existing `need` and `have`; portal buttons and textarea use the calm focus ring
   - `copy.ts`: `memorial` block

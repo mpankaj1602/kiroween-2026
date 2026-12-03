@@ -5,6 +5,7 @@ import { fromHex } from '../../crypto/hex';
 import { combineShares } from '../../crypto/shares';
 import { importVaultKey } from '../../crypto/vaultKey';
 import { COPY } from '../../copy';
+import { MemorialCandles } from './MemorialCandles';
 
 interface Verified {
   ownerName: string | null;
@@ -20,9 +21,9 @@ interface Opened {
   body: string;
 }
 
-const calmButton = 'rounded-lg bg-stone-800 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50';
-const calmInput =
-  'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 font-mono text-sm text-stone-900 focus:border-stone-600 focus:outline-none';
+const calmRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-700';
+const calmButton = `rounded-lg bg-stone-800 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50 ${calmRing}`;
+const calmInput = `w-full rounded-lg border border-stone-500 bg-white px-3 py-2 font-mono text-sm text-stone-900 focus:border-stone-600 ${calmRing}`;
 
 /**
  * Release portal. Calm tone, no ghost. Shares are typed or pasted by the visitor and combined in
@@ -131,7 +132,7 @@ export function ShareCollector({ token }: { token: string | null }) {
           />
         </label>
       ))}
-      <p className="text-sm text-stone-600">{COPY.release.sharesNeeded(have, need)}</p>
+      <MemorialCandles total={need} lit={have} />
       {error && (
         <p role="alert" className="text-sm text-red-800">
           {error}
@@ -143,7 +144,7 @@ export function ShareCollector({ token }: { token: string | null }) {
         </button>
         {demoShares && (
           <button
-            className="rounded-lg border border-stone-400 px-4 py-2 text-sm"
+            className={`rounded-lg border border-stone-500 px-4 py-2 text-sm text-stone-900 ${calmRing}`}
             onClick={() => setShares(Array.from({ length: need }, (_, i) => demoShares[i] ?? ''))}
           >
             {COPY.release.fillDemoShares}

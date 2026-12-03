@@ -113,6 +113,10 @@ export const COPY = {
     noticeBody: (name: string) =>
       `${name} named you a trusted contact; they\u2019ll send you a piece of a key from their own email.\n\nKeep that email safe. You do not need to do anything until it arrives.`,
   },
+  memorial: {
+    explain: 'Each candle stands for one share received.',
+    litLabel: (lit: number, total: number) => `${lit} of ${total} candles lit.`,
+  },
   ghost: {
     region: 'Setup guide',
     demoRegion: 'Demo guide',
