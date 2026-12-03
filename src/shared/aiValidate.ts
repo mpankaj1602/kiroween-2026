@@ -19,10 +19,11 @@ const reject = (reason: RejectReason) => ({ ok: false, reason }) as const;
 
 /**
  * A gap must never ask the owner to write down something on the data-policy must-not-store list
- * (passwords, PINs, login details, account/card/ID numbers, recovery codes). Such gaps are dropped.
+ * (passwords, PINs, login details, account/card/ID numbers, recovery codes), or explain how to unlock, access or
+ * get into a phone, app or device. Such gaps are dropped.
  */
 export const CREDENTIAL_ASK =
-  /\b(?:account|card|bank|routing|sort|iban|swift|bic|passport|licen[cs]e|tax|social security|national insurance|ssn)[\s-]*(?:numbers?|nos?\.?|codes?)\b|\biban\b|\bpass(?:word|code|phrase)s?\b|\bpins?\b|\blog[\s-]?ins?\b|\blogging in\b|\bsign[\s-]?in (?:details|steps)\b|\bcredentials?\b|\bsecurity (?:questions?|answers?)\b|\b2fa\b|\b(?:backup|recovery) codes?\b|\bseed phrases?\b|\bprivate keys?\b|\bcvv\b/i;
+  /\b(?:account|card|bank|routing|sort|iban|swift|bic|passport|licen[cs]e|tax|social security|national insurance|ssn)[\s-]*(?:numbers?|nos?\.?|codes?)\b|\biban\b|\bpass(?:word|code|phrase)s?\b|\bpins?\b|\blog[\s-]?ins?\b|\blogging in\b|\bsign[\s-]?in (?:details|steps)\b|\bcredentials?\b|\bsecurity (?:questions?|answers?)\b|\b2fa\b|\b(?:backup|recovery) codes?\b|\bseed phrases?\b|\bprivate keys?\b|\bcvv\b|\bunlock(?:s|ed|ing)?\b|\b(?:access(?:es|ed|ing)?|get(?:s|ting)? into|got into|break(?:s|ing)? into)\b[^.;:]{0,40}?\b(?:phones?|apps?|devices?|laptops?|computers?|tablets?|online banking|mobile banking|banking)\b/i;
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 

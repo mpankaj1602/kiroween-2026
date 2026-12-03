@@ -121,7 +121,7 @@ Tasks marked `*` are optional.
     `maxTokens` if 429s appear; re-measure; target ≥ 9/10 each; before and after counts in the journal
   - _Requirements: 8.6, 9.4–9.6_
 
-- [ ] 11. Filter device-access gaps
+- [x] 11. Filter device-access gaps
   - Extend `CREDENTIAL_ASK` to unlocking, accessing or getting into a phone, app or device; matching prompt rule;
     validator test; deploy; judge flow in a browser with a 30-second pause on the disclaimer, then check in and
     confirm a calavera appears

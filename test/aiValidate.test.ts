@@ -79,6 +79,22 @@ describe('validateDrill', () => {
     // Ordinary words that merely contain the letters are not caught.
     expect(validateDrill({ story, gaps: [{ entryType: 'wish', text: 'Say which spinning class friends to invite.' }] })?.gaps).toHaveLength(1);
   });
+  it('drops device-access tips (unlocking or getting into a phone, app or device)', () => {
+    const asks = [
+      'Include a note on how to access the banking app and who can unlock it.',
+      'List the savings account name and how to access it in your phone\u2019s banking app.',
+      'Write a note for Mum and Dad explaining how to access your online banking.',
+      'Say who can get into your laptop.',
+      'Leave your phone unlock pattern somewhere safe.',
+    ];
+    const keep = [
+      'Name the bank and how your family can contact its bereavement team.',
+      'Explain how your parents can access the bereavement team at your bank.',
+      'Add a note on which apps you pay for each month, so they can be cancelled.',
+    ];
+    const out = validateDrill({ story, gaps: [...asks, ...keep].map((text) => ({ entryType: 'account', text })) });
+    expect(out?.gaps.map((g) => g.text)).toEqual(keep);
+  });
   it('rejects non-object input', () => {
     for (const bad of [null, undefined, 'json', [], { story }, { gaps: [] }, { story: 'x', gaps: [] }]) {
       expect(validateDrill(bad)).toBeNull();
