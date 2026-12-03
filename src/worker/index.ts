@@ -13,7 +13,7 @@ import { cleanupDemoSessions, runCronTick } from './jobs/stateMachine';
 
 const app = new Hono<AppEnv>();
 
-app.get('/api/health', (c) => c.text('Last Will.exe \u2014 coming soon'));
+app.get('/api/health', (c) => c.text('Last Will.exe: coming soon'));
 
 // Route modules are registered here as they are added.
 app.route('/', authRoutes);

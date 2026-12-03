@@ -28,7 +28,7 @@ Demo accounts use a compressed clock and an in-app outbox instead of real email.
 
 **Calaveras, the Death Drill and the "Before I die" list.**
 - *Calaveras:* every check-in returns a short, teasing mock-epitaph in the *calavera literaria* tradition. A bank of 13 templates is always available, and AI writes a fresh one when it can.
-- *Death Drill:* the executor rehearses your death using only the entries you marked "AI may use". It produces a day-by-day story of what your family would struggle with and a list of gaps, such as a bank with no instructions. Without AI, a rule-based checklist produces the gaps.
+- *Death Drill:* the AI rehearses your death using only the entries you marked "AI may use". It produces a day-by-day story of what your family would struggle with and a list of gaps, such as a bank with no instructions. Without AI, a rule-based checklist produces the gaps.
 - *Before I die I want to…:* a few private goals with done ticks and "days since you wrote it". They are never part of the release. The AI sees one only if you tick "AI may use this".
 
 ## How it works
@@ -97,6 +97,20 @@ Set secrets only with `npx wrangler secret put`. Never put keys in committed fil
 - [DISCLAIMER.md](DISCLAIMER.md): what this prototype is not, and what must never be stored.
 - [ROADMAP.md](ROADMAP.md): features deferred pending security or legal review.
 - [research/](research/): hackathon brief and idea research.
+
+## Built with
+
+Open-source libraries from `package.json`:
+
+- [Hono](https://hono.dev) for the API
+- [React](https://react.dev), React DOM and [React Router](https://reactrouter.com) for the client
+- [Vite](https://vite.dev), [Tailwind CSS](https://tailwindcss.com) and TypeScript for the build and styling
+- [`shamir-secret-sharing`](https://www.npmjs.com/package/shamir-secret-sharing) for key splitting
+- [Resend](https://resend.com) Node SDK for email
+- [Wrangler](https://developers.cloudflare.com/workers/wrangler/) and the Cloudflare Workers types for deployment
+- [Vitest](https://vitest.dev) and [fast-check](https://fast-check.dev) for tests
+
+No pre-existing code. Everything else was written for this hackathon with Kiro, starting Nov 26, 2026.
 
 ## Licence
 

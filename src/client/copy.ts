@@ -38,10 +38,10 @@ export const COPY = {
     heading: 'Before we begin',
     acknowledge: 'I understand. Let me in.',
     footerSummary:
-      'Last Will.exe is a hackathon prototype, not a legal, financial or security product. Never store passwords, PINs, card numbers, ID numbers or seed phrases here.',
+      'Last Will.exe is a hackathon prototype and no substitute for a legal will. Never store passwords, PINs, card numbers, ID numbers or seed phrases here.',
     footerLink: 'Read the full disclaimer',
     firstSaveReminder:
-      'A gentle reminder: this is not a secure credential store and not a legal will. Check the disclaimer before you save.',
+      'One thing before you save: this app is for instructions and wishes, never for credentials. Read the disclaimer first.',
     firstSaveReminderLink: 'Read the disclaimer',
     firstSaveContinue: 'Got it, save',
     close: 'Close',
@@ -57,7 +57,7 @@ export const COPY = {
   },
   vault: {
     heading: 'Your vault',
-    empty: 'Your vault is empty \u2014 even ghosts leave notes. Add your first entry.',
+    empty: 'Your vault is empty. Even ghosts leave notes. Add your first entry.',
     addEntry: 'Add an entry',
     save: 'Save entry',
     cancel: 'Cancel',
@@ -74,9 +74,9 @@ export const COPY = {
       wish: 'Personal wish',
       contact: 'Contact note',
     },
-    aiFlagLabel: 'Let the AI executor use this entry',
+    aiFlagLabel: 'Let the Death Drill and calaveras use this entry',
     aiFlagBadge: 'AI may use this',
-    aiFlagNotice: 'This entry will be shared with an AI model when the executor runs.',
+    aiFlagNotice: 'This entry will be sent to an AI model when the Death Drill or a calavera runs.',
   },
   contacts: {
     heading: 'Your keepers',
@@ -186,7 +186,7 @@ export const COPY = {
 
   // ---------- Demo ----------
   demo: {
-    banner: 'DEMO MODE \u2014 time is compressed',
+    banner: 'Demo mode: 1 day passes in 1 second',
     throwawayBanner: 'Demo account. It and everything in it are deleted after 2 hours.',
     passphraseLabel: 'Vault passphrase: demo-passphrase',
     advanceClock: 'Advance clock',
@@ -212,7 +212,7 @@ export const COPY = {
       {
         target: 'drill',
         label: 'Rehearse your death.',
-        detail: 'Unlock the vault first. The executor shows what your family would struggle with.',
+        detail: 'Unlock the vault first. The Death Drill shows what your family would struggle with.',
       },
       {
         target: 'advance-clock',
@@ -225,7 +225,7 @@ export const COPY = {
 
   // ---------- Input warning ----------
   inputWarning: (category: SensitiveCategory) =>
-    `This looks like ${INPUT_WARNING_LABELS[category]}. Last Will.exe is not a secure credential store \u2014 see the disclaimer before saving.`,
+    `This looks like ${INPUT_WARNING_LABELS[category]}. Last Will.exe is not a secure credential store. See the disclaimer before saving.`,
 
   // ---------- Trusted-contact and release screens (calm, plain, no ghost) ----------
   release: {
@@ -301,7 +301,7 @@ export const COPY = {
     gapsHeading: 'Gaps to fix',
     noGaps: 'No gaps found. The ghost is almost disappointed.',
     fixLink: (typeLabel: string) => `Fix this: new ${typeLabel.toLowerCase()} entry`,
-    aiMade: 'Written by the AI executor from the entries you flagged.',
+    aiMade: 'Written by the AI from the entries you flagged.',
     ruleMade: 'Made without AI, from the types and number of entries in your vault.',
     flagNote:
       'None of your entries are flagged for AI, so this rehearsal used rules only. Flag a few entries for AI for a fuller story.',
@@ -337,7 +337,7 @@ export const COPY = {
       },
       wish: {
         day1: 'Your family has to plan a funeral before anyone has slept.',
-        day3: 'Burial or cremation? Hymns or loud music? Everyone remembers you saying something different.',
+        day3: 'Burial or cremation, hymns or loud music: everyone remembers you saying something different.',
         day7: 'Two relatives have stopped speaking over the flowers.',
         day30: 'Your things are still in boxes. Nobody knows what you wanted kept, given away or let go.',
       },
@@ -348,7 +348,7 @@ export const COPY = {
         day30: 'Most things are closed. The gaps left are the ones only a rehearsal with AI can spot.',
       },
     },
-    closingEmpty: 'Your \u201cBefore I die\u201d list is empty. Is there truly nothing left you want to do?',
+    closingEmpty: 'Your \u201cBefore I die\u201d list is empty. Either you have done it all, or you have not started.',
     closingAllDone: 'And you did everything on your \u201cBefore I die\u201d list. The ghost tips its hat.',
     closingSome: (list: string) => `And you never got to: ${list}.`,
   },
