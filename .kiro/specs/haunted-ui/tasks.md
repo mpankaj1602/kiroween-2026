@@ -13,7 +13,7 @@ Commit each task as "Spec 3 task N: <title>" with its journal line in `docs/kiro
   - `src/client/components/Shell.tsx`: `inputClass`, `buttonClass` and `ghostButtonClass` use `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400` (inputs drop `focus:outline-none`)
   - _Requirements: 4.1, 5.1, 6.1, 6.3, 6.4_
 
-- [ ] 2. Candle functions and tests
+- [x] 2. Candle functions and tests
   - Create `src/client/lib/candle.ts`: `candleFraction`, `candleMode`, `candleView` (paused rule: demo mode, clock not running, state ACTIVE gives full candle)
   - Create `test/candle.test.ts`: unit cases (range, zero span, past due, mode per state, 7-day demo interval burns in about 7 s, paused view) and a `fast-check` property (fraction is within 0 and 1 and never rises as `now` increases)
   - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.10, 2.12, 8.8_
