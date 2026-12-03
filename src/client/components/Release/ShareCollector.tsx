@@ -25,6 +25,23 @@ const calmRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-v
 const calmButton = `rounded-lg bg-stone-800 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50 ${calmRing}`;
 const calmInput = `w-full rounded-lg border border-stone-500 bg-white px-3 py-2 font-mono text-sm text-stone-900 focus:border-stone-600 ${calmRing}`;
 
+/** Messages that are safe to show a trusted contact. Anything else (including the owner-side jokes) becomes a calm fallback. */
+const CALM_MESSAGES: ReadonlySet<string> = new Set([
+  COPY.errors.shareInvalid,
+  COPY.errors.vaultNotReleased,
+  COPY.errors.releaseLinkInvalid,
+  COPY.releaseErrors.serverError,
+  COPY.releaseErrors.network,
+  COPY.releaseErrors.decryptionFailed,
+]);
+
+/** Pick the calm text for an error on the portal. `api()` and the Worker still return their own messages. */
+function releaseMessage(e: unknown): string {
+  if (!(e instanceof ApiError)) return COPY.releaseErrors.serverError;
+  if (e.status === 0 || e.message === COPY.errors.network) return COPY.releaseErrors.network;
+  return CALM_MESSAGES.has(e.message) ? e.message : COPY.releaseErrors.serverError;
+}
+
 /**
  * Release portal. Calm tone, no ghost. Shares are typed or pasted by the visitor and combined in
  * this browser; the server only supplies ciphertext and never sees shares, keys or plaintext.
@@ -47,7 +64,7 @@ export function ShareCollector({ token }: { token: string | null }) {
         setInfo(v);
         setShares(Array(v.thresholdK ?? 2).fill(''));
       })
-      .catch((e) => setFatal(e instanceof ApiError ? e.message : COPY.errors.serverError));
+      .catch((e) => setFatal(releaseMessage(e)));
   }, [token]);
 
   if (fatal) return <p role="alert">{fatal}</p>;
@@ -86,14 +103,14 @@ export function ShareCollector({ token }: { token: string | null }) {
         try {
           plain = JSON.parse(await decryptEntry(b64decode(e.ciphertext), b64decode(e.iv), key)) as EntryPlain;
         } catch {
-          setError(COPY.errors.decryptionFailed);
+          setError(COPY.releaseErrors.decryptionFailed);
           return;
         }
         out.push({ id: e.id, type: e.entryType, title: plain.title, body: plain.body });
       }
       setOpened(out);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : COPY.errors.decryptionFailed);
+      setError(e instanceof ApiError ? releaseMessage(e) : COPY.releaseErrors.decryptionFailed);
     } finally {
       setBusy(false);
     }

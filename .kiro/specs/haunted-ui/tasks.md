@@ -46,7 +46,7 @@ Commit each task as "Spec 3 task N: <title>" with its journal line in `docs/kiro
   - `copy.ts`: `memorial` block
   - _Requirements: 3.1–3.7, 4.4, 5.1, 5.4_
 
-- [ ] 7. Mischievous owner errors and calm release errors
+- [x] 7. Mischievous owner errors and calm release errors
   - `copy.ts`: rewrite the owner `COPY.errors` values per the design table (`alreadyReleased`, `shareInvalid`, `vaultNotReleased`, `releaseLinkInvalid` unchanged); add `releaseErrors`
   - `ShareCollector`: use `releaseErrors` for status 0, status 500 and above, and decrypt failures
   - Create `test/copyErrors.test.ts` (exhaustive key classification, no joke words on the release side, at least two sentences per owner string)
