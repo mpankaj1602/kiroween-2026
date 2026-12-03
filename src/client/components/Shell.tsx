@@ -27,8 +27,12 @@ export function CalmShell({ children, banners }: { children: ReactNode; banners?
   );
 }
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-slate-800 bg-slate-900 p-5 ${className}`}>{children}</section>;
+export function Card({ children, className = '', id }: { children: ReactNode; className?: string; id?: string }) {
+  return (
+    <section id={id} className={`rounded-xl border border-slate-800 bg-slate-900 p-5 ${className}`}>
+      {children}
+    </section>
+  );
 }
 
 export const buttonClass =

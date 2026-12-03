@@ -222,6 +222,156 @@ export const COPY = {
   },
 
   // ---------- Errors (what happened + what to do next) ----------
+  calavera: {
+    heading: 'Your calavera',
+    credit: 'A calavera literaria: a Día de Muertos tradition of playful mock-epitaphs for the living.',
+    /** Used when the owner has no display name. */
+    fallbackName: 'our dear mortal',
+    copy: 'Copy',
+    copied: 'Copied. Share your epitaph with the living.',
+    copyFailed: 'The calavera could not be copied. Select the text and copy it by hand.',
+    aiDisclosure: 'AI calaveras use your display name and any \u201cBefore I die\u201d items marked \u201cAI may use this\u201d.',
+    writing: 'The ghost is sharpening a quill for a personal one\u2026',
+    /**
+     * Template bank. Placeholders: {name}, {item}, {count}. needs 'none' works on a locked vault;
+     * 'item' needs one unfinished item; 'count' needs two or more. With {name} and {item} replaced by
+     * 40-character strings, every line must stay within 120 characters (checked by a property test).
+     */
+    templates: [
+      {
+        id: 'c01',
+        needs: 'none',
+        lines: [
+          'Here lies {name}, who checked in on time,',
+          'cheating La Catrina of a perfectly good rhyme.',
+          'She sharpened her pencil, she polished her bone,',
+          'then sighed, \u201cNot today,\u201d and went back home alone.',
+        ],
+      },
+      {
+        id: 'c02',
+        needs: 'none',
+        lines: [
+          'Death knocked for {name} with marigolds in hand,',
+          'but {name} had clicked a button, as planned.',
+          '\u201cAnother time,\u201d said Death, and left the sweet bread,',
+          'so {name} ate the pan de muerto instead.',
+        ],
+      },
+      {
+        id: 'c03',
+        needs: 'none',
+        lines: [
+          'The skeletons gathered to welcome {name};',
+          'they\u2019d strung up the papel picado, all the same.',
+          'Then the check-in came through: \u201cStill breathing, so sorry!\u201d',
+          'Now the party\u2019s postponed and the band\u2019s in a hurry.',
+        ],
+      },
+      {
+        id: 'c04',
+        needs: 'none',
+        lines: [
+          'Beneath this stone, {name} does not lie,',
+          'for {name} checked in and declined to die.',
+          'The gravedigger grumbles, his shovel at rest:',
+          '\u201cOf all of my clients, this one\u2019s the worst guest.\u201d',
+          'He\u2019ll wait at the gate with a candle and bread',
+          'for the day {name} forgets to get out of bed.',
+        ],
+      },
+      {
+        id: 'c05',
+        needs: 'none',
+        lines: [
+          'La Flaca came calling, her ledger held tight,',
+          'with {name} at the top, written neatly in white.',
+          'But a tap on the screen and a ghostly \u201cI\u2019m here!\u201d',
+          'sent her off with a shrug: \u201cThen I\u2019ll see you next year.\u201d',
+        ],
+      },
+      {
+        id: 'c06',
+        needs: 'none',
+        lines: [
+          'Here rests the patience of Death, worn thin',
+          'from waiting for {name} to forget to check in.',
+          'Each time she arrives with her best bony grin,',
+          '{name} clicks a button. Again. And again.',
+        ],
+      },
+      {
+        id: 'c07',
+        needs: 'none',
+        lines: [
+          'They carved {name} on a sugar skull,',
+          'then frosted it pink so it wouldn\u2019t look dull.',
+          'But {name} checked in, so the skull went to waste,',
+          'and the ghosts ate it all. It had a sweet taste.',
+        ],
+      },
+      {
+        id: 'c08',
+        needs: 'item',
+        lines: [
+          'Here lies {name}, whose list was long,',
+          'with \u201c{item}\u201d near the top all along.',
+          'Death read it twice and gave it a tap:',
+          '\u201cDo this one first, before your next nap.\u201d',
+        ],
+      },
+      {
+        id: 'c09',
+        needs: 'item',
+        lines: [
+          'Death peeked at the list of {name} one night',
+          'and found \u201c{item}\u201d, still not done, despite',
+          'a decade of Mondays, of \u201csoon\u201d and \u201csomeday\u201d.',
+          '\u201cTomorrow,\u201d said {name}. Death answered, \u201cToday.\u201d',
+        ],
+      },
+      {
+        id: 'c10',
+        needs: 'item',
+        lines: [
+          'The marigolds whisper on behalf of {name}:',
+          '\u201cStill on the list: {item}.\u201d Oh, the shame!',
+          'The skeletons snicker, they rattle with glee:',
+          '\u201cWe finished our lists. Now we\u2019re bones. We\u2019re free.\u201d',
+        ],
+      },
+      {
+        id: 'c11',
+        needs: 'item',
+        lines: [
+          '{name} checked in, so the coffin stays bare,',
+          'but Death left a sticky note taped to the chair:',
+          '\u201c{item}? Still undone? How very bold.',
+          'I\u2019ll wait. But the candles are getting old.\u201d',
+        ],
+      },
+      {
+        id: 'c12',
+        needs: 'count',
+        lines: [
+          'Here lies {name}, with {count} dreams to go,',
+          'each one marked \u201clater\u201d in a tidy row.',
+          'Death counted them all on her long bony hand,',
+          'then ran out of fingers, which wasn\u2019t the plan.',
+        ],
+      },
+      {
+        id: 'c13',
+        needs: 'count',
+        lines: [
+          'The ghosts took a census of {name}\u2019s to-do:',
+          '{count} things undone, and none of them new.',
+          'They rattled their chains and they wailed in a choir:',
+          '\u201cGo do one this week, before you expire!\u201d',
+        ],
+      },
+    ],
+  },
   errors: {
     unauthorized: 'You are not signed in. Request a new sign-in link from the sign-in page.',
     sessionInvalid: 'Your session has ended. Sign in again from the sign-in page.',

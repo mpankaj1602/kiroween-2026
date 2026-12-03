@@ -28,7 +28,7 @@ Tasks marked `*` are optional.
   - `test/properties/releaseFilter.test.ts`; plus a source check that both release routes import `releasableRows`
   - _Requirements: 13.4_
 
-- [ ] 2. Calavera templates and component
+- [x] 2. Calavera templates and component
   - `COPY.calavera`: credit, fallback name, copy labels, AI disclosure, at least 12 templates (≥ 6 `none`,
     ≥ 4 `item`, ≥ 2 `count`)
   - `src/client/lib/calavera.ts`: `sanitizeName`, `renderCalavera` (single-pass substitution), `pickTemplate`
@@ -39,7 +39,7 @@ Tasks marked `*` are optional.
     `none` templates only)
   - _Requirements: 1.1–1.7, 2.1–2.6_
 
-- [ ] 2.1 Property 3: every template renders for any name
+- [x] 2.1 Property 3: every template renders for any name
   - `test/properties/calavera.test.ts`
   - _Requirements: 13.3_
 

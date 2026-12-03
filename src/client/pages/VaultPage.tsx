@@ -14,11 +14,12 @@ import { ContactSetup } from '../components/ContactSetup';
 import { DisclaimerFooter, DisclaimerModal } from '../components/Disclaimer';
 import { useState } from 'react';
 import { useMe } from '../hooks/useMe';
-import { useVaultKey } from '../hooks/useVaultKey';
+import { useVaultKey, type VaultKeyApi } from '../hooks/useVaultKey';
 
 export default function VaultPage() {
   const { me, loading, unauthorized, refresh } = useMe(3000);
   const [acking, setAcking] = useState(false);
+  const vault = useVaultKey(); // page-level, so the check-in banner and the vault area share one key
   if (unauthorized) return <Navigate to="/" replace />;
   if (loading || !me) return <OwnerShell><p className="text-slate-400">{COPY.app.loading}</p></OwnerShell>;
   return (
@@ -35,8 +36,8 @@ export default function VaultPage() {
         />
       ) : (
         <>
-          <CheckInBanner me={me} onChanged={() => void refresh()} />
-          <VaultArea me={me} />
+          <CheckInBanner me={me} vaultKey={vault.key} onChanged={() => void refresh()} />
+          <VaultArea me={me} vault={vault} />
           {me.demoMode && <AdvanceClock onAdvanced={() => void refresh()} />}
           <PingPanel me={me} onChanged={() => void refresh()} />
           {me.demoMode && <Outbox />}
@@ -48,8 +49,7 @@ export default function VaultPage() {
   );
 }
 
-function VaultArea({ me }: { me: Me }) {
-  const vault = useVaultKey();
+function VaultArea({ me, vault }: { me: Me; vault: VaultKeyApi }) {
   const [reload, setReload] = useState(0);
   return (
     <PassphraseGate vault={vault} demo={me.demoMode}>

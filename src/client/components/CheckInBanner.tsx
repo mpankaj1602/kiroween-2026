@@ -3,12 +3,14 @@ import { api, ApiError, type Me } from '../api';
 import { COPY, GHOST } from '../copy';
 import { formatDate, formatDuration } from '../lib/format';
 import { buttonClass, Card, ErrorText } from './Shell';
+import { Calavera } from './Calavera';
 
-export function CheckInBanner({ me, onChanged }: { me: Me; onChanged: () => void }) {
+export function CheckInBanner({ me, onChanged, vaultKey }: { me: Me; onChanged: () => void; vaultKey: CryptoKey | null }) {
   const [now, setNow] = useState(Date.now());
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [checkins, setCheckins] = useState(0); // remounts the calavera after every check-in
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -27,6 +29,7 @@ export function CheckInBanner({ me, onChanged }: { me: Me; onChanged: () => void
     try {
       await api('/api/checkin', { body: {} });
       setMessage(COPY.checkin.done);
+      setCheckins((n) => n + 1);
       onChanged();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : COPY.errors.serverError);
@@ -36,7 +39,7 @@ export function CheckInBanner({ me, onChanged }: { me: Me; onChanged: () => void
   };
 
   return (
-    <Card className={warning ? 'border-amber-500' : ''}>
+    <Card id="checkin" className={warning ? 'border-amber-500' : ''}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold">
@@ -66,6 +69,8 @@ export function CheckInBanner({ me, onChanged }: { me: Me; onChanged: () => void
       )}
       {c.state === 'RELEASED' && <p role="alert" className="mt-3 text-sm text-rose-300">{COPY.errors.alreadyReleased}</p>}
       {message && <p className="mt-2 text-sm text-emerald-300">{message}</p>}
+      {checkins > 0 && <Calavera key={checkins} displayName={me.displayName} vaultKey={vaultKey} />}
+      {c.state !== 'RELEASED' && <p className="mt-3 text-xs text-slate-500">{COPY.calavera.aiDisclosure}</p>}
       {error && <ErrorText>{error}</ErrorText>}
     </Card>
   );
