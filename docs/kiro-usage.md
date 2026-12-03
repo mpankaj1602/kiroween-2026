@@ -66,7 +66,7 @@ Both live in `.kiro/hooks/`.
 
 ## The live review loop
 
-After each deploy, checks on the live site fed new tasks back into the spec. The tracker is in [hackathon-tracker.md](hackathon-tracker.md).
+After each deploy, checks on the live site fed new tasks back into the spec.
 
 1. **Demo-clock bug.** On the live site, the demo clock started ticking at page load, even while a visitor was on the disclaimer. A visitor who read it found the vault already released, so step 1 (check in, get a calavera) could not work. This became requirement 16 and **task 9**, "Demo clock waits for a visitor". Re-checked locally and live after 28 to 30 seconds on the disclaimer: the vault was still active and check-in gave a calavera.
 2. **Credential tips.** The first live run of the Death Drill suggested storing account numbers. **Task 7** added a credential filter. A later live run still produced the gap "how to access the banking app and who can unlock it", so **task 11** extended the filter to drop tips on unlocking or getting into a phone, app or device. The re-check showed bank and insurer gaps and no access tips.

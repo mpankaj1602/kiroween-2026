@@ -25,3 +25,6 @@ coverage/
 research/data/
 
 # IMPORTANT: never ignore .kiro/ — the hackathon requires it in the public repo.
+
+# Private planning file: kept on disk, not published
+docs/hackathon-tracker.md
