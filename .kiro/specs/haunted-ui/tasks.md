@@ -18,7 +18,7 @@ Commit each task as "Spec 3 task N: <title>" with its journal line in `docs/kiro
   - Create `test/candle.test.ts`: unit cases (range, zero span, past due, mode per state, 7-day demo interval burns in about 7 s, paused view) and a `fast-check` property (fraction is within 0 and 1 and never rises as `now` increases)
   - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.10, 2.12, 8.8_
 
-- [ ] 3. Candle in the check-in banner and the shared demo clock state
+- [x] 3. Candle in the check-in banner and the shared demo clock state
   - Create `src/client/components/Visual/Candle.tsx` (wax div plus inline SVG flame; `aria-hidden`; steady, unsteady and out flames; the unsteady flame has a jagged outline and rose colour so it differs without motion)
   - `CheckInBanner`: render the candle from `candleView`; when paused show `COPY.candle.pausedLabel` instead of the countdown; move the AI disclosure line to `text-slate-400`; new optional prop `clockRunning`
   - `AdvanceClock`: controlled by `running` and `onRunningChange` props; "Start the clock" first calls `POST /api/checkin` (no calavera), awaits the refresh, then sets running; on failure stay paused and show the error

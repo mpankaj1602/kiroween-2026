@@ -22,6 +22,7 @@ import { useVaultKey, type VaultKeyApi } from '../hooks/useVaultKey';
 export default function VaultPage() {
   const { me, loading, unauthorized, refresh } = useMe(3000);
   const [acking, setAcking] = useState(false);
+  const [clockRunning, setClockRunning] = useState(false); // demo clock, shared by the banner and the clock card
   const vault = useVaultKey(); // page-level, so the check-in banner and the vault area share one key
   if (unauthorized) return <Navigate to="/" replace />;
   if (loading || !me) return <OwnerShell><p className="text-slate-400">{COPY.app.loading}</p></OwnerShell>;
@@ -40,9 +41,9 @@ export default function VaultPage() {
       ) : (
         <>
           {me.demoMode && <JudgeGuide />}
-          <CheckInBanner me={me} vaultKey={vault.key} onChanged={() => void refresh()} />
+          <CheckInBanner me={me} vaultKey={vault.key} clockRunning={clockRunning} onChanged={() => void refresh()} />
           <VaultArea me={me} vault={vault} />
-          {me.demoMode && <AdvanceClock onAdvanced={() => void refresh()} />}
+          {me.demoMode && <AdvanceClock running={clockRunning} onRunningChange={setClockRunning} onAdvanced={() => refresh()} />}
           <PingPanel me={me} onChanged={() => void refresh()} />
           {me.demoMode && <Outbox />}
           <SettingsPanel me={me} onChanged={() => void refresh()} />

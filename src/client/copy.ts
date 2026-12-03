@@ -113,6 +113,9 @@ export const COPY = {
     noticeBody: (name: string) =>
       `${name} named you a trusted contact; they\u2019ll send you a piece of a key from their own email.\n\nKeep that email safe. You do not need to do anything until it arrives.`,
   },
+  candle: {
+    pausedLabel: 'The demo clock is paused. Press \u201cStart the clock\u201d to light the candle.',
+  },
   checkin: {
     heading: 'Still with us?',
     prompt: 'Still with us? Tap below to let us know.',

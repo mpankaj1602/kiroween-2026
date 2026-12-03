@@ -5,8 +5,21 @@ import { formatDate, formatDuration } from '../lib/format';
 import { buttonClass, Card, ErrorText } from './Shell';
 import { Calavera } from './Calavera';
 import { createAndSeedDemo } from '../lib/seedDemo';
+import { Candle } from './Visual/Candle';
+import { candleView } from '../lib/candle';
 
-export function CheckInBanner({ me, onChanged, vaultKey }: { me: Me; onChanged: () => void; vaultKey: CryptoKey | null }) {
+export function CheckInBanner({
+  me,
+  onChanged,
+  vaultKey,
+  clockRunning = false,
+}: {
+  me: Me;
+  onChanged: () => void;
+  vaultKey: CryptoKey | null;
+  /** Demo only: whether the demo clock is ticking. Shared with AdvanceClock by the page. */
+  clockRunning?: boolean;
+}) {
   const [now, setNow] = useState(Date.now());
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,6 +36,7 @@ export function CheckInBanner({ me, onChanged, vaultKey }: { me: Me; onChanged: 
 
   const warning = c.state === 'OVERDUE' || c.state === 'FINAL_REMINDER' || c.state === 'GRACE';
   const releaseAt = c.graceStartAt !== null ? c.graceStartAt + c.intervalDays * me.msPerDay : null;
+  const view = candleView(c, now, { demoMode: me.demoMode, running: clockRunning });
 
   const checkIn = async () => {
     setBusy(true);
@@ -55,19 +69,26 @@ export function CheckInBanner({ me, onChanged, vaultKey }: { me: Me; onChanged: 
   return (
     <Card id="checkin" className={warning ? 'border-amber-500' : ''}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold">
-            <span aria-hidden="true">{GHOST} </span>
-            {COPY.checkin.heading}
-          </h2>
-          <p className="text-sm text-slate-300" data-testid="checkin-state">
-            {COPY.checkin.stateLabels[c.state]}
-          </p>
-          {c.state === 'RELEASED' ? null : (
-            <p className="text-sm text-slate-400">
-              {COPY.checkin.nextDue(formatDate(c.dueAt))} {c.state === 'ACTIVE' && COPY.checkin.timeLeft(formatDuration(c.dueAt - now, me.demoMode))}
+        <div className="flex items-center gap-4">
+          <Candle fraction={view.fraction} mode={view.mode} />
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold">
+              <span aria-hidden="true">{GHOST} </span>
+              {COPY.checkin.heading}
+            </h2>
+            <p className="text-sm text-slate-300" data-testid="checkin-state">
+              {COPY.checkin.stateLabels[c.state]}
             </p>
-          )}
+            {c.state === 'RELEASED' ? null : view.paused ? (
+              <p className="text-sm text-slate-400" data-testid="clock-paused">
+                {COPY.candle.pausedLabel}
+              </p>
+            ) : (
+              <p className="text-sm text-slate-400">
+                {COPY.checkin.nextDue(formatDate(c.dueAt))} {c.state === 'ACTIVE' && COPY.checkin.timeLeft(formatDuration(c.dueAt - now, me.demoMode))}
+              </p>
+            )}
+          </div>
         </div>
         {c.state !== 'RELEASED' && (
           <button className={buttonClass} onClick={() => void checkIn()} disabled={busy}>
@@ -92,7 +113,7 @@ export function CheckInBanner({ me, onChanged, vaultKey }: { me: Me; onChanged: 
       )}
       {message && <p className="mt-2 text-sm text-emerald-300">{message}</p>}
       {checkins > 0 && <Calavera key={checkins} displayName={me.displayName} vaultKey={vaultKey} />}
-      {c.state !== 'RELEASED' && <p className="mt-3 text-xs text-slate-500">{COPY.calavera.aiDisclosure}</p>}
+      {c.state !== 'RELEASED' && <p className="mt-3 text-xs text-slate-400">{COPY.calavera.aiDisclosure}</p>}
       {error && <ErrorText>{error}</ErrorText>}
     </Card>
   );
