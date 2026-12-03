@@ -18,6 +18,7 @@ coverage/
 
 # OS and editor files
 .DS_Store
+.vscode/
 *.log
 
 # Raw scraped hackathon data: kept locally, not published

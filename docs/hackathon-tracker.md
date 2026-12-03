@@ -49,8 +49,9 @@ Tick items off as they are done.
       other apps' APIs, native app with on-device usage signals. Reason: second products dilute the
       30-second pitch, journals hold sensitive data the vault is not for, quotes are the generic default,
       and notes/task apps won nothing in the Meta VR 2025 data.
-- [ ] Pick one specific community for the pitch and demo data (product.md currently says "anyone").
-      Candidate: families split across countries — the executor guides relatives in their own language.
+- [x] Pick one specific community for the pitch and demo data (product.md currently says "anyone").
+      Chosen Dec 2 (spec 2 Requirement 11): an owner whose parents live abroad and don't know which bank or
+      insurer to call. Use the same story in the pitch, video and write-up.
 - [ ] Judge demo sample entries tell that persona's story.
 - [ ] Executor never receives non-shareable entries (data-policy.md) — re-check in the design review.
 
