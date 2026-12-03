@@ -222,6 +222,28 @@ export const COPY = {
   },
 
   // ---------- Errors (what happened + what to do next) ----------
+  bucket: {
+    heading: 'Before I die I want to\u2026',
+    intro: 'A few things for you, not for your will. Your keepers never see this list.',
+    empty: 'Nothing here yet. Even ghosts have unfinished business. Add your first one.',
+    placeholder: 'See the northern lights',
+    textLabel: 'Something you want to do',
+    add: 'Add to my list',
+    save: 'Save',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    delete: 'Delete',
+    doneLabel: 'Done',
+    aiLabel: 'AI may use this',
+    aiNotice:
+      'Items marked \u201cAI may use this\u201d are sent to an AI model when calaveras or the death drill run. AI calaveras also use your display name.',
+    daysSince: (n: number) =>
+      n === 0 ? 'You wrote this today' : n === 1 ? '1 day since you wrote it' : `${n} days since you wrote it`,
+    counter: (n: number, max: number) => `${n} of ${max}`,
+    added: 'Added. The ghost will hold you to it.',
+    doneCheer: 'Ticked off. The ghost is impressed.',
+    deleted: 'Gone from the list. No judgement from the ghost.',
+  },
   calavera: {
     heading: 'Your calavera',
     credit: 'A calavera literaria: a Día de Muertos tradition of playful mock-epitaphs for the living.',

@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom';
 import { COPY } from '../copy';
 import { DemoBanners } from '../components/Banners';
 import { VaultEditor } from '../components/VaultEditor';
+import { BucketList } from '../components/BucketList';
 import { PassphraseGate } from '../components/PassphraseGate';
 import { OwnerShell } from '../components/Shell';
 import { api, type Me } from '../api';
@@ -54,6 +55,7 @@ function VaultArea({ me, vault }: { me: Me; vault: VaultKeyApi }) {
   return (
     <PassphraseGate vault={vault} demo={me.demoMode}>
       {vault.key && <VaultEditor vaultKey={vault.key} reloadSignal={reload} />}
+      {vault.key && <BucketList key={reload} vaultKey={vault.key} />}
       <ContactSetup vault={vault} me={me} onRekeyed={() => setReload((n) => n + 1)} />
     </PassphraseGate>
   );

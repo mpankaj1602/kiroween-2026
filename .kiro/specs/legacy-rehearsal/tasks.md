@@ -43,7 +43,7 @@ Tasks marked `*` are optional.
   - `test/properties/calavera.test.ts`
   - _Requirements: 13.3_
 
-- [ ] 3. "Before I die I want to…" list
+- [x] 3. "Before I die I want to…" list
   - `COPY.bucket` (heading, empty state, placeholder, ticks, AI notice incl. display name, days-since, full)
   - `components/BucketList.tsx`: add, edit, delete, done tick, "AI may use this" tick, days since written, 140-char
     limit, `InputWarning`; encrypted `{ text, done }` through spec 1 vault routes
