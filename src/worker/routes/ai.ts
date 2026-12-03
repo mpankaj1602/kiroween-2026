@@ -11,7 +11,7 @@ import {
   type AiItem,
   type NotAvailableReason,
 } from '../../shared/aiTypes';
-import { validateCalavera, validateDrill } from '../../shared/aiValidate';
+import { validateCalavera, validateDrill, type Validated } from '../../shared/aiValidate';
 import { consumeQuota, type AiRoute } from '../lib/aiQuota';
 import { ProviderError, ProviderTimeout, selectProvider, type JsonCall } from '../lib/aiProvider';
 import { calaveraPrompt, drillPrompt } from '../lib/aiPrompts';
@@ -24,6 +24,10 @@ export const aiRoutes = new Hono<AppEnv>();
 aiRoutes.use('/api/ai/*', requireAuth);
 
 const MAX_ID = 64;
+/** Whole-request budget for provider work, below the browser's 10 s timeout. */
+const AI_BUDGET_MS = 9_000;
+/** Only retry when at least this much of the budget is left. */
+const RETRY_MIN_MS = 3_000;
 const MAX_TITLE = 500;
 const MAX_BODY = 8_000;
 const MAX_ITEM_TEXT = 500;
@@ -94,8 +98,9 @@ async function runAi(
   route: AiRoute,
   parse: (body: Record<string, unknown>) => { entries: AiEntry[]; items: AiItem[] } | null,
   prompt: (name: string, entries: AiEntry[], items: AiItem[]) => JsonCall,
-  validate: (raw: unknown) => unknown | null,
+  validate: (raw: unknown) => Validated<unknown>,
 ) {
+  const started = Date.now();
   const body = await readBody(c);
   if (body === 'too_large') return c.json({ error: COPY.errors.aiTooLarge }, 413);
   if (typeof body !== 'object' || body === null || Array.isArray(body)) return c.json({ error: COPY.errors.badRequest }, 400);
@@ -115,22 +120,30 @@ async function runAi(
   if (!provider) return notAvailable(c, 'unconfigured');
 
   const name = owner.display_name?.trim() || COPY.calavera.fallbackName;
-  let raw: unknown;
-  try {
-    raw = await provider.json(prompt(name, parsed.entries, parsed.items));
-  } catch (e) {
-    const timeout = e instanceof ProviderTimeout;
-    const pe = !timeout && e instanceof ProviderError ? e : null;
-    const errClass = timeout ? 'timeout' : pe ? `ProviderError${pe.code ? `:${pe.code}` : ''}` : 'unknown';
-    logAiError(route, provider.name, pe?.status ?? 0, errClass);
-    return notAvailable(c, timeout ? 'timeout' : 'provider_error');
+  const call = prompt(name, parsed.entries, parsed.items);
+  // One retry inside a 9 s budget (the browser gives up at 10 s). Quota was consumed once, above.
+  const deadline = started + AI_BUDGET_MS;
+  let last: NotAvailableReason = 'provider_error';
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const remaining = deadline - Date.now();
+    if (attempt > 1 && remaining < RETRY_MIN_MS) break;
+    try {
+      const checked = validate(await provider.json(call, remaining));
+      if (checked.ok) return c.json({ available: true, result: checked.value });
+      logAiError(route, provider.name, 200, `invalid_output:${checked.reason}`, attempt);
+      last = 'invalid_output';
+    } catch (e) {
+      if (e instanceof ProviderTimeout) {
+        logAiError(route, provider.name, 0, 'timeout', attempt);
+        return notAvailable(c, 'timeout'); // the budget is spent: no retry
+      }
+      const pe = e instanceof ProviderError ? e : null;
+      logAiError(route, provider.name, pe?.status ?? 0, pe ? `ProviderError${pe.code ? `:${pe.code}` : ''}` : 'unknown', attempt);
+      last = 'provider_error';
+      if (pe?.status === 429) break; // rate limited: retrying now would only be limited again
+    }
   }
-  const result = validate(raw);
-  if (result === null) {
-    logAiError(route, provider.name, 200, 'invalid_output');
-    return notAvailable(c, 'invalid_output');
-  }
-  return c.json({ available: true, result });
+  return notAvailable(c, last);
 }
 
 aiRoutes.post('/api/ai/calavera', (c) =>

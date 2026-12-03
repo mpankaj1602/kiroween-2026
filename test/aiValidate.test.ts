@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { validateCalavera, validateDrill } from '../src/shared/aiValidate';
+import { validateCalavera as vCal, validateDrill as vDrill } from '../src/shared/aiValidate';
+
+// Unwrap to value-or-null for the shape assertions; reason codes are checked separately below.
+const validateCalavera = (x: unknown) => {
+  const r = vCal(x);
+  return r.ok ? r.value : null;
+};
+const validateDrill = (x: unknown) => {
+  const r = vDrill(x);
+  return r.ok ? r.value : null;
+};
+const reasonOf = (r: { ok: boolean; reason?: string }) => (r.ok ? 'ok' : r.reason);
 import { closingLine, gapHref, mergeGaps } from '../src/client/lib/drill';
 import { selectProvider } from '../src/worker/lib/aiProvider';
 import type { Env } from '../src/worker/env';
@@ -72,6 +83,20 @@ describe('validateDrill', () => {
     for (const bad of [null, undefined, 'json', [], { story }, { gaps: [] }, { story: 'x', gaps: [] }]) {
       expect(validateDrill(bad)).toBeNull();
     }
+  });
+});
+
+describe('reject reason codes', () => {
+  it('names why output was rejected, and never includes output text', () => {
+    expect(reasonOf(vCal('not json'))).toBe('shape');
+    expect(reasonOf(vCal({ lines: ['a', 'b', 'c'] }))).toBe('line_count');
+    expect(reasonOf(vCal({ lines: [line(121), 'b', 'c', 'd'] }))).toBe('line_too_long');
+    expect(reasonOf(vDrill({ story: { day1: 'a' }, gaps: [] }))).toBe('shape');
+    expect(reasonOf(vDrill({ story: { ...story, day3: line(601) }, gaps: [] }))).toBe('day_too_long');
+    expect(reasonOf(vDrill({ story, gaps: Array(9).fill({ entryType: 'wish', text: 'x' }) }))).toBe('too_many_gaps');
+    expect(reasonOf(vDrill({ story, gaps: [{ entryType: 'wish', text: line(201) }] }))).toBe('gap_too_long');
+    expect(reasonOf(vDrill({ story, gaps: [{ entryType: 'bucket', text: 'x' }] }))).toBe('shape');
+    expect(reasonOf(vDrill({ story, gaps: [] }))).toBe('ok');
   });
 });
 

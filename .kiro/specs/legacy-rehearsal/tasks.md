@@ -114,7 +114,7 @@ Tasks marked `*` are optional.
   - Change 14.8; correct spec 1 Requirement 13.5 and the spec 1 `AdvanceClock` design row
   - _Requirements: 12.6, 14.8, 16.1–16.5_
 
-- [ ] 10. AI reject reasons and one retry
+- [x] 10. AI reject reasons and one retry
   - Validators return a reason code; `logAiError` class becomes `invalid_output:<reason>`
   - Deploy; measure 10 drills and 10 calaveras on fresh live demo accounts; count classes in `wrangler tail`
   - Then: lower prompt targets, one in-request retry inside a 9 s budget (quota counted once), lower drill

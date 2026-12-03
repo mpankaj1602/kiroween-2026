@@ -21,7 +21,7 @@ export interface JsonCall {
 export interface Provider {
   name: ProviderName;
   /** Returns the parsed JSON object, or throws ProviderTimeout / ProviderError. */
-  json(call: JsonCall): Promise<unknown>;
+  json(call: JsonCall, timeoutMs?: number): Promise<unknown>;
 }
 
 export class ProviderTimeout extends Error {}
@@ -62,7 +62,7 @@ function parseJson(x: unknown): unknown {
 function groq(apiKey: string, model: string): Provider {
   return {
     name: 'groq',
-    async json(call) {
+    async json(call, timeoutMs = PROVIDER_TIMEOUT_MS) {
       const reasoning = model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low', include_reasoning: false } : {};
       let res: Response;
       try {
@@ -82,7 +82,7 @@ function groq(apiKey: string, model: string): Provider {
             max_completion_tokens: call.maxTokens,
             ...reasoning,
           }),
-          signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+          signal: AbortSignal.timeout(Math.min(timeoutMs, PROVIDER_TIMEOUT_MS)),
         });
       } catch (e) {
         if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')) throw new ProviderTimeout();
@@ -98,10 +98,10 @@ function groq(apiKey: string, model: string): Provider {
 function workersAi(ai: Ai, model: string): Provider {
   return {
     name: 'workers-ai',
-    async json(call) {
+    async json(call, timeoutMs = PROVIDER_TIMEOUT_MS) {
       let timer: ReturnType<typeof setTimeout> | undefined;
       const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new ProviderTimeout()), PROVIDER_TIMEOUT_MS);
+        timer = setTimeout(() => reject(new ProviderTimeout()), Math.min(timeoutMs, PROVIDER_TIMEOUT_MS));
       });
       try {
         const run = (ai.run as (m: string, i: unknown) => Promise<unknown>)(model, {

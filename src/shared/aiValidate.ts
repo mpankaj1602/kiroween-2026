@@ -11,6 +11,12 @@ export const DAY_MAX = 600;
 export const GAPS_MAX = 8;
 export const GAP_TEXT_MAX = 200;
 
+/** Why output was rejected. Codes only: they go into logAiError, never any output text. */
+export type RejectReason = 'shape' | 'line_count' | 'line_too_long' | 'day_too_long' | 'too_many_gaps' | 'gap_too_long';
+export type Validated<T> = { ok: true; value: T } | { ok: false; reason: RejectReason };
+
+const reject = (reason: RejectReason) => ({ ok: false, reason }) as const;
+
 /**
  * A gap must never ask the owner to write down something on the data-policy must-not-store list
  * (passwords, PINs, login details, account/card/ID numbers, recovery codes). Such gaps are dropped.
@@ -20,41 +26,37 @@ export const CREDENTIAL_ASK =
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-/** A string cleaned to one line of plain text, with 1..max characters; otherwise null. */
-function text(x: unknown, max: number): string | null {
-  if (typeof x !== 'string') return null;
-  const s = cleanText(x);
-  return s.length > 0 && charCount(s) <= max ? s : null;
-}
-
 /** 4–6 non-empty lines of at most 120 characters. Blank lines are dropped before counting. */
-export function validateCalavera(raw: unknown): CalaveraAi | null {
-  if (!isObj(raw) || !Array.isArray(raw.lines)) return null;
-  if (!raw.lines.every((l) => typeof l === 'string')) return null;
+export function validateCalavera(raw: unknown): Validated<CalaveraAi> {
+  if (!isObj(raw) || !Array.isArray(raw.lines)) return reject('shape');
+  if (!raw.lines.every((l) => typeof l === 'string')) return reject('shape');
   const nonBlank = (raw.lines as string[]).map(cleanText).filter((l) => l.length > 0);
-  if (nonBlank.length < CALAVERA_MIN_LINES || nonBlank.length > CALAVERA_MAX_LINES) return null;
-  if (nonBlank.some((l) => charCount(l) > CALAVERA_LINE_MAX)) return null;
-  return { lines: nonBlank };
+  if (nonBlank.length < CALAVERA_MIN_LINES || nonBlank.length > CALAVERA_MAX_LINES) return reject('line_count');
+  if (nonBlank.some((l) => charCount(l) > CALAVERA_LINE_MAX)) return reject('line_too_long');
+  return { ok: true, value: { lines: nonBlank } };
 }
 
 /** Exactly the four Day sections (≤ 600 chars each) and at most 8 gaps with a known entry type (≤ 200 chars). */
-export function validateDrill(raw: unknown): DrillAi | null {
-  if (!isObj(raw) || !isObj(raw.story) || !Array.isArray(raw.gaps)) return null;
+export function validateDrill(raw: unknown): Validated<DrillAi> {
+  if (!isObj(raw) || !isObj(raw.story) || !Array.isArray(raw.gaps)) return reject('shape');
   const storyIn = raw.story;
   const story = {} as Story;
   for (const d of STORY_DAYS) {
-    const s = text(storyIn[d], DAY_MAX);
-    if (s === null) return null;
+    if (typeof storyIn[d] !== 'string') return reject('shape');
+    const s = cleanText(storyIn[d]);
+    if (!s) return reject('shape');
+    if (charCount(s) > DAY_MAX) return reject('day_too_long');
     story[d] = s;
   }
-  if (raw.gaps.length > GAPS_MAX) return null;
+  if (raw.gaps.length > GAPS_MAX) return reject('too_many_gaps');
   const gaps: Gap[] = [];
   for (const g of raw.gaps) {
-    if (!isObj(g) || !isEstateType(g.entryType)) return null;
-    const t = text(g.text, GAP_TEXT_MAX);
-    if (t === null) return null;
+    if (!isObj(g) || !isEstateType(g.entryType) || typeof g.text !== 'string') return reject('shape');
+    const t = cleanText(g.text);
+    if (!t) return reject('shape');
+    if (charCount(t) > GAP_TEXT_MAX) return reject('gap_too_long');
     if (CREDENTIAL_ASK.test(t)) continue; // never invite storing credentials or ID numbers
     gaps.push({ entryType: g.entryType, text: t });
   }
-  return { story, gaps };
+  return { ok: true, value: { story, gaps } };
 }

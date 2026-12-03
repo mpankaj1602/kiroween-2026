@@ -10,12 +10,12 @@ export function calaveraPrompt(name: string, items: AiItem[]): JsonCall {
   return {
     system: [
       'You write a calavera literaria: a short, playful Día de Muertos mock-epitaph about a living person who has just proved they are alive by checking in to a dead man\u2019s switch app.',
-      'Write 4 to 6 short rhyming lines, each under 100 characters. Use the person\u2019s name at least once. Never assume their gender: use their name or "they".',
+      'Write exactly 4 short rhyming lines, each under 90 characters. Use the person\u2019s name at least once. Never assume their gender: use their name or "they".',
       'If unfinished goals are given, tease gently about one of them. Finished goals may be praised.',
       'Tease, never wound: no jokes about illness, bodies, injury, appearance, weight, age, money troubles, real causes of death or other people.',
       'Plain text only: no Markdown, no emoji, no line numbers.',
       DATA_RULE,
-      'Reply with JSON: {"lines": ["...", "..."]}.',
+      'Reply with JSON only, one string per line, for example: {"lines": ["Here lies Sam, who checked in today,", "and sent La Catrina packing away.", "Her list still says \u201csee Rome one spring\u201d,", "so Death will wait. Go do that thing."]}.',
     ].join(' '),
     user: `DATA:\n${JSON.stringify({ name, goals: items.map((i) => ({ goal: i.text, done: i.done })) })}`,
     schema: {
@@ -48,13 +48,13 @@ export function drillPrompt(name: string, entries: AiEntry[], items: AiItem[]): 
     system: [
       'You are the executor in a digital-legacy app, running a rehearsal of the user\u2019s death today, so they can fix the gaps while they are alive.',
       'Using only the entries given, describe what their family would struggle with on Day 1, Day 3, Day 7 and Day 30 after the death.',
-      'Each day is one short paragraph under 500 characters: concrete, warm but honest, lightly spooky, addressed to the user as "you". Name specific missing facts (which bank, which insurer, who to call, which language) rather than generic advice.',
-      'Then list the 3 to 6 most important gaps, each under 180 characters, each tagged with the entry type that would fix it: letter (a personal letter), account (account instructions), wish (a personal wish) or contact (a contact note).',
+      'Each day is one short paragraph of 2 or 3 sentences, under 400 characters: concrete, warm but honest, lightly spooky, addressed to the user as "you". Name specific missing facts (which bank, which insurer, who to call, which language) rather than generic advice.',
+      'Then list the 3 to 6 most important gaps, each one sentence under 150 characters, each tagged with the entry type that would fix it. entryType must be exactly one of these four words: letter (a personal letter), account (account instructions), wish (a personal wish), contact (a contact note).',
       'You may mention an unfinished goal on Day 30.',
       'This app is not a credential store. Never suggest writing down passwords, PINs, login details or steps, account, card or policy-holder ID numbers, or recovery codes. Instead suggest naming the institution, what the account is for, and how the family can contact it (for example its bereavement team).',
       'Plain text only: no Markdown, no bullet characters, no emoji.',
       DATA_RULE,
-      'Reply with one JSON object of exactly this shape: {"story": {"day1": "...", "day3": "...", "day7": "...", "day30": "..."}, "gaps": [{"entryType": "letter" | "account" | "wish" | "contact", "text": "..."}]}.',
+      'Reply with JSON only, exactly these keys, for example: {"story": {"day1": "Your sister finds the vault but not the name of your bank.", "day3": "...", "day7": "...", "day30": "..."}, "gaps": [{"entryType": "account", "text": "Name your bank and how your family can reach its bereavement team."}, {"entryType": "contact", "text": "..."}]}.',
     ].join(' '),
     user: `DATA:\n${JSON.stringify({
       name,
@@ -78,7 +78,8 @@ export function drillPrompt(name: string, entries: AiEntry[], items: AiItem[]): 
         additionalProperties: false,
       },
     },
-    maxTokens: 4000,
+    // Lowered from 4000 after 429 rate_limit_exceeded in live measurement; ample for ~2,000 characters of output.
+    maxTokens: 1200,
     temperature: 0.6,
     strict: false,
   };
