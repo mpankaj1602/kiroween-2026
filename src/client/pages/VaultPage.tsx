@@ -4,7 +4,6 @@ import { DemoBanners } from '../components/Banners';
 import { VaultEditor } from '../components/VaultEditor';
 import { BucketList } from '../components/BucketList';
 import { DeathDrill } from '../components/DeathDrill';
-import { JudgeGuide } from '../components/Demo/JudgeGuide';
 import { GhostGuide } from '../components/Visual/GhostGuide';
 import { PassphraseGate } from '../components/PassphraseGate';
 import { OwnerShell } from '../components/Shell';
@@ -43,7 +42,6 @@ export default function VaultPage() {
       ) : (
         <>
           <GhostGuide me={me} entryCount={entryCount} />
-          {me.demoMode && <JudgeGuide />}
           <CheckInBanner me={me} vaultKey={vault.key} clockRunning={clockRunning} onChanged={() => void refresh()} />
           <VaultArea me={me} vault={vault} onEntryCount={setEntryCount} />
           {me.demoMode && <AdvanceClock running={clockRunning} onRunningChange={setClockRunning} onAdvanced={() => refresh()} />}

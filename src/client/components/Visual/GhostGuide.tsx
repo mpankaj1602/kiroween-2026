@@ -5,6 +5,7 @@ import { currentSetupStep, DEFAULT_INTERVAL_DAYS, type SetupStep } from '../../l
 import { scrollToId } from '../../lib/scroll';
 import { Card, ghostButtonClass } from '../Shell';
 import { GhostSvg } from './GhostSvg';
+import { JudgeGuide } from '../Demo/JudgeGuide';
 
 const TARGETS: Record<SetupStep, string> = { 1: 'passphrase', 2: 'vault-editor', 3: 'contacts', 4: 'settings' };
 
@@ -34,7 +35,33 @@ export function GhostGuide({ me, entryCount }: { me: Me; entryCount: number | nu
   const [dismissed, setDismissed] = useState(() => readFlag('session', dismissKey));
   const [intervalConfirmed, setIntervalConfirmed] = useState(() => readFlag('local', intervalKey));
 
-  if (dismissed || me.demoMode) return null;
+  if (dismissed) return null;
+
+  // Judges: demo accounts arrive with setup finished, so the ghost hosts the "Try this" steps instead.
+  if (me.demoMode) {
+    return (
+      <Card className="border-violet-700" aria-label={COPY.ghost.demoRegion} role="region">
+        <div className="flex items-start gap-4">
+          <GhostSvg />
+          <div className="min-w-0 flex-1 space-y-3">
+            <div role="status" aria-live="polite" data-testid="ghost-guide">
+              <p className="text-slate-300">{COPY.ghost.demoIntro}</p>
+            </div>
+            <JudgeGuide embedded />
+            <button
+              className={ghostButtonClass}
+              onClick={() => {
+                writeFlag('session', dismissKey);
+                setDismissed(true);
+              }}
+            >
+              {COPY.ghost.dismiss}
+            </button>
+          </div>
+        </div>
+      </Card>
+    );
+  }
 
   const step = currentSetupStep({
     hasVaultKey: me.hasVaultKey,

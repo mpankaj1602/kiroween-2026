@@ -34,7 +34,7 @@ Commit each task as "Spec 3 task N: <title>" with its journal line in `docs/kiro
   - `copy.ts`: `ghost` block (setup lines, labels)
   - _Requirements: 1.1–1.8, 5.1–5.5, 6.1_
 
-- [ ] 5. Ghost guide: demo mode
+- [x] 5. Ghost guide: demo mode
   - `JudgeGuide`: new `embedded` prop (no own Card, no heading emoji); `data-testid` and "Show me" buttons unchanged
   - `GhostGuide` in demo mode: ghost, `ghost.demo.intro`, "Step N of 3" labels from `COPY.judgeGuide.steps`, dismiss hides the hosted card
   - `copy.ts`: `ghost.demo`

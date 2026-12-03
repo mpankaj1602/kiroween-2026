@@ -115,6 +115,8 @@ export const COPY = {
   },
   ghost: {
     region: 'Setup guide',
+    demoRegion: 'Demo guide',
+    demoIntro: 'Welcome, judge. Three things are worth a minute each, and I will point the way.',
     stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
     showMe: 'Show me',
     dismiss: 'Hide the ghost',
