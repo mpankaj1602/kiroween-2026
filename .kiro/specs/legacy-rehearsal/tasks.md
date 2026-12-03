@@ -88,7 +88,7 @@ Tasks marked `*` are optional.
 - [ ]* 5.4 `consumeQuota` window-reset test against D1
   - _Requirements: 10.1–10.3_
 
-- [ ] 6. Judge demo seed and judge guide
+- [x] 6. Judge demo seed and judge guide
   - Rewrite `DEMO_CONTENT` around the parents-abroad story with per-type AI flags; two bucket items with past
     `createdAt`; update `seedDemo.ts`
   - `COPY.judgeGuide` and `components/Demo/JudgeGuide.tsx` on `VaultPage` in demo mode; `id="checkin"` on the

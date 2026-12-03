@@ -25,7 +25,7 @@ export function AdvanceClock({ onAdvanced }: { onAdvanced?: () => void }) {
   }, []);
 
   return (
-    <Card className="space-y-2">
+    <Card id="advance-clock" className="space-y-2">
       <p className="text-sm text-slate-400">{COPY.demo.advanceExplain}</p>
       <button className={buttonClass} onClick={() => void advance()}>
         {COPY.demo.advanceClock}

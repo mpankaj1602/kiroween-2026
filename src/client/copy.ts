@@ -177,6 +177,24 @@ export const COPY = {
     outboxSubject: 'Subject',
     simulatePing: 'Simulate phone ping',
   },
+  judgeGuide: {
+    heading: 'Try this',
+    intro: 'Three things to try. Each one takes under a minute.',
+    steps: [
+      { target: 'checkin', label: 'Check in to get your calavera.', detail: 'A short mock-epitaph, written about you.' },
+      {
+        target: 'drill',
+        label: 'Rehearse your death.',
+        detail: 'Unlock the vault first. The executor shows what your family would struggle with.',
+      },
+      {
+        target: 'advance-clock',
+        label: 'Advance the clock to see the release.',
+        detail: 'The clock also ticks by itself every 2 seconds. Stop checking in and the vault is released to your keepers.',
+      },
+    ],
+    go: 'Show me',
+  },
 
   // ---------- Input warning ----------
   inputWarning: (category: SensitiveCategory) =>
@@ -507,22 +525,33 @@ export type Copy = typeof COPY;
 /** Sample vault content for the judge demo. Entries are plain {title, body}, encrypted in the browser before upload. */
 export const DEMO_CONTENT = {
   contactEmails: ['keeper-one@demo.invalid', 'keeper-two@demo.invalid', 'keeper-three@demo.invalid'],
+  // One story: Alex lives abroad from their parents, who would not know which bank or insurer to call.
+  // Fictional names only; no account numbers, IDs, passwords or health details (data-policy.md).
   entries: {
     letter: {
-      title: 'A letter to my family',
-      body: 'If you are reading this, the switch did its job. Thank you for looking after each other. Please keep the garden going.',
+      aiFlag: true,
+      title: 'For Mum and Dad',
+      body: 'Mum, Dad, if you are reading this in Lisbon, I am so sorry you have to sort out my life from so far away. My salary and savings are with my bank here, and there is some life insurance through work, I think. Sam can help you with the phone calls. I love you both.',
     },
     account: {
-      title: 'Closing my streaming accounts',
-      body: 'Cancel the streaming subscriptions from the billing pages. My email account can be closed last, once everything else is sorted.',
+      aiFlag: true,
+      title: 'My money',
+      body: 'My salary goes into my current account, and there is a savings account with the same bank. The banking app is on my phone. Rent and bills leave by direct debit at the start of each month.',
     },
     wish: {
-      title: 'A small wish',
-      body: 'Play something loud at the gathering, and share the good stories rather than the sad ones.',
+      aiFlag: false,
+      title: 'A small send-off',
+      body: 'A small gathering with good music. Nobody has to wear black unless they want to.',
     },
     contact: {
-      title: 'Who to call',
-      body: 'My old flatmate knows where the spare keys are. My accountant can explain the paperwork.',
+      aiFlag: true,
+      title: 'Who can help',
+      body: 'Mum and Dad live in Lisbon and are more comfortable in Portuguese. My friend Sam lives ten minutes from my flat and has a spare key. My manager at work knows about the insurance.',
     },
   },
+  /** "Before I die" items, both unfinished. ageDays backdates "days since you wrote it". */
+  bucket: [
+    { text: 'Take Mum and Dad to see the northern lights', aiFlag: true, ageDays: 412 },
+    { text: 'Learn Portuguese properly, so Mum stops correcting me', aiFlag: false, ageDays: 97 },
+  ],
 } as const;

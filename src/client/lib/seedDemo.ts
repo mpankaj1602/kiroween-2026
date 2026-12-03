@@ -1,6 +1,8 @@
 import { api, b64encode, demoSharesKey, type EntryType } from '../api';
 import { DEMO_CONTENT } from '../copy';
 import { encryptEntry } from '../crypto/entries';
+import { encryptBucket } from './bucket';
+import { BUCKET } from '../../shared/entryTypes';
 import { toHex } from '../crypto/hex';
 import { splitKey } from '../crypto/shares';
 import { exportVaultKey, generateVaultKey, wrapVaultKey } from '../crypto/vaultKey';
@@ -22,9 +24,18 @@ export async function createAndSeedDemo(): Promise<string> {
   });
 
   for (const type of ENTRY_ORDER) {
-    const enc = await encryptEntry(JSON.stringify(DEMO_CONTENT.entries[type]), key);
+    const { title, body, aiFlag } = DEMO_CONTENT.entries[type];
+    const enc = await encryptEntry(JSON.stringify({ title, body }), key);
     await api('/api/vault/entries', {
-      body: { entryType: type, ciphertext: b64encode(enc.ciphertext), iv: b64encode(enc.iv), aiFlag: false },
+      body: { entryType: type, ciphertext: b64encode(enc.ciphertext), iv: b64encode(enc.iv), aiFlag },
+    });
+  }
+  // "Before I die" items: encrypted like entries; the server accepts a past createdAt on demo accounts only.
+  const now = Date.now();
+  for (const item of DEMO_CONTENT.bucket) {
+    const enc = await encryptBucket({ text: item.text, done: false }, key);
+    await api('/api/vault/entries', {
+      body: { entryType: BUCKET, ...enc, aiFlag: item.aiFlag, createdAt: now - item.ageDays * 86_400_000 },
     });
   }
 
