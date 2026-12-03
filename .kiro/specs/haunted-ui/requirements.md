@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Haunted UI is a visual-polish pass over the existing Last Will.exe client. It adds three visual elements, built with CSS and inline SVG only: a ghost guide for first-time setup (and for judges in demo mode), a candle that shows check-in status, and a row of memorial candles on the release portal. It also rewrites owner-side error text with a light joke, and sets accessibility rules that apply to all of it.
+Haunted UI is a visual-polish pass over the existing Last Will.exe client. It adds three visual elements, built with CSS and inline SVG only: a ghost guide for first-time setup (and for visitors in demo mode), a candle that shows check-in status, and a row of memorial candles on the release portal. It also rewrites owner-side error text with a light joke, and sets accessibility rules that apply to all of it.
 
 This spec changes presentation only. It makes no change to application logic, API routes, the data model, cryptography or the Worker. It adds no dependencies. It builds on the `vault-checkin-release` spec (the components it decorates) and is scheduled after `legacy-rehearsal` (spec 2).
 
@@ -19,7 +19,7 @@ Tone follows `ux-tone.md`: the ghost and the owner candle are playful, and the r
 - **Reduced_Motion**: the user's `prefers-reduced-motion: reduce` setting.
 - **State_Label**: visible text that names a visual state, such as "Overdue" or "2 of 3 candles lit".
 - **Visual_Component**: any of Ghost_Guide, Candle_Timer, Memorial_Candle.
-- **Demo_Mode**: the existing mode (`me.demoMode`) where 1 day = 1 second. Judge demo accounts are always in it.
+- **Demo_Mode**: the existing mode (`me.demoMode`) where 1 day = 1 second. Public demo accounts are always in it.
 - **Owner_Error**: an error string shown on Owner_Screens.
 - **Release_Error**: an error string shown to a Trusted_Contact or on the release portal.
 
@@ -39,9 +39,9 @@ Tone follows `ux-tone.md`: the ghost and the owner candle are playful, and the r
 6. THE Ghost_Guide SHALL NOT appear on Release_Screens.
 7. THE Ghost_Guide SHALL NOT read, display or react to vault entry contents, passphrase input or share values.
 8. ALL Ghost_Guide strings SHALL live in `src/client/copy.ts`, and the character SHALL be the existing `GHOST` constant or an inline SVG that stands in for it.
-9. WHILE Demo_Mode is on, THE Ghost_Guide SHALL appear regardless of Setup_Step completion, because demo accounts arrive with setup finished. In this mode it SHALL host the existing "Try this" card (`JudgeGuide`) and speak its three steps: check in, rehearse, advance the clock. The card's steps, "Show me" buttons and `data-testid` SHALL keep working.
+9. WHILE Demo_Mode is on, THE Ghost_Guide SHALL appear regardless of Setup_Step completion, because demo accounts arrive with setup finished. In this mode it SHALL host the existing "Try this" card (`DemoGuide`) and speak its three steps: check in, rehearse, advance the clock. The card's steps, "Show me" buttons and `data-testid` SHALL keep working.
 10. IN Demo_Mode, THE Ghost_Guide SHALL follow the same dismiss rule (Criterion 5), the same text step labels (for example "Step 1 of 3") and the same accessibility rules (Requirement 5) and reduced-motion rules (Requirement 6) as in setup mode. Dismissing it SHALL also hide the hosted card until the next browser session.
-11. IN Demo_Mode, THE steps spoken by the Ghost_Guide SHALL come from the existing `COPY.judgeGuide.steps`, not a second copy of the text.
+11. IN Demo_Mode, THE steps spoken by the Ghost_Guide SHALL come from the existing `COPY.demoGuide.steps`, not a second copy of the text.
 
 ### Requirement 2: Candle timer for check-in status
 
@@ -61,7 +61,7 @@ Tone follows `ux-tone.md`: the ghost and the owner candle are playful, and the r
 10. WHILE Demo_Mode is on, the demo clock is running and the state is ACTIVE, THE Candle_Timer SHALL burn from full to empty over the demo check-in interval, about 7 seconds for the 7-day demo interval at 1 day = 1 second. THIS SHALL follow from the same `dueAt`, `lastCheckinAt` and `msPerDay` values, with no demo-only timer in the candle.
 11. WHEN the Owner checks in, THE candle SHALL return to full height. The return MAY use the same transition.
 12. WHILE Demo_Mode is on and the demo clock is paused, THE check-in banner SHALL show a full candle and the text "The demo clock is paused" instead of the time-left countdown. This applies only while the check-in state is ACTIVE. In any other state the banner SHALL show the real state.
-13. WHEN the judge presses "Start the clock", THE App SHALL first check in through the existing `POST /api/checkin`, without the calavera, and refresh the owner's state. Only then SHALL the clock start ticking. The candle SHALL then start full and burn down in about 7 seconds, flicker through OVERDUE and FINAL_REMINDER, and go out at RELEASED. IF the check-in fails, THE clock SHALL NOT start and the error SHALL be shown.
+13. WHEN a visitor presses "Start the clock", THE App SHALL first check in through the existing `POST /api/checkin`, without the calavera, and refresh the owner's state. Only then SHALL the clock start ticking. The candle SHALL then start full and burn down in about 7 seconds, flicker through OVERDUE and FINAL_REMINDER, and go out at RELEASED. IF the check-in fails, THE clock SHALL NOT start and the error SHALL be shown.
 14. THE running state of the demo clock SHALL be shared between the clock control and the check-in banner on the client only. THE change SHALL add no route, request or server field.
 
 ### Requirement 3: Memorial candles on the release portal

@@ -24,7 +24,7 @@ src/client/
 │   │   ├── GhostGuide.tsx        setup mode + demo mode host
 │   │   └── Candle.tsx            wax div + flame SVG (owner timer)
 │   ├── Release/MemorialCandles.tsx   row of k candles (portal)
-│   ├── Demo/JudgeGuide.tsx       gains an `embedded` prop (no own Card)
+│   ├── Demo/DemoGuide.tsx       gains an `embedded` prop (no own Card)
 │   ├── CheckInBanner.tsx         renders <Candle>
 │   └── Release/ShareCollector.tsx    renders <MemorialCandles>, picks calm errors
 ├── lib/
@@ -48,7 +48,7 @@ All three pure functions are plain TypeScript with no React, so Vitest tests the
 <GhostGuide me={me} entryCount={number | null} />
 ```
 
-`VaultPage` renders it in place of `{me.demoMode && <JudgeGuide />}`. `entryCount` is lifted state: `VaultPage` holds it, and `VaultEditor` receives one optional prop, `onCount?: (n: number) => void`, called after its existing load, save and delete. It is `null` until the vault is unlocked and entries have loaded. No new request is made.
+`VaultPage` renders it in place of `{me.demoMode && <DemoGuide />}`. `entryCount` is lifted state: `VaultPage` holds it, and `VaultEditor` receives one optional prop, `onCount?: (n: number) => void`, called after its existing load, save and delete. It is `null` until the vault is unlocked and entries have loaded. No new request is made.
 
 ### Mode selection
 
@@ -60,7 +60,7 @@ else step = currentSetupStep(...)
      otherwise                                              -> setup mode
 ```
 
-Demo mode wins over setup mode. A judge account has finished setup, and an owner who has switched demo mode on by hand gets the demo host too. This is a deliberate trade-off: that owner loses setup hints while demo mode is on.
+Demo mode wins over setup mode. A demo account has finished setup, and an owner who has switched demo mode on by hand gets the demo host too. This is a deliberate trade-off: that owner loses setup hints while demo mode is on.
 
 ### Setup steps (`lib/setupSteps.ts`)
 
@@ -86,13 +86,13 @@ Rules:
 - The first incomplete step is current. `null` means all four done.
 - When `hasVaultKey` is true and `entryCount` is `null` (vault locked), the function returns `null`. The ghost stays quiet until the owner unlocks, so a returning owner does not see a wrong step.
 - Step 4 has two buttons: "Show me" scrolls to settings, and "Keep 30 days" writes the localStorage key. The key is a UI preference, never read by the server, and it holds no vault data.
-- `id="settings"` is added to `SettingsPanel`'s `Card`, and ids for the passphrase and contact cards are added the same way `JudgeGuide` already uses `id="drill"`. These are attribute-only changes.
+- `id="settings"` is added to `SettingsPanel`'s `Card`, and ids for the passphrase and contact cards are added the same way `DemoGuide` already uses `id="drill"`. These are attribute-only changes.
 
 ### Demo mode
 
-`GhostGuide` renders the ghost, a speech line, and `<JudgeGuide embedded />` below it. `embedded` removes `JudgeGuide`'s own `Card` and its heading emoji, so the ghost is the only character. The `data-testid="judge-guide"` list and the "Show me" buttons are unchanged. The three steps come from `COPY.judgeGuide.steps`. The ghost's speech is `ghost.demo.intro`, and the visible label reads "Step 1 of 3" through "Step 3 of 3" for each list item (the existing ordered list numbers, with the text label added through `ghost.demo.stepOf(i, 3)`).
+`GhostGuide` renders the ghost, a speech line, and `<DemoGuide embedded />` below it. `embedded` removes `DemoGuide`'s own `Card` and its heading emoji, so the ghost is the only character. The `data-testid="demo-guide"` list and the "Show me" buttons are unchanged. The three steps come from `COPY.demoGuide.steps`. The ghost's speech is `ghost.demo.intro`, and the visible label reads "Step 1 of 3" through "Step 3 of 3" for each list item (the existing ordered list numbers, with the text label added through `ghost.demo.stepOf(i, 3)`).
 
-The ghost does not track which demo step the judge has done. That would need new state about other components, and the requirements ask for no logic changes. The list is the guide.
+The ghost does not track which demo step a visitor has done. That would need new state about other components, and the requirements ask for no logic changes. The list is the guide.
 
 ### Layout and behaviour
 

@@ -85,7 +85,7 @@ Each change is small and gets its own task, so it can be reviewed against spec 1
 | 14.3 | `src/client/components/VaultEditor.tsx` | Drop rows where `entryType === 'bucket'` after fetching. On mount, if `?new=<type>` is an Estate Entry_Type, open an empty draft of that type and clear the param. |
 | 14.4 | `src/worker/routes/vault.ts` | `POST` accepts optional `createdAt` (integer, in the past, ≥ 2 years ago) only when `entry_type = 'bucket'` and the owner has `demo_mode = 1`; otherwise uses `Date.now()`. |
 | 14.5 | `src/worker/routes/checkin.ts` | `recordCheckin` (or the verify handler) also selects `owners.display_name`; verify success response adds `displayName: string \| null`. `POST /api/checkin` is unchanged (the client already has the name from `useMe`). |
-| 14.6 | `src/client/lib/seedDemo.ts`, `copy.ts` `DEMO_CONTENT` | New story content, per-type `aiFlag`, two bucket rows with past `createdAt` (see Judge demo seed). |
+| 14.6 | `src/client/lib/seedDemo.ts`, `copy.ts` `DEMO_CONTENT` | New story content, per-type `aiFlag`, two bucket rows with past `createdAt` (see Public demo seed). |
 | 14.7 | `src/worker/routes/demo.ts` | One line: the demo owner's `display_name` becomes `'Alex'` instead of `'Demo Owner'`. |
 | 14.8 | `Demo/AdvanceClock.tsx`, `CheckInBanner.tsx`, `PassphraseGate.tsx`, `copy.ts` | The demo clock starts paused; "Start the clock" starts a 2-second `setInterval` and the button becomes "Pause the clock". A RELEASED demo vault's check-in card offers "Start a fresh demo" (`createAndSeedDemo()`, then a full page load of `/vault` so the old vault key is dropped). In demo mode the passphrase field starts as `demo-passphrase`. Corrects spec 1 Requirement 13.5 and its `AdvanceClock` design row. |
 
@@ -353,7 +353,7 @@ There is no randomness, clock or input-order dependency, so Property 2 holds by 
 
 ---
 
-## Judge demo seed
+## Public demo seed
 
 `DEMO_CONTENT.entries` is rewritten around one story. All names are fictional, and there are no account numbers,
 IDs, passwords or health details.
@@ -376,10 +376,10 @@ The drill should then surface "which bank?", "which insurer, and how do Mum and 
 "who can make calls in Portuguese?". The Rule_Drill finds `oneAccount`. Calaveras can tease about the northern
 lights. The demo owner's display name is "Alex" (change 14.7), so calaveras read "Here lies Alex…".
 
-### Judge guide card
+### Demo guide card
 
-`components/Demo/JudgeGuide.tsx`, rendered at the top of `VaultPage` while `demoMode` is true. It is a three-step
-"Try this" card with all text in `COPY.judgeGuide`:
+`components/Demo/DemoGuide.tsx`, rendered at the top of `VaultPage` while `demoMode` is true. It is a three-step
+"Try this" card with all text in `COPY.demoGuide`:
 
 1. "Check in to get your calavera." Scrolls to the check-in banner (`id="checkin"`).
 2. "Rehearse your death." Scrolls to the Death Drill (`id="drill"`).
@@ -457,7 +457,7 @@ four scalar arguments.
 - **Optional route tests (local, no provider):** each AI_Route returns `unconfigured` with a valid body, 400 for an
   unflagged ID, a foreign ID or a wrong type, 413 for 33 KB, and 429 after the demo limit. `POST /api/vault/entries`
   returns 409 on the 11th bucket row. The release routes omit bucket rows.
-- **Deployed smoke test (manual, after `wrangler secret put GROQ_API_KEY`):** judge demo → check in → AI Calavera
+- **Deployed smoke test (manual, after `wrangler secret put GROQ_API_KEY`):** public demo → check in → AI Calavera
   appears; "Rehearse my death" → AI story with the bank/insurer gaps. Then confirm in `wrangler tail` that only
   `logAiError` lines appear.
 

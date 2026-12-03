@@ -120,7 +120,7 @@ export const COPY = {
   ghost: {
     region: 'Setup guide',
     demoRegion: 'Demo guide',
-    demoIntro: 'Welcome, judge. Three things are worth a minute each, and I will point the way.',
+    demoIntro: 'Welcome. Three things are worth a minute each, and I will point the way.',
     stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
     showMe: 'Show me',
     dismiss: 'Hide the ghost',
@@ -187,7 +187,7 @@ export const COPY = {
   // ---------- Demo ----------
   demo: {
     banner: 'DEMO MODE \u2014 time is compressed',
-    judgeBanner: 'JUDGE DEMO \u2014 this account and all its data will be deleted after 2 hours.',
+    throwawayBanner: 'Demo account. It and everything in it are deleted after 2 hours.',
     passphraseLabel: 'Vault passphrase: demo-passphrase',
     advanceClock: 'Advance clock',
     notInDemo: 'Demo mode is off. Turn it on from the settings on your vault page.',
@@ -205,9 +205,8 @@ export const COPY = {
     outboxSubject: 'Subject',
     simulatePing: 'Simulate phone ping',
   },
-  judgeGuide: {
+  demoGuide: {
     heading: 'Try this',
-    intro: 'Three things to try. Each one takes under a minute.',
     steps: [
       { target: 'checkin', label: 'Check in to get your calavera.', detail: 'A short mock-epitaph, written about you.' },
       {
@@ -560,7 +559,7 @@ export const COPY = {
 
 export type Copy = typeof COPY;
 
-/** Sample vault content for the judge demo. Entries are plain {title, body}, encrypted in the browser before upload. */
+/** Sample vault content for the demo. Entries are plain {title, body}, encrypted in the browser before upload. */
 export const DEMO_CONTENT = {
   contactEmails: ['keeper-one@demo.invalid', 'keeper-two@demo.invalid', 'keeper-three@demo.invalid'],
   // One story: Alex lives abroad from their parents, who would not know which bank or insurer to call.

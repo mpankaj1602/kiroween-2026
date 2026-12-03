@@ -41,7 +41,7 @@ export interface CandleView {
 
 /**
  * What the candle should show. While a demo account's clock is paused (and nothing has moved past ACTIVE),
- * the candle stays full so it does not burn out before the judge starts the clock.
+ * the candle stays full so it does not burn out before the visitor starts the clock.
  */
 export function candleView(
   c: Pick<CheckinInfo, 'state' | 'dueAt' | 'lastCheckinAt'>,

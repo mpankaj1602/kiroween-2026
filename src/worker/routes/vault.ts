@@ -5,7 +5,7 @@ import { requireAuth } from '../middleware/auth';
 import { BUCKET, BUCKET_MAX, VAULT_ROW_TYPES } from '../../shared/entryTypes';
 
 const ENTRY_TYPES = VAULT_ROW_TYPES;
-/** Seeded "days since you wrote it" may go back at most this far (judge demo only). */
+/** Seeded "days since you wrote it" may go back at most this far (the demo only). */
 const MAX_BACKDATE_MS = 2 * 365 * 86_400_000;
 const MAX_B64_LENGTH = 400_000; // roughly 300 KB of ciphertext
 
@@ -52,7 +52,7 @@ vaultRoutes.post('/api/vault/entries', async (c) => {
   const now = Date.now();
   const ownerId = c.get('ownerId');
   if (b.entryType === BUCKET) {
-    // Judge demo seed only: a past creation time so "days since you wrote it" is non-zero.
+    // Demo seed only: a past creation time so "days since you wrote it" is non-zero.
     let createdAt = now;
     if (typeof b.createdAt === 'number' && Number.isInteger(b.createdAt) && b.createdAt < now && b.createdAt >= now - MAX_BACKDATE_MS) {
       const owner = await c.env.DB.prepare('SELECT demo_mode FROM owners WHERE id = ?').bind(ownerId).first<{ demo_mode: number }>();

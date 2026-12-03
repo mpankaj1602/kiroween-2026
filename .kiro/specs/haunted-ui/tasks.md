@@ -29,14 +29,14 @@ Commit each task as "Spec 3 task N: <title>" with its journal line in `docs/kiro
 - [x] 4. Ghost guide: setup mode
   - Create `src/client/lib/setupSteps.ts` and `test/setupSteps.test.ts`
   - Create `src/client/components/Visual/GhostSvg.tsx` and `GhostGuide.tsx` (step label "Step N of 4", polite live region, dismiss in `sessionStorage`, "Show me" scrolls to the target, step 4 "Keep 30 days" writes the `localStorage` key)
-  - `VaultEditor`: optional `onCount` prop, called after load, save and delete; `VaultPage` holds `entryCount` and renders `GhostGuide` in place of the `JudgeGuide` line
+  - `VaultEditor`: optional `onCount` prop, called after load, save and delete; `VaultPage` holds `entryCount` and renders `GhostGuide` in place of the `DemoGuide` line
   - Add ids to the passphrase card, contact card and `SettingsPanel` card
   - `copy.ts`: `ghost` block (setup lines, labels)
   - _Requirements: 1.1–1.8, 5.1–5.5, 6.1_
 
 - [x] 5. Ghost guide: demo mode
-  - `JudgeGuide`: new `embedded` prop (no own Card, no heading emoji); `data-testid` and "Show me" buttons unchanged
-  - `GhostGuide` in demo mode: ghost, `ghost.demo.intro`, "Step N of 3" labels from `COPY.judgeGuide.steps`, dismiss hides the hosted card
+  - `DemoGuide`: new `embedded` prop (no own Card, no heading emoji); `data-testid` and "Show me" buttons unchanged
+  - `GhostGuide` in demo mode: ghost, `ghost.demo.intro`, "Step N of 3" labels from `COPY.demoGuide.steps`, dismiss hides the hosted card
   - `copy.ts`: `ghost.demo`
   - _Requirements: 1.9, 1.10, 1.11_
 
@@ -54,7 +54,7 @@ Commit each task as "Spec 3 task N: <title>" with its journal line in `docs/kiro
 
 - [x] 8. Deploy and verify
   - `npx vitest run`, `tsc --noEmit`, `npm run build`, `npx wrangler deploy`
-  - On the live URL in a browser, run the judge flow with reduced motion off and on, and one keyboard-only pass; confirm the demo candle (full while paused, about 7 s after Start the clock, flicker, out at Released), the demo ghost, the portal candles and a calm portal error
+  - On the live URL in a browser, run the demo flow with reduced motion off and on, and one keyboard-only pass; confirm the demo candle (full while paused, about 7 s after Start the clock, flicker, out at Released), the demo ghost, the portal candles and a calm portal error
   - _Requirements: 2.9, 2.10, 2.13, 5.1, 6.1, 8.3_
 
 ## Notes

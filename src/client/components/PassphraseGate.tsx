@@ -6,7 +6,7 @@ import { DEMO_PASSPHRASE } from '../lib/seedDemo';
 
 /** Blocks children until the Vault_Key is unwrapped (or created) in this browser. */
 export function PassphraseGate({ vault, demo, children }: { vault: VaultKeyApi; demo: boolean; children: ReactNode }) {
-  // Judge demo: pre-filled, so the judge only presses the unlock button.
+  // Demo: pre-filled, so the visitor only presses the unlock button.
   const [passphrase, setPassphrase] = useState(demo ? DEMO_PASSPHRASE : '');
   if (vault.status === 'unlocked') return <>{children}</>;
   if (vault.status === 'loading') return <p className="text-slate-400">{COPY.app.loading}</p>;

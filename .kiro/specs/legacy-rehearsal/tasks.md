@@ -3,7 +3,7 @@
 ## Overview
 
 The non-AI path comes first (templates, bucket list, Rule_Drill, Death Drill screen), then the AI routes and
-provider, then the demo seed and judge guide, then the deploy. The release-portal executor is optional and last.
+provider, then the demo seed and demo guide, then the deploy. The release-portal executor is optional and last.
 Every task leaves the app working without AI. No task creates, reads or requires `.dev.vars`; local runs use the
 non-AI fallback, and real Groq calls are tested only on the deployed Worker.
 
@@ -88,10 +88,10 @@ Tasks marked `*` are optional.
 - [ ]* 5.4 `consumeQuota` window-reset test against D1
   - _Requirements: 10.1–10.3_
 
-- [x] 6. Judge demo seed and judge guide
+- [x] 6. Public demo seed and demo guide
   - Rewrite `DEMO_CONTENT` around the parents-abroad story with per-type AI flags; two bucket items with past
     `createdAt`; update `seedDemo.ts`
-  - `COPY.judgeGuide` and `components/Demo/JudgeGuide.tsx` on `VaultPage` in demo mode; `id="checkin"` on the
+  - `COPY.demoGuide` and `components/Demo/DemoGuide.tsx` on `VaultPage` in demo mode; `id="checkin"` on the
     check-in banner
   - _Requirements: 12.1–12.6, 14.6_
 
@@ -106,9 +106,9 @@ Tasks marked `*` are optional.
     with the next steps" panel on the release portal with a rule-based fallback checklist
   - _Requirements: 15.1–15.3_
 
-- [x] 9. Demo clock waits for the judge
+- [x] 9. Demo clock waits for a visitor
   - `AdvanceClock` paused on mount; "Start the clock" / "Pause the clock" toggle; manual "Advance clock" kept
-  - Update `COPY.demo.advanceExplain` and judge guide step 3
+  - Update `COPY.demo.advanceExplain` and demo guide step 3
   - RELEASED demo vault: "Start a fresh demo" on the check-in card
   - Demo mode: passphrase field pre-filled
   - Change 14.8; correct spec 1 Requirement 13.5 and the spec 1 `AdvanceClock` design row
@@ -123,6 +123,6 @@ Tasks marked `*` are optional.
 
 - [x] 11. Filter device-access gaps
   - Extend `CREDENTIAL_ASK` to unlocking, accessing or getting into a phone, app or device; matching prompt rule;
-    validator test; deploy; judge flow in a browser with a 30-second pause on the disclaimer, then check in and
+    validator test; deploy; demo flow in a browser with a 30-second pause on the disclaimer, then check in and
     confirm a calavera appears
   - _Requirements: 8.5_

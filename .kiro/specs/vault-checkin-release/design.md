@@ -4,7 +4,7 @@
 
 Last Will.exe is a browser-encrypted digital-legacy dead man's switch. The application is a single Cloudflare Worker that serves both a Hono JSON API and a React + Vite single-page application. All cryptographic operations — key generation, entry encryption, Shamir splitting, passphrase-based key-wrapping — execute entirely in the owner's browser. The server stores only ciphertext, a wrapped vault key, and AES-GCM-encrypted share blobs. It never sees plaintext entries, the vault key, or raw Shamir shares. Shares reach contacts only through the owner's own email app (a `mailto:` link built in the browser); the Worker and Resend never receive a plaintext share.
 
-The design covers six coupled slices: authentication, vault management, trusted contacts and secret sharing, check-in scheduling, vault release, and demo / judge mode.
+The design covers six coupled slices: authentication, vault management, trusted contacts and secret sharing, check-in scheduling, vault release, and demo mode.
 
 ---
 
@@ -78,7 +78,7 @@ Cloudflare Cron fires the `scheduled()` handler on the configured schedule (ever
 | `crypto/entries.ts` | `encryptEntry`, `decryptEntry` (AES-GCM) |
 | `crypto/shares.ts` | `splitKey`, `combineShares` (wraps `shamir-secret-sharing`) |
 | `crypto/hex.ts` | `toHex`, `fromHex` (pure encode/decode utilities) |
-| `copy.ts` | All user-facing strings: page headings, button labels, empty-state messages, error messages (each including what happened and what to do next), input warning text, demo/judge banners, disclaimer footer summary. No string literals for user-facing text appear in components or hooks; they import from this module instead. |
+| `copy.ts` | All user-facing strings: page headings, button labels, empty-state messages, error messages (each including what happened and what to do next), input warning text, demo and throwaway banners, disclaimer footer summary. No string literals for user-facing text appear in components or hooks; they import from this module instead. |
 | `components/VaultEditor.tsx` | Entry list, add/edit/delete, AI flag toggle |
 | `components/InputWarning.tsx` | Pattern matcher + inline warning display. Warning text sourced from `copy.ts`. |
 | `components/ContactSetup.tsx` | Contact form, threshold picker, share generation, per-contact "Send with my email app" (`mailto:`), Copy, and "I've sent it" tick. Demo owners keep plaintext shares in localStorage under the demo owner id. |
@@ -86,7 +86,7 @@ Cloudflare Cron fires the `scheduled()` handler on the configured schedule (ever
 | `components/CheckIn/PingPanel.tsx` | Proof-of-life ping URL display (session-only, never re-fetched), last ping time, cap-date message, copy button, demo "Simulate ping" button; all strings from `copy.ts` |
 | `components/Release/ShareCollector.tsx` | Coordinator UI: collect k shares, reconstruct, decrypt |
 | `components/Demo/Outbox.tsx` | In-app email outbox for demo mode |
-| `components/Demo/AdvanceClock.tsx` | Manual Cron trigger button, plus a "Start the clock" / "Pause the clock" toggle. The clock is paused on mount; only after the presenter presses "Start the clock" does a client-side `setInterval` call `POST /api/demo/advance-clock` every 2 seconds. The interval is cleared on pause and on unmount. (Corrected by spec 2 change 14.8: it used to start on mount, which released a judge's vault while they read the disclaimer.) |
+| `components/Demo/AdvanceClock.tsx` | Manual Cron trigger button, plus a "Start the clock" / "Pause the clock" toggle. The clock is paused on mount; only after the presenter presses "Start the clock" does a client-side `setInterval` call `POST /api/demo/advance-clock` every 2 seconds. The interval is cleared on pause and on unmount. (Corrected by spec 2 change 14.8: it used to start on mount, which released a visitor's vault while they read the disclaimer.) |
 | `components/Disclaimer.tsx` | Full disclaimer modal (first session) + persistent footer |
 | `hooks/useVaultKey.ts` | Session-scoped Vault_Key state; passphrase prompt on mount. Error messages sourced from `copy.ts`. |
 
@@ -108,7 +108,7 @@ Cloudflare Cron fires the `scheduled()` handler on the configured schedule (ever
 -- Owners (one row per registered user)
 CREATE TABLE owners (
   id                          TEXT PRIMARY KEY,          -- UUID
-  email                       TEXT UNIQUE,               -- NULL for judge/throwaway demo accounts
+  email                       TEXT UNIQUE,               -- NULL for throwaway demo accounts
   display_name                TEXT,                      -- optional friendly name
   wrapped_vault_key           TEXT,                      -- base64(AES-KW wrapped Vault_Key); NULL until vault created
   pbkdf2_salt                 TEXT,                      -- base64(16-byte random salt); NULL until vault created
@@ -209,7 +209,7 @@ CREATE TABLE demo_outbox (
   created_at      INTEGER NOT NULL
 );
 
--- Demo sessions (throwaway judge accounts)
+-- Demo sessions (throwaway demo accounts)
 CREATE TABLE demo_sessions (
   owner_id        TEXT PRIMARY KEY REFERENCES owners(id) ON DELETE CASCADE,
   created_at      INTEGER NOT NULL,
@@ -420,7 +420,7 @@ If the owner attempts to enable Demo_Mode on a vault that already has live entri
 - **Input pattern matchers**: one positive and one negative example per pattern class (password, PIN, 2FA, card, gov ID, seed phrase); Luhn edge cases; BIP-39 word-count boundary.
 - **Disclaimer enforcement**: first-session gate; persistent footer present; session-scoped save reminder.
 - **Demo outbox routing**: when `demoMode = true`, email calls write to `demo_outbox` and do NOT call Resend.
-- **Judge demo setup**: **Judge demo seeding** is performed entirely in the browser. `POST /api/demo/create` creates only the bare `owners` row (no `wrapped_vault_key`, no entries). After receiving the new `owner_id`, the browser: (1) generates a fresh 256-bit AES-GCM Vault_Key via Web Crypto; (2) wraps it with PBKDF2-SHA256("demo-passphrase", stored salt, 600_000 iterations) + AES-KW and uploads the wrapped key and salt via `PUT /api/settings/vault-key`; (3) encrypts four sample entries (one of each type) with the Vault_Key and uploads them via `POST /api/vault/entries`. The server never sees the Vault_Key, the passphrase, or the plaintext sample entries. This matches the same cryptographic path a real owner follows.
+- **Public demo setup**: **Public demo seeding** is performed entirely in the browser. `POST /api/demo/create` creates only the bare `owners` row (no `wrapped_vault_key`, no entries). After receiving the new `owner_id`, the browser: (1) generates a fresh 256-bit AES-GCM Vault_Key via Web Crypto; (2) wraps it with PBKDF2-SHA256("demo-passphrase", stored salt, 600_000 iterations) + AES-KW and uploads the wrapped key and salt via `PUT /api/settings/vault-key`; (3) encrypts four sample entries (one of each type) with the Vault_Key and uploads them via `POST /api/vault/entries`. The server never sees the Vault_Key, the passphrase, or the plaintext sample entries. This matches the same cryptographic path a real owner follows.
 
 ### Property-based tests (Vitest + fast-check, minimum 100 iterations each)
 
@@ -473,7 +473,7 @@ Property-based tests live in `test/properties/`. Each test file uses `fc.assert(
 - Contact setup → share generation → mailto link built in the browser → re-send share (verify Encrypted_Share decrypt path). Verify `POST /api/contacts` rejects a plaintext `share`.
 - State machine Cron job against a local D1 instance: advance time manually, verify emails dispatched to outbox in demo mode.
 - Release portal: seed DB in RELEASED state with known ciphertext; submit k shares; verify decrypted output.
-- Judge demo: `POST /api/demo/create` → browser drives crypto path (generate Vault_Key, wrap with "demo-passphrase" via `crypto/vaultKey.ts` helpers, upload wrapped key, encrypt and upload four sample entries) → verify four entries decryptable, passphrase unlocks vault, expiry = 2 h.
+- Public demo: `POST /api/demo/create` → browser drives crypto path (generate Vault_Key, wrap with "demo-passphrase" via `crypto/vaultKey.ts` helpers, upload wrapped key, encrypt and upload four sample entries) → verify four entries decryptable, passphrase unlocks vault, expiry = 2 h.
 
 ### Coverage targets
 

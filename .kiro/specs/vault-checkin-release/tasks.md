@@ -310,7 +310,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Create `src/client/main.tsx` mounting the React root with React Router
   - Create `src/client/hooks/useVaultKey.ts`: session-scoped state holding the `CryptoKey`; on mount, fetch wrapped key + salt from `/api/settings/vault-key`; prompt owner for passphrase; call `unwrapVaultKey`; on success store key in state; on failure display "Incorrect passphrase. Please try again." and re-prompt; discard key on unmount (session end)
   - Import error messages (`wrongPassphrase`) from `copy.ts`
-  - Set up React Router routes: `/` (sign-in), `/vault` (vault editor, authenticated), `/checkin/verify` (check-in link handler), `/release` (release portal), `/demo` (judge demo), `/demo/outbox` (demo outbox)
+  - Set up React Router routes: `/` (sign-in), `/vault` (vault editor, authenticated), `/checkin/verify` (check-in link handler), `/release` (release portal), `/demo` (public demo), `/demo/outbox` (demo outbox)
   - _Requirements: 5.4–5.6, 7.1–7.5_
 
 - [x] 30. Disclaimer components
@@ -382,7 +382,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
   - Add demo mode banner: persistent "DEMO MODE — time is compressed" banner on every screen when `owner.demo_mode = 1`
   - _Requirements: 13.1–13.6_
 
-- [x] 38. Judge demo flow
+- [x] 38. Public demo flow
   - Add "Try the demo" button to the sign-in page alongside the magic-link form
   - On click: call `POST /api/demo/create` → receive `ownerId` and `demoPassphrase`
   - Browser-side seeding (all in the browser, never plaintext to server):
@@ -390,17 +390,17 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
     - Derive wrapping key from `"demo-passphrase"` + returned salt via PBKDF2-SHA256 → wrap vault key via `wrapVaultKey` → `PUT /api/settings/vault-key`
     - Encrypt four sample entries (one of each type: Personal Letter, Account Instructions, Personal Wish, Contact Note) via `encryptEntry` → `POST /api/vault/entries` for each
     - Split the vault key into 3 shares (k = 2) for three demo contacts, POST the encrypted shares to `/api/contacts`, and store the plaintext shares in localStorage under `demo-shares:<ownerId>` (demo only)
-  - Display persistent banner "JUDGE DEMO — this account and all its data will be deleted after 2 hours."
+  - Display persistent banner "Demo account. It and everything in it are deleted after 2 hours."
   - Display vault passphrase prominently: "Vault passphrase: demo-passphrase"
   - _Requirements: 18.1–18.7_
 
 - [x] 39. Checkpoint — full application wired, manual smoke test
   - Run `npx vitest run` and confirm all tests pass
-  - Start `npx wrangler dev` locally and manually verify: sign-in flow, vault add/edit/delete, disclaimer modal + footer, input warnings, contact setup, check-in button, demo mode advance clock, outbox, judge demo seeding. Ask the user if any issue arises before proceeding.
+  - Start `npx wrangler dev` locally and manually verify: sign-in flow, vault add/edit/delete, disclaimer modal + footer, input warnings, contact setup, check-in button, demo mode advance clock, outbox, public demo seeding. Ask the user if any issue arises before proceeding.
 
 - [x] 40. Final checkpoint — deploy and verify live URL
   - Run `npx vitest run` one last time; confirm all tests pass
-  - Run `npx wrangler deploy` to push the final build, verify the live URL is accessible, and confirm the judge demo flow works end-to-end. Ask the user if any deployment issue arises.
+  - Run `npx wrangler deploy` to push the final build, verify the live URL is accessible, and confirm the public demo flow works end-to-end. Ask the user if any deployment issue arises.
 
 ## Notes
 
@@ -409,7 +409,7 @@ Build the full Last Will.exe application: a single Cloudflare Worker serving a H
 - Checkpoints (tasks 15, 28, 39, 40) validate incremental progress before moving to the next phase
 - The `tick()` function in `src/shared/stateMachine.ts` is intentionally pure (no I/O) so property tests can run 100+ iterations without hitting network or database
 - All email sends in both request handlers and the `scheduled()` handler MUST be wrapped in `ctx.waitUntil()` to prevent dropped emails on early isolate termination
-- The judge demo seeding path runs entirely in the browser; the server never sees the vault key, the passphrase, or any plaintext entry
+- The public demo seeding path runs entirely in the browser; the server never sees the vault key, the passphrase, or any plaintext entry
 
 ## Task Dependency Graph
 

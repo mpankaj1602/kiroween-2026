@@ -242,7 +242,7 @@ switch to Workers AI if Groq has problems.
 
 ### Requirement 10: Rate limits
 
-**User Story:** As the developer, I want AI usage capped, so that a judge or a script cannot exhaust the free
+**User Story:** As the developer, I want AI usage capped, so that a visitor or a script cannot exhaust the free
 tier.
 
 #### Acceptance Criteria
@@ -265,14 +265,14 @@ tier.
    was made without AI.
 2. THE App SHALL NOT show raw provider errors to the Owner.
 
-### Requirement 12: Judge demo seed
+### Requirement 12: Public demo seed
 
-**User Story:** As a judge, I want the drill and calaveras to work straight away in the demo, so that I can see
+**User Story:** As a visitor, I want the drill and calaveras to work straight away in the demo, so that I can see
 the AI executor within a minute.
 
 #### Acceptance Criteria
 
-1. WHEN the browser seeds a judge demo vault (spec 1 Requirement 18.3), THE App SHALL seed Estate_Entries that tell
+1. WHEN the browser seeds a public demo vault (spec 1 Requirement 18.3), THE App SHALL seed Estate_Entries that tell
    one story: the Owner's parents live abroad and do not know which bank or insurer to call.
 2. THE seed SHALL keep one Estate_Entry of each Entry_Type (spec 1 Requirement 18.3), SHALL set AI_Flag true on at
    least three of them, and SHALL leave the insurer unnamed so the drill has a real gap to find.
@@ -280,7 +280,7 @@ the AI executor within a minute.
    the past so "days since you wrote it" shows a non-zero value.
 4. THE seed content SHALL contain nothing on the must-not-store list in `data-policy.md` (no account numbers, IDs,
    passwords or health details) and SHALL use fictional names.
-5. THE judge demo owner SHALL have the fictional Display_Name "Alex" (Requirement 14.7).
+5. THE public demo owner SHALL have the fictional Display_Name "Alex" (Requirement 14.7).
 6. WHILE Demo_Mode is enabled, THE vault page SHALL show a "Try this" card with three steps, all text from
    `copy.ts`: check in to get your calavera; rehearse your death; advance the clock to see the release. Each step
    SHALL link or scroll to the control it names. Step 3 SHALL read: "Start the clock and stop checking in. In about
@@ -318,30 +318,30 @@ spec 1 behaviour.
 3. THE vault editor SHALL hide `bucket` rows from its list and SHALL open a new entry of a given Entry_Type when
    reached from a Gap link.
 4. THE `POST /api/vault/entries` route SHALL accept a client-supplied `createdAt` in the past for `bucket` rows on
-   demo accounts only, for the judge demo seed; it SHALL ignore the field otherwise.
+   demo accounts only, for the public demo seed; it SHALL ignore the field otherwise.
 5. `GET /api/checkin/verify` SHALL add `displayName` (the Owner's Display_Name, or null) to its success response.
-6. THE judge demo seed (`seedDemo.ts`, `DEMO_CONTENT`) SHALL be updated for Requirement 12.
+6. THE public demo seed (`seedDemo.ts`, `DEMO_CONTENT`) SHALL be updated for Requirement 12.
 7. `POST /api/demo/create` SHALL set the demo owner's `display_name` to "Alex" instead of "Demo Owner".
-8. THE demo clock SHALL wait for the judge (Requirement 16), correcting spec 1 Requirement 13.5 and the spec 1
+8. THE demo clock SHALL wait for a visitor (Requirement 16), correcting spec 1 Requirement 13.5 and the spec 1
    `AdvanceClock` design.
 
-### Requirement 16: Demo clock waits for the judge
+### Requirement 16: Demo clock waits for a visitor
 
-**User Story:** As a judge, I want the demo clock to wait until I start it, so that the vault is not released while
+**User Story:** As a visitor, I want the demo clock to wait until I start it, so that the vault is not released while
 I read the disclaimer and I can still check in for my calavera.
 
 #### Acceptance Criteria
 
 1. WHILE Demo_Mode is enabled, THE `AdvanceClock` control SHALL be paused when it mounts and SHALL NOT call
-   `POST /api/demo/advance-clock` until the judge presses "Start the clock".
-2. WHEN the judge presses "Start the clock", THE App SHALL advance the demo clock every 2 seconds and SHALL relabel
+   `POST /api/demo/advance-clock` until a visitor presses "Start the clock".
+2. WHEN a visitor presses "Start the clock", THE App SHALL advance the demo clock every 2 seconds and SHALL relabel
    the button "Pause the clock"; pressing it SHALL stop the ticks. The manual "Advance clock" button SHALL keep
    working.
 3. `COPY.demo.advanceExplain` SHALL explain that the clock is paused until started and that, once started and
    without check-ins, the vault is released in about 20 seconds.
 4. WHEN a demo vault is RELEASED, THE check-in card SHALL offer a "Start a fresh demo" button that creates and
-   seeds a new judge demo and opens its vault page.
-5. WHILE Demo_Mode is enabled, THE passphrase field SHALL be pre-filled with the demo passphrase, so the judge only
+   seeds a new public demo and opens its vault page.
+5. WHILE Demo_Mode is enabled, THE passphrase field SHALL be pre-filled with the demo passphrase, so a visitor only
    presses the unlock button.
 
 ### Requirement 15 (optional, last): Executor on the Release portal

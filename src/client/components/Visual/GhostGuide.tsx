@@ -5,7 +5,7 @@ import { currentSetupStep, DEFAULT_INTERVAL_DAYS, type SetupStep } from '../../l
 import { scrollToId } from '../../lib/scroll';
 import { Card, ghostButtonClass } from '../Shell';
 import { GhostSvg } from './GhostSvg';
-import { JudgeGuide } from '../Demo/JudgeGuide';
+import { DemoGuide } from '../Demo/DemoGuide';
 
 const TARGETS: Record<SetupStep, string> = { 1: 'passphrase', 2: 'vault-editor', 3: 'contacts', 4: 'settings' };
 
@@ -37,7 +37,7 @@ export function GhostGuide({ me, entryCount }: { me: Me; entryCount: number | nu
 
   if (dismissed) return null;
 
-  // Judges: demo accounts arrive with setup finished, so the ghost hosts the "Try this" steps instead.
+  // Demo visitors: demo accounts arrive with setup finished, so the ghost hosts the "Try this" steps instead.
   if (me.demoMode) {
     return (
       <Card className="border-violet-700" aria-label={COPY.ghost.demoRegion} role="region">
@@ -47,7 +47,7 @@ export function GhostGuide({ me, entryCount }: { me: Me; entryCount: number | nu
             <div role="status" aria-live="polite" data-testid="ghost-guide">
               <p className="text-slate-300">{COPY.ghost.demoIntro}</p>
             </div>
-            <JudgeGuide embedded />
+            <DemoGuide embedded />
             <button
               className={ghostButtonClass}
               onClick={() => {

@@ -14,7 +14,7 @@
 ## Constraints
 
 - Solo builder.
-- Must deploy to a live URL accessible to judges.
+- Must deploy to a live URL accessible to visitors.
 - Public GitHub repo (not GitLab/Bitbucket) with an OSI-detected open-source licence.
 - `.kiro/` directory must be committed (never gitignored).
 - Kiro IDE/CLI as the primary development tool, with up to 4,000 Kiro credits.

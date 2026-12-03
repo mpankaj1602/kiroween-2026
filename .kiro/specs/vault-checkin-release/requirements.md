@@ -383,19 +383,19 @@ shareable, so that sensitive vault contents are never sent to a third-party LLM 
 
 ---
 
-### Requirement 18: Judge / Demo Access
+### Requirement 18: Demo Access
 
-**User Story:** As a hackathon judge, I want a one-click "Try the demo" button that creates a throwaway demo account with demo mode already enabled and no email address required, so that I can experience the full flow without waiting for an inbox.
+**User Story:** As a visitor, I want a one-click "Try the demo" button that creates a throwaway demo account with demo mode already enabled and no email address required, so that I can experience the full flow without waiting for an inbox.
 
 #### Acceptance Criteria
 
 1. THE App SHALL display a "Try the demo" button on the sign-in page alongside the magic-link form.
-2. WHEN the Judge clicks "Try the demo", THE App SHALL create a throwaway demo account in D1 with a system-generated identifier (no email required), set Demo_Mode to enabled, and start an authenticated session in the browser.
-3. THE App SHALL pre-populate the throwaway account with one sample vault entry of each type (Personal Letter, Account Instructions, Personal Wish, Contact Note) so the judge can see a fully configured vault without manual setup.
-4. THE App SHALL display a persistent banner on the throwaway account reading "JUDGE DEMO — this account and all its data will be deleted after 2 hours."
+2. WHEN a visitor clicks "Try the demo", THE App SHALL create a throwaway demo account in D1 with a system-generated identifier (no email required), set Demo_Mode to enabled, and start an authenticated session in the browser.
+3. THE App SHALL pre-populate the throwaway account with one sample vault entry of each type (Personal Letter, Account Instructions, Personal Wish, Contact Note) so a visitor can see a fully configured vault without manual setup.
+4. THE App SHALL display a persistent banner on the throwaway account reading "Demo account. It and everything in it are deleted after 2 hours."
 5. WHEN 2 hours have elapsed since the throwaway account was created, THE App SHALL delete the account and all associated D1 records.
-6. THE App SHALL allow the judge to progress through the full check-in → reminder → grace → release flow using the in-app outbox and the "Advance Clock" button without any real email interaction.
-7. WHEN the throwaway demo account is created, THE App SHALL set a fixed vault passphrase of "demo-passphrase" and display it prominently on the judge demo screen with the label "Vault passphrase: demo-passphrase", so that the judge can unlock the vault without choosing or remembering a passphrase.
+6. THE App SHALL allow a visitor to progress through the full check-in → reminder → grace → release flow using the in-app outbox and the "Advance Clock" button without any real email interaction.
+7. WHEN the throwaway demo account is created, THE App SHALL set a fixed vault passphrase of "demo-passphrase" and display it prominently on the public demo screen with the label "Vault passphrase: demo-passphrase", so that a visitor can unlock the vault without choosing or remembering a passphrase.
 
 ---
 

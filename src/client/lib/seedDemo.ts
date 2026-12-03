@@ -8,7 +8,7 @@ import { splitKey } from '../crypto/shares';
 import { exportVaultKey, generateVaultKey, wrapVaultKey } from '../crypto/vaultKey';
 
 const ENTRY_ORDER: EntryType[] = ['letter', 'account', 'wish', 'contact'];
-/** Fixed judge-demo passphrase (spec 1 Requirement 18.7); shown on screen and pre-filled in the gate. */
+/** Fixed demo passphrase (spec 1 Requirement 18.7); shown on screen and pre-filled in the gate. */
 export const DEMO_PASSPHRASE = 'demo-passphrase';
 
 /**
