@@ -20,7 +20,7 @@ export function PassphraseGate({ vault, demo, children }: { vault: VaultKeyApi; 
   };
 
   return (
-    <Card>
+    <Card id="passphrase">
       <form onSubmit={submit} className="space-y-3">
         <h2 className="text-lg font-semibold">
           <span aria-hidden="true">{GHOST} </span>

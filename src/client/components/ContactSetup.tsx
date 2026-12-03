@@ -110,7 +110,7 @@ export function ContactSetup({ vault, me, onRekeyed }: { vault: VaultKeyApi; me:
   const setEmailAt = (i: number, v: string) => setEmails(emails.map((e, j) => (i === j ? v : e)));
 
   return (
-    <Card className="space-y-4">
+    <Card id="contacts" className="space-y-4">
       <h2 className="text-lg font-semibold">{COPY.contacts.heading}</h2>
       <p className="text-sm text-slate-400">{COPY.contacts.shareViaEmailOnly}</p>
       {error && <ErrorText>{error}</ErrorText>}

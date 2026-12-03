@@ -5,6 +5,7 @@ import { VaultEditor } from '../components/VaultEditor';
 import { BucketList } from '../components/BucketList';
 import { DeathDrill } from '../components/DeathDrill';
 import { JudgeGuide } from '../components/Demo/JudgeGuide';
+import { GhostGuide } from '../components/Visual/GhostGuide';
 import { PassphraseGate } from '../components/PassphraseGate';
 import { OwnerShell } from '../components/Shell';
 import { api, type Me } from '../api';
@@ -22,6 +23,7 @@ import { useVaultKey, type VaultKeyApi } from '../hooks/useVaultKey';
 export default function VaultPage() {
   const { me, loading, unauthorized, refresh } = useMe(3000);
   const [acking, setAcking] = useState(false);
+  const [entryCount, setEntryCount] = useState<number | null>(null); // reported by the vault editor, for the ghost guide
   const [clockRunning, setClockRunning] = useState(false); // demo clock, shared by the banner and the clock card
   const vault = useVaultKey(); // page-level, so the check-in banner and the vault area share one key
   if (unauthorized) return <Navigate to="/" replace />;
@@ -40,9 +42,10 @@ export default function VaultPage() {
         />
       ) : (
         <>
+          <GhostGuide me={me} entryCount={entryCount} />
           {me.demoMode && <JudgeGuide />}
           <CheckInBanner me={me} vaultKey={vault.key} clockRunning={clockRunning} onChanged={() => void refresh()} />
-          <VaultArea me={me} vault={vault} />
+          <VaultArea me={me} vault={vault} onEntryCount={setEntryCount} />
           {me.demoMode && <AdvanceClock running={clockRunning} onRunningChange={setClockRunning} onAdvanced={() => refresh()} />}
           <PingPanel me={me} onChanged={() => void refresh()} />
           {me.demoMode && <Outbox />}
@@ -54,11 +57,11 @@ export default function VaultPage() {
   );
 }
 
-function VaultArea({ me, vault }: { me: Me; vault: VaultKeyApi }) {
+function VaultArea({ me, vault, onEntryCount }: { me: Me; vault: VaultKeyApi; onEntryCount: (n: number) => void }) {
   const [reload, setReload] = useState(0);
   return (
     <PassphraseGate vault={vault} demo={me.demoMode}>
-      {vault.key && <VaultEditor vaultKey={vault.key} reloadSignal={reload} />}
+      {vault.key && <VaultEditor vaultKey={vault.key} reloadSignal={reload} onCount={onEntryCount} />}
       {vault.key && <BucketList key={reload} vaultKey={vault.key} />}
       {vault.key && <DeathDrill vaultKey={vault.key} />}
       <ContactSetup vault={vault} me={me} onRekeyed={() => setReload((n) => n + 1)} />

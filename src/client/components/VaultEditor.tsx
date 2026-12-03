@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { isEstateType } from '../../shared/entryTypes';
 import { api, ApiError, b64decode, b64encode, type EntryDto, type EntryPlain, type EntryType, type EstateEntryDto } from '../api';
@@ -25,13 +25,24 @@ interface Draft {
 
 const EMPTY: Draft = { id: null, entryType: 'letter', title: '', body: '', aiFlag: false };
 
-export function VaultEditor({ vaultKey, reloadSignal = 0 }: { vaultKey: CryptoKey; reloadSignal?: number }) {
+export function VaultEditor({
+  vaultKey,
+  reloadSignal = 0,
+  onCount,
+}: {
+  vaultKey: CryptoKey;
+  reloadSignal?: number;
+  /** Reports how many estate entries there are, after every load. Used by the setup guide only. */
+  onCount?: (count: number) => void;
+}) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const reminder = useFirstSaveReminder();
+  const onCountRef = useRef(onCount);
+  onCountRef.current = onCount;
 
   const load = useCallback(async () => {
     try {
@@ -49,6 +60,7 @@ export function VaultEditor({ vaultKey, reloadSignal = 0 }: { vaultKey: CryptoKe
         }),
       );
       setRows(decoded);
+      onCountRef.current?.(decoded.length);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : COPY.errors.serverError);
     }

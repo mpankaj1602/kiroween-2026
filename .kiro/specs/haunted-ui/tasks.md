@@ -26,7 +26,7 @@ Commit each task as "Spec 3 task N: <title>" with its journal line in `docs/kiro
   - `copy.ts`: `candle.pausedLabel`
   - _Requirements: 2.1, 2.6, 2.7, 2.9, 2.10, 2.12, 2.13, 2.14, 4.1, 5.3_
 
-- [ ] 4. Ghost guide: setup mode
+- [x] 4. Ghost guide: setup mode
   - Create `src/client/lib/setupSteps.ts` and `test/setupSteps.test.ts`
   - Create `src/client/components/Visual/GhostSvg.tsx` and `GhostGuide.tsx` (step label "Step N of 4", polite live region, dismiss in `sessionStorage`, "Show me" scrolls to the target, step 4 "Keep 30 days" writes the `localStorage` key)
   - `VaultEditor`: optional `onCount` prop, called after load, save and delete; `VaultPage` holds `entryCount` and renders `GhostGuide` in place of the `JudgeGuide` line

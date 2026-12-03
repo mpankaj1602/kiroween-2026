@@ -113,6 +113,19 @@ export const COPY = {
     noticeBody: (name: string) =>
       `${name} named you a trusted contact; they\u2019ll send you a piece of a key from their own email.\n\nKeep that email safe. You do not need to do anything until it arrives.`,
   },
+  ghost: {
+    region: 'Setup guide',
+    stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
+    showMe: 'Show me',
+    dismiss: 'Hide the ghost',
+    keepDefault: (days: number) => `Keep ${days} days`,
+    setup: {
+      1: 'First, whisper a passphrase. It locks your vault, and it cannot be reset, so pick one you will remember.',
+      2: 'Your vault is empty, and even ghosts leave notes. Add your first entry.',
+      3: 'Now choose your keepers: 3 to 5 people who each hold a piece of the key.',
+      4: 'Last one: how often should we hear from you? The usual is every 30 days.',
+    },
+  },
   candle: {
     pausedLabel: 'The demo clock is paused. Press \u201cStart the clock\u201d to light the candle.',
   },

@@ -23,7 +23,7 @@ export function SettingsPanel({ me, onChanged }: { me: Me; onChanged: () => void
   };
 
   return (
-    <Card className="space-y-3">
+    <Card id="settings" className="space-y-3">
       <h2 className="text-lg font-semibold">{COPY.settings.heading}</h2>
       <label className="block text-sm">
         {COPY.checkin.intervalLabel}

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { COPY, GHOST } from '../copy';
 
 /** Owner screens: playful, spooky, with the ghost. */
@@ -27,9 +27,14 @@ export function CalmShell({ children, banners }: { children: ReactNode; banners?
   );
 }
 
-export function Card({ children, className = '', id }: { children: ReactNode; className?: string; id?: string }) {
+export function Card({
+  children,
+  className = '',
+  id,
+  ...aria
+}: { children: ReactNode; className?: string; id?: string } & Pick<HTMLAttributes<HTMLElement>, 'role' | 'aria-label'>) {
   return (
-    <section id={id} className={`rounded-xl border border-slate-800 bg-slate-900 p-5 ${className}`}>
+    <section id={id} {...aria} className={`rounded-xl border border-slate-800 bg-slate-900 p-5 ${className}`}>
       {children}
     </section>
   );
