@@ -3,6 +3,7 @@ import { COPY } from '../copy';
 import { DemoBanners } from '../components/Banners';
 import { VaultEditor } from '../components/VaultEditor';
 import { BucketList } from '../components/BucketList';
+import { DeathDrill } from '../components/DeathDrill';
 import { PassphraseGate } from '../components/PassphraseGate';
 import { OwnerShell } from '../components/Shell';
 import { api, type Me } from '../api';
@@ -56,6 +57,7 @@ function VaultArea({ me, vault }: { me: Me; vault: VaultKeyApi }) {
     <PassphraseGate vault={vault} demo={me.demoMode}>
       {vault.key && <VaultEditor vaultKey={vault.key} reloadSignal={reload} />}
       {vault.key && <BucketList key={reload} vaultKey={vault.key} />}
+      {vault.key && <DeathDrill vaultKey={vault.key} />}
       <ContactSetup vault={vault} me={me} onRekeyed={() => setReload((n) => n + 1)} />
     </PassphraseGate>
   );

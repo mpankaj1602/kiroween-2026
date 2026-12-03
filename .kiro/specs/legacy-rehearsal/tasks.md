@@ -50,14 +50,14 @@ Tasks marked `*` are optional.
   - Mount in `VaultPage`; Calavera item and count templates read the unlocked list
   - _Requirements: 2.2, 2.3, 4.1–4.6_
 
-- [ ] 4. Rule_Drill and Death Drill screen (no AI yet)
+- [x] 4. Rule_Drill and Death Drill screen (no AI yet)
   - `COPY.drill` (button, headings, gap texts, rule stories per lead gap, flag note, closing lines)
   - `src/client/lib/ruleDrill.ts` and `src/client/lib/drill.ts` (`mergeGaps`, `closingLine`, `gapHref`)
   - `components/DeathDrill.tsx` (`id="drill"`): Day 1/3/7/30, gap links built from `entryType` only, closing line
     from all unfinished items; mount in `VaultPage`
   - _Requirements: 5.1, 5.3–5.8, 6.1–6.6_
 
-- [ ] 4.1 Property 2: Rule_Drill is deterministic and complete
+- [x] 4.1 Property 2: Rule_Drill is deterministic and complete
   - `test/properties/ruleDrill.test.ts`
   - _Requirements: 13.2_
 

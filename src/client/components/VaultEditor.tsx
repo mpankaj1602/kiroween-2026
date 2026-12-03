@@ -63,7 +63,10 @@ export function VaultEditor({ vaultKey, reloadSignal = 0 }: { vaultKey: CryptoKe
   useEffect(() => {
     const t = params.get('new');
     if (!t) return;
-    if (isEstateType(t)) setDraft({ ...EMPTY, entryType: t });
+    if (isEstateType(t)) {
+      setDraft({ ...EMPTY, entryType: t });
+      document.getElementById('vault-editor')?.scrollIntoView({ behavior: 'smooth' });
+    }
     params.delete('new');
     setParams(params, { replace: true });
   }, [params, setParams]);
@@ -105,7 +108,7 @@ export function VaultEditor({ vaultKey, reloadSignal = 0 }: { vaultKey: CryptoKe
   };
 
   return (
-    <Card className="space-y-4">
+    <Card id="vault-editor" className="space-y-4">
       {reminder.element}
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">{COPY.vault.heading}</h2>

@@ -244,6 +244,69 @@ export const COPY = {
     doneCheer: 'Ticked off. The ghost is impressed.',
     deleted: 'Gone from the list. No judgement from the ghost.',
   },
+  drill: {
+    heading: 'Death Drill',
+    intro:
+      'Rehearse your death now, while you can still fix the gaps. The AI reads only the entries and items you flagged for AI, for this one rehearsal.',
+    button: 'Rehearse my death',
+    again: 'Rehearse again',
+    running: 'Rehearsing\u2026 the ghost is lying very still.',
+    storyHeading: 'What your family would face',
+    days: { day1: 'Day 1', day3: 'Day 3', day7: 'Day 7', day30: 'Day 30' },
+    gapsHeading: 'Gaps to fix',
+    noGaps: 'No gaps found. The ghost is almost disappointed.',
+    fixLink: (typeLabel: string) => `Fix this: new ${typeLabel.toLowerCase()} entry`,
+    aiMade: 'Written by the AI executor from the entries you flagged.',
+    ruleMade: 'Made without AI, from the types and number of entries in your vault.',
+    flagNote:
+      'None of your entries are flagged for AI, so this rehearsal used rules only. Flag a few entries for AI for a fuller story.',
+    gapText: {
+      missing: {
+        letter: 'There is no personal letter. Your accounts may get sorted, but nobody will hear from you.',
+        account: 'There are no account instructions. Nobody will know which bank, insurer or provider to call.',
+        wish: 'No wishes are written down. Your family will be guessing at the funeral, the music and your things.',
+        contact: 'There are no contact notes. Nobody will know who to tell first or who can help.',
+      },
+      oneAccount:
+        'Only one account is written down. Most people also have an insurer, a pension, a phone contract or subscriptions.',
+    },
+    /** Rule-based story, chosen by the most pressing gap (contact, account, letter, wish), or 'none'. */
+    ruleStory: {
+      contact: {
+        day1: 'Someone finds out. They call the few people whose numbers they happen to have, and hope the word spreads.',
+        day3: 'A friend you would have wanted told hears the news online. Nobody knew to call them.',
+        day7: 'Your family is still asking around who handled what, and who they should even ask.',
+        day30: 'Calls still trickle in from people who only just heard. The ghost winces at every one.',
+      },
+      account: {
+        day1: 'Your family knows you had accounts, but not where. They start by opening your post.',
+        day3: 'They call the bank they think you used. It is the wrong one.',
+        day7: 'Direct debits keep leaving your account. Nobody knows which ones to stop, or how.',
+        day30: 'An insurer you never mentioned is still waiting for a claim nobody knows to make.',
+      },
+      letter: {
+        day1: 'The practical things start to get done. Nobody hears from you.',
+        day3: 'Your family scrolls through old messages, looking for something you meant to say.',
+        day7: 'At the gathering, everyone guesses what you would have wanted them to hear.',
+        day30: 'The paperwork is nearly finished. What they miss is a last word from you.',
+      },
+      wish: {
+        day1: 'Your family has to plan a funeral before anyone has slept.',
+        day3: 'Burial or cremation? Hymns or loud music? Everyone remembers you saying something different.',
+        day7: 'Two relatives have stopped speaking over the flowers.',
+        day30: 'Your things are still in boxes. Nobody knows what you wanted kept, given away or let go.',
+      },
+      none: {
+        day1: 'Your family opens the vault and finds a plan. It is still the worst day, but they know where to start.',
+        day3: 'They work through your account instructions one by one. A few calls take longer than they should.',
+        day7: 'The gathering goes the way you asked. Someone reads your letter out loud.',
+        day30: 'Most things are closed. The gaps left are the ones only a rehearsal with AI can spot.',
+      },
+    },
+    closingEmpty: 'Your \u201cBefore I die\u201d list is empty. Is there truly nothing left you want to do?',
+    closingAllDone: 'And you did everything on your \u201cBefore I die\u201d list. The ghost tips its hat.',
+    closingSome: (list: string) => `And you never got to: ${list}.`,
+  },
   calavera: {
     heading: 'Your calavera',
     credit: 'A calavera literaria: a Día de Muertos tradition of playful mock-epitaphs for the living.',
