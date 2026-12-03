@@ -52,7 +52,7 @@ Commit each task as "Spec 3 task N: <title>" with its journal line in `docs/kiro
   - Create `test/copyErrors.test.ts` (exhaustive key classification, no joke words on the release side, at least two sentences per owner string)
   - _Requirements: 7.1–7.8_
 
-- [ ] 8. Deploy and verify
+- [x] 8. Deploy and verify
   - `npx vitest run`, `tsc --noEmit`, `npm run build`, `npx wrangler deploy`
   - On the live URL in a browser, run the judge flow with reduced motion off and on, and one keyboard-only pass; confirm the demo candle (full while paused, about 7 s after Start the clock, flicker, out at Released), the demo ghost, the portal candles and a calm portal error
   - _Requirements: 2.9, 2.10, 2.13, 5.1, 6.1, 8.3_
