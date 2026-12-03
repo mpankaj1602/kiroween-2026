@@ -3,7 +3,7 @@
 -- Owners (one row per registered user)
 CREATE TABLE owners (
   id                          TEXT PRIMARY KEY,          -- UUID
-  email                       TEXT UNIQUE,               -- NULL for judge/throwaway demo accounts
+  email                       TEXT UNIQUE,               -- NULL for throwaway demo accounts
   display_name                TEXT,                      -- optional friendly name
   wrapped_vault_key           TEXT,                      -- base64(AES-KW wrapped Vault_Key); NULL until vault created
   pbkdf2_salt                 TEXT,                      -- base64(16-byte random salt); NULL until vault created
@@ -104,7 +104,7 @@ CREATE TABLE demo_outbox (
   created_at      INTEGER NOT NULL
 );
 
--- Demo sessions (throwaway judge accounts)
+-- Demo sessions (throwaway demo accounts)
 CREATE TABLE demo_sessions (
   owner_id        TEXT PRIMARY KEY REFERENCES owners(id) ON DELETE CASCADE,
   created_at      INTEGER NOT NULL,

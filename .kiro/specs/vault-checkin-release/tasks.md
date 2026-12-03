@@ -2,7 +2,7 @@
 
 ## Overview
 
-Build the full Last Will.exe application: a single Cloudflare Worker serving a Hono JSON API and a React + Vite SPA. All cryptographic operations run in the browser. The plan follows the strict ordering constraint: scaffold → shared pure modules → crypto utilities → property tests → worker infrastructure → routes → frontend components → demo/judge mode → deployment config.
+Build the full Last Will.exe application: a single Cloudflare Worker serving a Hono JSON API and a React + Vite SPA. All cryptographic operations run in the browser. The plan follows the strict ordering constraint: scaffold → shared pure modules → crypto utilities → property tests → worker infrastructure → routes → frontend components → demo mode → deployment config.
 
 ## Tasks
 

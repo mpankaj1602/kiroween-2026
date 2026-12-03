@@ -68,6 +68,19 @@ This rule applies to:
 
 It does not apply to: HTML aria-label attributes on purely decorative elements, or test fixture strings.
 
+## Plain voice
+
+These rules apply to all user-facing text: `copy.ts`, DISCLAIMER.md, README.md, `docs/`, emails and `index.html`.
+
+- No em or en dashes. Use a full stop, colon, comma or brackets. Example: "Demo mode: 1 day passes in 1 second".
+- Never mention judges. The demo is for any visitor. Say "visitor", "the demo" or "public demo". The only exceptions are the BIP39 word and "No judgement from the ghost".
+- No brand names of other products. Say "your password manager's emergency kit".
+- No "not X, not Y, not Z" lists, no rhetorical questions and no filler words. Avoid "seamless", "robust", "leverage" and "gentle reminder".
+- Short, plain sentences. Avoid "e.g." and "regardless of". Use one name for each thing: "the Death Drill and calaveras", not "the AI executor".
+- One spelling standard: British English (licence, memorialise, judgement).
+
+`test/copyStyle.test.ts` is the check. It fails on any em or en dash, or on the word "judge" or "judges", in `copy.ts`, DISCLAIMER.md, README.md and `docs/kiro-usage.md`. The other rules are checked in review.
+
 ## Ghost character
 
 The ghost is unnamed and genderless. It appears as a small emoji or a simple SVG in the UI.
