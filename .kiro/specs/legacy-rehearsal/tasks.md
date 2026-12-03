@@ -61,7 +61,7 @@ Tasks marked `*` are optional.
   - `test/properties/ruleDrill.test.ts`
   - _Requirements: 13.2_
 
-- [ ] 5. AI provider, quota and routes
+- [x] 5. AI provider, quota and routes
   - `src/shared/aiTypes.ts`, `src/shared/aiValidate.ts`
   - `migrations/0003_ai_usage.sql`; `src/worker/lib/aiQuota.ts`
   - `src/worker/lib/aiProvider.ts` (Groq default, Workers AI by `AI_PROVIDER`, 8 s timeout, `null` when
@@ -73,11 +73,11 @@ Tasks marked `*` are optional.
     messages
   - _Requirements: 3.1–3.3, 5.2, 7.1–7.6, 8.1–8.4, 9.1–9.4, 10.1–10.5, 11.1–11.2_
 
-- [ ] 5.1 Property 1: AI request contains only flagged rows
+- [x] 5.1 Property 1: AI request contains only flagged rows
   - `test/properties/aiRequest.test.ts`, plus the `decryptFlagged` example test
   - _Requirements: 13.1_
 
-- [ ] 5.2 Validator unit tests
+- [x] 5.2 Validator unit tests
   - `test/aiValidate.test.ts`: boundary lengths, 3 and 7 lines, a ninth gap, an unknown `entryType`, missing Day
     section, non-object input, extra keys; plus `mergeGaps`, `closingLine`, `selectProvider` without a key
   - _Requirements: 8.2, 8.3_

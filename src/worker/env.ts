@@ -9,6 +9,14 @@ export interface Env {
   RESEND_FROM?: string;
   /** Public base URL used in email links. Falls back to the request origin. */
   APP_URL?: string;
+  /** 'groq' (default when unset) or 'workers-ai'. */
+  AI_PROVIDER?: string;
+  /** Optional model override for the active provider. */
+  AI_MODEL?: string;
+  /** Groq key, set only with `wrangler secret put GROQ_API_KEY` on the deployed Worker. Absent locally: AI routes fall back. */
+  GROQ_API_KEY?: string;
+  /** Workers AI binding, used only when AI_PROVIDER=workers-ai. */
+  AI?: Ai;
 }
 
 export type Variables = { ownerId: string };

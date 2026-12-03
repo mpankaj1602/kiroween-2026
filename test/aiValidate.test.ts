@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { validateCalavera, validateDrill } from '../src/shared/aiValidate';
+import { closingLine, gapHref, mergeGaps } from '../src/client/lib/drill';
+import { selectProvider } from '../src/worker/lib/aiProvider';
+import type { Env } from '../src/worker/env';
+
+const line = (n: number) => 'x'.repeat(n);
+const story = { day1: 'a', day3: 'b', day7: 'c', day30: 'd' };
+
+describe('validateCalavera', () => {
+  it('accepts 4 and 6 lines, rejects 3 and 7', () => {
+    expect(validateCalavera({ lines: ['a', 'b', 'c', 'd'] })).toEqual({ lines: ['a', 'b', 'c', 'd'] });
+    expect(validateCalavera({ lines: Array(6).fill('a') })).not.toBeNull();
+    expect(validateCalavera({ lines: ['a', 'b', 'c'] })).toBeNull();
+    expect(validateCalavera({ lines: Array(7).fill('a') })).toBeNull();
+  });
+  it('enforces 120 characters per line, counting code points', () => {
+    expect(validateCalavera({ lines: [line(120), 'b', 'c', 'd'] })).not.toBeNull();
+    expect(validateCalavera({ lines: [line(121), 'b', 'c', 'd'] })).toBeNull();
+    expect(validateCalavera({ lines: ['\u{1F47B}'.repeat(120), 'b', 'c', 'd'] })).not.toBeNull();
+  });
+  it('drops blank lines before counting, and flattens control characters', () => {
+    expect(validateCalavera({ lines: ['a', '', '  ', 'b', 'c'] })).toBeNull();
+    expect(validateCalavera({ lines: ['a\nb', 'c\u0000', 'd', 'e'] })).toEqual({ lines: ['a b', 'c', 'd', 'e'] });
+  });
+  it('rejects non-objects, non-string lines and missing keys; drops extra keys', () => {
+    for (const bad of [null, 'text', 42, [], {}, { lines: 'a\nb\nc\nd' }, { lines: ['a', 'b', 'c', 4] }]) {
+      expect(validateCalavera(bad)).toBeNull();
+    }
+    expect(validateCalavera({ lines: ['a', 'b', 'c', 'd'], html: '<b>' })).toEqual({ lines: ['a', 'b', 'c', 'd'] });
+  });
+});
+
+describe('validateDrill', () => {
+  it('accepts a minimal valid drill and drops unknown keys', () => {
+    const out = validateDrill({ story: { ...story, day2: 'x' }, gaps: [{ entryType: 'account', text: 'Which bank?', href: 'javascript:1' }], extra: 1 });
+    expect(out).toEqual({ story, gaps: [{ entryType: 'account', text: 'Which bank?' }] });
+  });
+  it('requires all four Day sections, each 1–600 characters', () => {
+    expect(validateDrill({ story: { day1: 'a', day3: 'b', day7: 'c' }, gaps: [] })).toBeNull();
+    expect(validateDrill({ story: { ...story, day30: '' }, gaps: [] })).toBeNull();
+    expect(validateDrill({ story: { ...story, day7: line(600) }, gaps: [] })).not.toBeNull();
+    expect(validateDrill({ story: { ...story, day7: line(601) }, gaps: [] })).toBeNull();
+  });
+  it('allows at most 8 gaps, each with a known type and 1–200 characters', () => {
+    const gap = { entryType: 'letter', text: 'x' };
+    expect(validateDrill({ story, gaps: Array(8).fill(gap) })).not.toBeNull();
+    expect(validateDrill({ story, gaps: Array(9).fill(gap) })).toBeNull();
+    expect(validateDrill({ story, gaps: [{ entryType: 'bucket', text: 'x' }] })).toBeNull();
+    expect(validateDrill({ story, gaps: [{ entryType: 'insurance', text: 'x' }] })).toBeNull();
+    expect(validateDrill({ story, gaps: [{ entryType: 'wish', text: line(200) }] })).not.toBeNull();
+    expect(validateDrill({ story, gaps: [{ entryType: 'wish', text: line(201) }] })).toBeNull();
+    expect(validateDrill({ story, gaps: [{ entryType: 'wish', text: '   ' }] })).toBeNull();
+  });
+  it('rejects non-object input', () => {
+    for (const bad of [null, undefined, 'json', [], { story }, { gaps: [] }, { story: 'x', gaps: [] }]) {
+      expect(validateDrill(bad)).toBeNull();
+    }
+  });
+});
+
+describe('drill helpers', () => {
+  it('mergeGaps keeps every AI gap and adds rule gaps only for uncovered types', () => {
+    const ai = [
+      { entryType: 'account' as const, text: 'Which bank?' },
+      { entryType: 'account' as const, text: 'Which insurer?' },
+    ];
+    const rule = [
+      { entryType: 'account' as const, text: 'Only one account' },
+      { entryType: 'wish' as const, text: 'No wishes' },
+    ];
+    expect(mergeGaps(ai, rule)).toEqual([...ai, rule[1]]);
+  });
+  it('closingLine covers empty, all done, one and many', () => {
+    expect(closingLine([])).toMatch(/empty/);
+    expect(closingLine([{ text: 'a', done: true }])).toMatch(/did everything/);
+    expect(closingLine([{ text: 'Swim', done: false }])).toBe('And you never got to: Swim.');
+    expect(closingLine([{ text: 'A', done: false }, { text: 'B', done: false }, { text: 'C', done: false }])).toBe(
+      'And you never got to: A, B and C.',
+    );
+  });
+  it('gapHref is built from the entry type only', () => {
+    expect(gapHref('contact')).toBe('/vault?new=contact');
+  });
+});
+
+describe('selectProvider', () => {
+  it('returns null when the chosen provider is not configured (local dev)', () => {
+    expect(selectProvider({} as Env)).toBeNull();
+    expect(selectProvider({ AI_PROVIDER: 'workers-ai' } as Env)).toBeNull();
+    expect(selectProvider({ GROQ_API_KEY: 'k' } as Env)?.name).toBe('groq');
+    expect(selectProvider({ AI_PROVIDER: 'workers-ai', AI: {} as Ai } as Env)?.name).toBe('workers-ai');
+  });
+});

@@ -307,6 +307,19 @@ export const COPY = {
     closingAllDone: 'And you did everything on your \u201cBefore I die\u201d list. The ghost tips its hat.',
     closingSome: (list: string) => `And you never got to: ${list}.`,
   },
+  ai: {
+    /** Shown with every non-AI fallback: what happened, and that the result was made without AI. */
+    fallback: {
+      unconfigured: 'AI is switched off here, so the ghost wrote this from its own notebook, without AI.',
+      timeout: 'The AI took too long to answer, so this was made without AI. Try again in a minute.',
+      provider_error: 'The AI could not answer just now, so this was made without AI. Try again in a few minutes.',
+      invalid_output: 'The AI sent back something the ghost could not use, so this was made without AI. Try again.',
+      limited:
+        'You have reached the AI limit for now, so this was made without AI. Try again tomorrow, or start a fresh demo.',
+      too_large:
+        'There was too much to send to the AI at once, so this was made without AI. Unflag a few long entries and try again.',
+    },
+  },
   calavera: {
     heading: 'Your calavera',
     credit: 'A calavera literaria: a Día de Muertos tradition of playful mock-epitaphs for the living.',

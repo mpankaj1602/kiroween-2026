@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { api, ApiError, type EntryDto } from '../api';
 import { COPY, GHOST } from '../copy';
 import { isEstateType } from '../../shared/entryTypes';
-import { STORY_DAYS, type Gap, type Story } from '../../shared/aiTypes';
+import { STORY_DAYS, type DrillAi, type Gap, type Story } from '../../shared/aiTypes';
+import { buildAiRequest, decryptFlagged, postAi } from '../lib/aiRequest';
 import { decryptBucketRow, isBucketRow, type BucketItem } from '../lib/bucket';
-import { closingLine, gapHref } from '../lib/drill';
+import { closingLine, gapHref, mergeGaps } from '../lib/drill';
 import { ruleDrill } from '../lib/ruleDrill';
 import { buttonClass, Card, ErrorText } from './Shell';
 
@@ -37,7 +38,19 @@ export function DeathDrill({ vaultKey }: { vaultKey: CryptoKey }) {
         (x): x is BucketItem => x !== null,
       );
       const closing = closingLine(bucket);
-      setView({ story: rule.story, gaps: rule.gaps, closing, source: 'rule', note: rule.note });
+      // Nothing flagged for AI: the rule drill is the whole answer, and no request is made.
+      if (rule.note) {
+        setView({ story: rule.story, gaps: rule.gaps, closing, source: 'rule', note: rule.note });
+        return;
+      }
+      // Decrypt only AI-flagged rows, for this one request. The server stores and logs none of it.
+      const payload = buildAiRequest(await decryptFlagged(entries, vaultKey));
+      const r = await postAi<DrillAi>('/api/ai/drill', payload);
+      if (r.available) {
+        setView({ story: r.result.story, gaps: mergeGaps(r.result.gaps, rule.gaps), closing, source: 'ai', note: null });
+      } else {
+        setView({ story: rule.story, gaps: rule.gaps, closing, source: 'rule', note: COPY.ai.fallback[r.reason] });
+      }
     } catch (e) {
       setError(e instanceof ApiError ? e.message : COPY.errors.serverError);
     } finally {
