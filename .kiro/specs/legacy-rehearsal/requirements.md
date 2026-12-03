@@ -209,6 +209,10 @@ the page or mislead me.
      Gaps, each with an Entry_Type from the four known values and a text of at most 200 characters.
 3. IF the provider output is not JSON or fails any check in 8.2, THEN THE AI_Route SHALL return Not_Available and
    SHALL NOT return any part of the output.
+5. THE server SHALL drop any Gap whose text asks the Owner to write down something on the `data-policy.md`
+   must-not-store list (passwords, PINs, login details, account, card or ID numbers, recovery codes, seed phrases),
+   and the drill prompt SHALL tell the model never to suggest them. (Added after the first live run, where the model
+   suggested storing account numbers and login steps.)
 4. THE App SHALL render all AI text as plain text: never as HTML, never through `dangerouslySetInnerHTML`, and
    never through a Markdown renderer.
 

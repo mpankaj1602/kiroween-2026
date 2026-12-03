@@ -230,7 +230,7 @@ items come back as `bucket`. Duplicate IDs are rejected. The 60-ID cap stays und
 | Configured when | `env.GROQ_API_KEY` is set (Wrangler secret) | `env.AI` binding exists |
 | Call | `fetch('https://api.groq.com/openai/v1/chat/completions')`, `Authorization: Bearer`, `signal: AbortSignal.timeout(8000)` | `env.AI.run(model, { messages, response_format, max_tokens })` raced against an 8 s timer |
 | Default model | `openai/gpt-oss-20b` (supports strict JSON Schema on Groq) | `@cf/meta/llama-3.1-8b-instruct` (listed as JSON-mode capable) |
-| JSON mode | `response_format: { type: 'json_schema', json_schema: { name, strict: true, schema } }` | `response_format: { type: 'json_schema', json_schema: schema }` |
+| JSON mode | Calavera: `json_schema` with `strict: true`. Drill: `{ type: 'json_object' }` with the shape in the prompt (strict mode returned `json_validate_failed` for the drill in live testing). | `response_format: { type: 'json_schema', json_schema: schema }` |
 | Output | `JSON.parse(choices[0].message.content)` | `response` (object, or string to `JSON.parse`) |
 
 `AI_MODEL` overrides the default model for the active provider. Model IDs and the gpt-oss `reasoning_effort: 'low'`
@@ -271,7 +271,9 @@ The prompts aim the model at limits slightly below the validator's, so ordinary 
 - `validateDrill`: `raw.story` has exactly the string fields `day1`, `day3`, `day7`, `day30`, each 1–600
   characters after `cleanText`; `raw.gaps` is an array of 0–8 objects with `entryType` in `ESTATE_TYPES` and
   `text` 1–200 characters. Unknown keys are dropped. Any failure returns `null` for the whole drill; there is no
-  partial acceptance.
+  partial acceptance. One exception (Requirement 8.5): a well-formed gap whose text matches `CREDENTIAL_ASK`
+  (account/card/ID numbers, passwords, PINs, login details, recovery codes) is silently dropped, because the app
+  must never invite storing must-not-store data.
 - `cleanText` replaces newlines and tabs with spaces, removes all other C0/C1 control characters, collapses
   repeated spaces and trims. A calavera line or a Day section is therefore always a single line of plain text.
 

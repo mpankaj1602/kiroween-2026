@@ -95,7 +95,7 @@ Tasks marked `*` are optional.
     check-in banner
   - _Requirements: 12.1–12.6, 14.6_
 
-- [ ] 7. Deploy and live check
+- [x] 7. Deploy and live check
   - Apply migration 0003 to the remote D1, build, `wrangler deploy`
   - Live: Try the demo → check in → AI calavera appears; Rehearse my death → bank and insurer gaps appear;
     `wrangler tail` shows only `logAiError` lines from AI code

@@ -11,6 +11,13 @@ export const DAY_MAX = 600;
 export const GAPS_MAX = 8;
 export const GAP_TEXT_MAX = 200;
 
+/**
+ * A gap must never ask the owner to write down something on the data-policy must-not-store list
+ * (passwords, PINs, login details, account/card/ID numbers, recovery codes). Such gaps are dropped.
+ */
+export const CREDENTIAL_ASK =
+  /\b(?:account|card|bank|routing|sort|iban|swift|bic|passport|licen[cs]e|tax|social security|national insurance|ssn)[\s-]*(?:numbers?|nos?\.?|codes?)\b|\biban\b|\bpass(?:word|code|phrase)s?\b|\bpins?\b|\blog[\s-]?ins?\b|\blogging in\b|\bsign[\s-]?in (?:details|steps)\b|\bcredentials?\b|\bsecurity (?:questions?|answers?)\b|\b2fa\b|\b(?:backup|recovery) codes?\b|\bseed phrases?\b|\bprivate keys?\b|\bcvv\b/i;
+
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
 /** A string cleaned to one line of plain text, with 1..max characters; otherwise null. */
@@ -46,6 +53,7 @@ export function validateDrill(raw: unknown): DrillAi | null {
     if (!isObj(g) || !isEstateType(g.entryType)) return null;
     const t = text(g.text, GAP_TEXT_MAX);
     if (t === null) return null;
+    if (CREDENTIAL_ASK.test(t)) continue; // never invite storing credentials or ID numbers
     gaps.push({ entryType: g.entryType, text: t });
   }
   return { story, gaps };

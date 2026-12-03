@@ -13,7 +13,7 @@ import {
 } from '../../shared/aiTypes';
 import { validateCalavera, validateDrill } from '../../shared/aiValidate';
 import { consumeQuota, type AiRoute } from '../lib/aiQuota';
-import { ProviderTimeout, selectProvider, type JsonCall } from '../lib/aiProvider';
+import { ProviderError, ProviderTimeout, selectProvider, type JsonCall } from '../lib/aiProvider';
 import { calaveraPrompt, drillPrompt } from '../lib/aiPrompts';
 import { logAiError } from '../lib/aiLog';
 
@@ -120,8 +120,9 @@ async function runAi(
     raw = await provider.json(prompt(name, parsed.entries, parsed.items));
   } catch (e) {
     const timeout = e instanceof ProviderTimeout;
-    const status = !timeout && e && typeof e === 'object' && 'status' in e ? Number((e as { status: unknown }).status) : 0;
-    logAiError(route, provider.name, status, timeout ? 'timeout' : e instanceof Error ? e.constructor.name : 'unknown');
+    const pe = !timeout && e instanceof ProviderError ? e : null;
+    const errClass = timeout ? 'timeout' : pe ? `ProviderError${pe.code ? `:${pe.code}` : ''}` : 'unknown';
+    logAiError(route, provider.name, pe?.status ?? 0, errClass);
     return notAvailable(c, timeout ? 'timeout' : 'provider_error');
   }
   const result = validate(raw);
