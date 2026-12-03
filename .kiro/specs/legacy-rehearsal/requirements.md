@@ -212,7 +212,11 @@ the page or mislead me.
 5. THE server SHALL drop any Gap whose text asks the Owner to write down something on the `data-policy.md`
    must-not-store list (passwords, PINs, login details, account, card or ID numbers, recovery codes, seed phrases),
    and the drill prompt SHALL tell the model never to suggest them. (Added after the first live run, where the model
-   suggested storing account numbers and login steps.)
+   suggested storing account numbers and login steps.) This includes tips on unlocking, accessing or getting into a
+   phone, app, computer or other device (added after a live drill suggested "who can unlock" the banking app).
+6. WHEN a validator rejects provider output, it SHALL return one reason code (`shape`, `line_count`,
+   `line_too_long`, `day_too_long`, `too_many_gaps`, `gap_too_long`), and THE server SHALL include that code, and
+   never any output text, in the `logAiError` class.
 4. THE App SHALL render all AI text as plain text: never as HTML, never through `dangerouslySetInnerHTML`, and
    never through a Markdown renderer.
 
@@ -229,7 +233,12 @@ switch to Workers AI if Groq has problems.
    spec SHALL create, read or require a `.dev.vars` file.
 3. WHEN the selected provider is not configured (no `GROQ_API_KEY`, or no Workers AI binding), THE AI_Routes SHALL
    return Not_Available without calling any provider. This is the expected behaviour in local development.
-4. THE server SHALL abort a provider call after 8 seconds and return Not_Available.
+4. THE server SHALL finish every AI_Route within a 9-second budget, below the browser's 10-second timeout, and
+   return Not_Available when the budget runs out.
+5. ON `invalid_output` or a provider error other than HTTP 429, THE server SHALL retry the provider once within the
+   same request if at least 3 seconds of the budget remain. The retry SHALL NOT consume quota a second time.
+6. THE AI path SHALL be measured on the live Worker with 10 drills and 10 calaveras on fresh demo accounts, with a
+   target of at least 9 of 10 of each answered by the AI.
 
 ### Requirement 10: Rate limits
 
@@ -274,7 +283,8 @@ the AI executor within a minute.
 5. THE judge demo owner SHALL have the fictional Display_Name "Alex" (Requirement 14.7).
 6. WHILE Demo_Mode is enabled, THE vault page SHALL show a "Try this" card with three steps, all text from
    `copy.ts`: check in to get your calavera; rehearse your death; advance the clock to see the release. Each step
-   SHALL link or scroll to the control it names.
+   SHALL link or scroll to the control it names. Step 3 SHALL read: "Start the clock and stop checking in. In about
+   20 seconds the vault is released to your keepers."
 
 ### Requirement 13: Correctness properties (property-based test targets)
 
@@ -312,6 +322,27 @@ spec 1 behaviour.
 5. `GET /api/checkin/verify` SHALL add `displayName` (the Owner's Display_Name, or null) to its success response.
 6. THE judge demo seed (`seedDemo.ts`, `DEMO_CONTENT`) SHALL be updated for Requirement 12.
 7. `POST /api/demo/create` SHALL set the demo owner's `display_name` to "Alex" instead of "Demo Owner".
+8. THE demo clock SHALL wait for the judge (Requirement 16), correcting spec 1 Requirement 13.5 and the spec 1
+   `AdvanceClock` design.
+
+### Requirement 16: Demo clock waits for the judge
+
+**User Story:** As a judge, I want the demo clock to wait until I start it, so that the vault is not released while
+I read the disclaimer and I can still check in for my calavera.
+
+#### Acceptance Criteria
+
+1. WHILE Demo_Mode is enabled, THE `AdvanceClock` control SHALL be paused when it mounts and SHALL NOT call
+   `POST /api/demo/advance-clock` until the judge presses "Start the clock".
+2. WHEN the judge presses "Start the clock", THE App SHALL advance the demo clock every 2 seconds and SHALL relabel
+   the button "Pause the clock"; pressing it SHALL stop the ticks. The manual "Advance clock" button SHALL keep
+   working.
+3. `COPY.demo.advanceExplain` SHALL explain that the clock is paused until started and that, once started and
+   without check-ins, the vault is released in about 20 seconds.
+4. WHEN a demo vault is RELEASED, THE check-in card SHALL offer a "Start a fresh demo" button that creates and
+   seeds a new judge demo and opens its vault page.
+5. WHILE Demo_Mode is enabled, THE passphrase field SHALL be pre-filled with the demo passphrase, so the judge only
+   presses the unlock button.
 
 ### Requirement 15 (optional, last): Executor on the Release portal
 

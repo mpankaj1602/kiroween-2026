@@ -86,7 +86,7 @@ Cloudflare Cron fires the `scheduled()` handler on the configured schedule (ever
 | `components/CheckIn/PingPanel.tsx` | Proof-of-life ping URL display (session-only, never re-fetched), last ping time, cap-date message, copy button, demo "Simulate ping" button; all strings from `copy.ts` |
 | `components/Release/ShareCollector.tsx` | Coordinator UI: collect k shares, reconstruct, decrypt |
 | `components/Demo/Outbox.tsx` | In-app email outbox for demo mode |
-| `components/Demo/AdvanceClock.tsx` | Manual Cron trigger button. Also drives a client-side `setInterval` that calls `POST /api/demo/advance-clock` every 2 seconds while the demo screen is mounted, so the state machine advances without the presenter having to click repeatedly. The interval is cleared on unmount. |
+| `components/Demo/AdvanceClock.tsx` | Manual Cron trigger button, plus a "Start the clock" / "Pause the clock" toggle. The clock is paused on mount; only after the presenter presses "Start the clock" does a client-side `setInterval` call `POST /api/demo/advance-clock` every 2 seconds. The interval is cleared on pause and on unmount. (Corrected by spec 2 change 14.8: it used to start on mount, which released a judge's vault while they read the disclaimer.) |
 | `components/Disclaimer.tsx` | Full disclaimer modal (first session) + persistent footer |
 | `hooks/useVaultKey.ts` | Session-scoped Vault_Key state; passphrase prompt on mount. Error messages sourced from `copy.ts`. |
 

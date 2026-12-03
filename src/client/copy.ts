@@ -170,7 +170,13 @@ export const COPY = {
     advanceClock: 'Advance clock',
     notInDemo: 'Demo mode is off. Turn it on from the settings on your vault page.',
     seeding: 'Stitching your demo vault together\u2026',
-    advanceExplain: 'The clock also advances by itself every 2 seconds while this page is open.',
+    advanceExplain:
+      'The demo clock is paused. Start the clock and stop checking in: it ticks every 2 seconds, and in about 20 seconds the vault is released to your keepers.',
+    startClock: 'Start the clock',
+    pauseClock: 'Pause the clock',
+    clockRunning: 'The clock is running. Each tick is one day.',
+    releasedDemo: 'This demo vault has been released to its keepers, so check-ins are over. Start a fresh demo to try again.',
+    freshDemo: 'Start a fresh demo',
     outboxHeading: 'Demo outbox',
     outboxEmpty: 'The outbox is empty. Nobody has been emailed, which is the point of a demo.',
     outboxTo: 'To',
@@ -190,7 +196,7 @@ export const COPY = {
       {
         target: 'advance-clock',
         label: 'Advance the clock to see the release.',
-        detail: 'The clock also ticks by itself every 2 seconds. Stop checking in and the vault is released to your keepers.',
+        detail: 'Start the clock and stop checking in. In about 20 seconds the vault is released to your keepers.',
       },
     ],
     go: 'Show me',

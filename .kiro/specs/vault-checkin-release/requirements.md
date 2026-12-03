@@ -308,7 +308,9 @@ about one minute, so that I can show the complete check-in-to-release flow in a 
 4. WHERE Demo_Mode is enabled, THE App SHALL display a persistent, clearly visible banner reading "DEMO MODE —
    time is compressed" on every screen.
 5. WHERE Demo_Mode is enabled, THE App SHALL allow the Cron-driven state transitions to fire via a manual
-   "Advance Clock" button so a live demo does not depend on actual Cron timing.
+   "Advance Clock" button so a live demo does not depend on actual Cron timing. THE demo clock SHALL NOT advance
+   on its own until the presenter presses "Start the clock"; it then advances every 2 seconds until "Pause the
+   clock" is pressed (spec 2 change 14.8).
 6. WHERE Demo_Mode is enabled, THE App SHALL suppress the daily reminder emails during the GRACE state (Requirement 10.5) to keep the demo flow uncluttered.
 7. THE App SHALL prevent Demo_Mode from being enabled on a vault that already holds live (non-demo) entries,
    and SHALL display a warning: "Demo mode cannot be enabled on a vault with existing entries."

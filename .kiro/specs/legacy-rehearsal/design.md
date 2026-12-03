@@ -87,6 +87,7 @@ Each change is small and gets its own task, so it can be reviewed against spec 1
 | 14.5 | `src/worker/routes/checkin.ts` | `recordCheckin` (or the verify handler) also selects `owners.display_name`; verify success response adds `displayName: string \| null`. `POST /api/checkin` is unchanged (the client already has the name from `useMe`). |
 | 14.6 | `src/client/lib/seedDemo.ts`, `copy.ts` `DEMO_CONTENT` | New story content, per-type `aiFlag`, two bucket rows with past `createdAt` (see Judge demo seed). |
 | 14.7 | `src/worker/routes/demo.ts` | One line: the demo owner's `display_name` becomes `'Alex'` instead of `'Demo Owner'`. |
+| 14.8 | `Demo/AdvanceClock.tsx`, `CheckInBanner.tsx`, `PassphraseGate.tsx`, `copy.ts` | The demo clock starts paused; "Start the clock" starts a 2-second `setInterval` and the button becomes "Pause the clock". A RELEASED demo vault's check-in card offers "Start a fresh demo" (`createAndSeedDemo()`, then a full page load of `/vault` so the old vault key is dropped). In demo mode the passphrase field starts as `demo-passphrase`. Corrects spec 1 Requirement 13.5 and its `AdvanceClock` design row. |
 
 Spec 1 re-key (`setupContacts.ts`) needs no change: it re-encrypts every row from `GET /api/vault/entries`, which
 includes `bucket` rows, and the server's `rekey` check requires all of the owner's rows. The re-key decrypts and
@@ -266,6 +267,10 @@ The prompts aim the model at limits slightly below the validator's, so ordinary 
 
 ### Validation (`aiValidate.ts`)
 
+Both validators return `{ ok: true, value } | { ok: false, reason }`, where `reason` is one of `shape`,
+`line_count`, `line_too_long`, `day_too_long`, `too_many_gaps`, `gap_too_long`. The route logs
+`invalid_output:<reason>` as the `logAiError` class. Codes only, never output text.
+
 - `validateCalavera`: `raw` is an object with `lines: string[]`; each line `cleanText`ed; 4–6 lines, each
   1–120 characters. Otherwise `null`.
 - `validateDrill`: `raw.story` has exactly the string fields `day1`, `day3`, `day7`, `day30`, each 1–600
@@ -273,7 +278,16 @@ The prompts aim the model at limits slightly below the validator's, so ordinary 
   `text` 1–200 characters. Unknown keys are dropped. Any failure returns `null` for the whole drill; there is no
   partial acceptance. One exception (Requirement 8.5): a well-formed gap whose text matches `CREDENTIAL_ASK`
   (account/card/ID numbers, passwords, PINs, login details, recovery codes) is silently dropped, because the app
-  must never invite storing must-not-store data.
+  must never invite storing must-not-store data. `CREDENTIAL_ASK` also matches tips on unlocking, accessing or
+  getting into a phone, app, computer or other device (task 11).
+
+### Time budget and retry (task 10)
+
+`runAi` sets a deadline of 9 s from the start of the request, below the browser's 10 s timeout. Each provider
+call gets `timeoutMs = deadline − now` (capped at 8 s). After `invalid_output`, or a `ProviderError` whose status
+is not 429, the route retries once if at least 3 s remain. Quota is consumed once, before the first attempt. A
+timeout is not retried, because the budget is spent. Prompt targets sit well below the validator limits: lines
+under 90 characters, Day sections under 400, gaps under 150.
 - `cleanText` replaces newlines and tabs with spaces, removes all other C0/C1 control characters, collapses
   repeated spaces and trims. A calavera line or a Day section is therefore always a single line of plain text.
 
@@ -369,7 +383,7 @@ lights. The demo owner's display name is "Alex" (change 14.7), so calaveras read
 
 1. "Check in to get your calavera." Scrolls to the check-in banner (`id="checkin"`).
 2. "Rehearse your death." Scrolls to the Death Drill (`id="drill"`).
-3. "Advance the clock to see the release." Links to `/demo`, where spec 1's Advance Clock and outbox live.
+3. "Advance the clock to see the release." Scrolls to the Advance Clock card (`id="advance-clock"`). Detail: "Start the clock and stop checking in. In about 20 seconds the vault is released to your keepers."
 
 The card uses the owner tone and the ghost. It is never shown on release or contact screens.
 

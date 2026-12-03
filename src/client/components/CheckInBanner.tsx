@@ -4,6 +4,7 @@ import { COPY, GHOST } from '../copy';
 import { formatDate, formatDuration } from '../lib/format';
 import { buttonClass, Card, ErrorText } from './Shell';
 import { Calavera } from './Calavera';
+import { createAndSeedDemo } from '../lib/seedDemo';
 
 export function CheckInBanner({ me, onChanged, vaultKey }: { me: Me; onChanged: () => void; vaultKey: CryptoKey | null }) {
   const [now, setNow] = useState(Date.now());
@@ -38,6 +39,19 @@ export function CheckInBanner({ me, onChanged, vaultKey }: { me: Me; onChanged: 
     }
   };
 
+  // Demo only: a fresh throwaway vault. A full page load drops the old in-memory vault key.
+  const freshDemo = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await createAndSeedDemo();
+      window.location.assign('/vault');
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : COPY.errors.serverError);
+      setBusy(false);
+    }
+  };
+
   return (
     <Card id="checkin" className={warning ? 'border-amber-500' : ''}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -67,7 +81,15 @@ export function CheckInBanner({ me, onChanged, vaultKey }: { me: Me; onChanged: 
           {c.state === 'GRACE' && releaseAt !== null && <> {COPY.checkin.releaseIn(formatDuration(releaseAt - now, me.demoMode))}</>}
         </p>
       )}
-      {c.state === 'RELEASED' && <p role="alert" className="mt-3 text-sm text-rose-300">{COPY.errors.alreadyReleased}</p>}
+      {c.state === 'RELEASED' && !me.demoMode && <p role="alert" className="mt-3 text-sm text-rose-300">{COPY.errors.alreadyReleased}</p>}
+      {c.state === 'RELEASED' && me.demoMode && (
+        <div className="mt-3 space-y-2">
+          <p role="alert" className="text-sm text-rose-300">{COPY.demo.releasedDemo}</p>
+          <button className={buttonClass} onClick={() => void freshDemo()} disabled={busy}>
+            {busy ? COPY.demo.seeding : COPY.demo.freshDemo}
+          </button>
+        </div>
+      )}
       {message && <p className="mt-2 text-sm text-emerald-300">{message}</p>}
       {checkins > 0 && <Calavera key={checkins} displayName={me.displayName} vaultKey={vaultKey} />}
       {c.state !== 'RELEASED' && <p className="mt-3 text-xs text-slate-500">{COPY.calavera.aiDisclosure}</p>}

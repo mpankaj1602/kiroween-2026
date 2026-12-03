@@ -105,3 +105,24 @@ Tasks marked `*` are optional.
   - `POST /api/release/executor` (release link + RELEASED, ID checks, quota, calm prompt, validation) and a "Help me
     with the next steps" panel on the release portal with a rule-based fallback checklist
   - _Requirements: 15.1–15.3_
+
+- [x] 9. Demo clock waits for the judge
+  - `AdvanceClock` paused on mount; "Start the clock" / "Pause the clock" toggle; manual "Advance clock" kept
+  - Update `COPY.demo.advanceExplain` and judge guide step 3
+  - RELEASED demo vault: "Start a fresh demo" on the check-in card
+  - Demo mode: passphrase field pre-filled
+  - Change 14.8; correct spec 1 Requirement 13.5 and the spec 1 `AdvanceClock` design row
+  - _Requirements: 12.6, 14.8, 16.1–16.5_
+
+- [ ] 10. AI reject reasons and one retry
+  - Validators return a reason code; `logAiError` class becomes `invalid_output:<reason>`
+  - Deploy; measure 10 drills and 10 calaveras on fresh live demo accounts; count classes in `wrangler tail`
+  - Then: lower prompt targets, one in-request retry inside a 9 s budget (quota counted once), lower drill
+    `maxTokens` if 429s appear; re-measure; target ≥ 9/10 each; before and after counts in the journal
+  - _Requirements: 8.6, 9.4–9.6_
+
+- [ ] 11. Filter device-access gaps
+  - Extend `CREDENTIAL_ASK` to unlocking, accessing or getting into a phone, app or device; matching prompt rule;
+    validator test; deploy; judge flow in a browser with a 30-second pause on the disclaimer, then check in and
+    confirm a calavera appears
+  - _Requirements: 8.5_
