@@ -20,7 +20,7 @@ export default function SignIn() {
     setError(null);
     try {
       await createAndSeedDemo();
-      navigate('/vault');
+      navigate('/');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : COPY.errors.serverError);
       setSeeding(false);

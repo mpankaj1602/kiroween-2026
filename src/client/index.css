@@ -173,6 +173,115 @@
   transform-origin: 50% 100%;
   animation: memorial-light 600ms ease-out both;
 }
+
+/*
+ * Owner frame layout (spec 4). DOM order is header, tab bar, body (aside, main). Visually, on phones the
+ * tab bar and the dock sit at the bottom: `order` moves them after main, and `position: sticky` keeps them
+ * on screen while the page itself scrolls (so mobile browser bars still collapse).
+ */
+.owner-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse 620px 420px at 210px 300px, rgba(242, 163, 27, 0.07), rgba(242, 163, 27, 0)),
+    var(--color-night);
+}
+.owner-header {
+  order: 0;
+}
+.owner-body {
+  order: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.owner-main {
+  order: 1;
+  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px 24px;
+}
+.owner-tabbar {
+  order: 2;
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.status-dock {
+  order: 2;
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+}
+.owner-frame:has(.owner-tabbar) .status-dock {
+  bottom: calc(58px + env(safe-area-inset-bottom));
+}
+/* Headings that receive focus after a route change are not controls: no ring. */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+@media (min-width: 768px) {
+  .owner-main {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 16px 24px 32px;
+  }
+}
+@media (min-width: 1024px) {
+  .owner-body {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 8px 24px 14px;
+    box-sizing: border-box;
+  }
+  .owner-body--plain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .owner-main {
+    max-width: none;
+    margin: 0;
+    padding: 0 0 24px;
+  }
+  .status-rail {
+    position: sticky;
+    top: 8px;
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+  }
+}
+@media (min-width: 1280px) {
+  .owner-body {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+  .owner-body--plain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Phones: while a text field has focus, the on-screen keyboard needs the room. */
+@media (max-width: 767px) {
+  .owner-frame:has(:is(input:not([type='checkbox']):not([type='radio']), textarea, select):focus) :is(.status-dock, .owner-tabbar) {
+    display: none;
+  }
+}
+/* Short viewports (landscape, high zoom): nothing stays fixed, and the status comes first. */
+@media (max-height: 479px) {
+  .status-dock,
+  .owner-tabbar {
+    position: static;
+  }
+  .status-dock {
+    order: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .flame--unsteady,
   .wax,

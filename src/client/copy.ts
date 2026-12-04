@@ -135,6 +135,36 @@ export const COPY = {
   candle: {
     pausedLabel: 'The demo clock is paused. Press \u201cStart the clock\u201d to light the candle.',
   },
+  // ---------- Spec 4: owner frame ----------
+  frame: {
+    skipToStatus: 'Skip to status',
+    skipToContent: 'Skip to content',
+    mainNav: 'Main',
+    nav: { home: 'Home', vault: 'Your vault', keepers: 'Keepers', settings: 'Settings', outbox: 'Outbox' },
+    newCount: (n: number) => `${n} new`,
+    homeBadge: (n: number) => (n === 1 ? '1 new message in the outbox' : `${n} new messages in the outbox`),
+    unlocked: 'Vault unlocked',
+    unlockedShort: 'Unlocked',
+    lockNow: 'Lock now',
+    account: (name: string) => `Account: ${name}`,
+    accountMenu: 'Account menu',
+    demoAccount: 'Demo account',
+    signOut: 'Sign out',
+    about: 'About this prototype and the disclaimer',
+    demoRegion: 'Demo account',
+    demoLead: 'Demo account.',
+    demoDeleted: 'It and everything in it are deleted after 2 hours.',
+    demoDeletedShort: 'It is deleted after 2 hours.',
+    makeRealAccount: 'Make a real account',
+    statusRegion: 'Status',
+    back: 'Back',
+    headings: { home: 'Home', vault: 'Your vault', keepers: 'Keepers', settings: 'Settings', outbox: 'Demo outbox' },
+  },
+  outbox: {
+    toYouShort: 'you',
+    arrivals: (items: { subject: string; to: string }[]) =>
+      `${items.length === 1 ? '1 new message' : `${items.length} new messages`}: ${items.map((i) => `${i.subject}, to ${i.to}`).join('; ')}.`,
+  },
   // ---------- Spec 4: status rail and dock ----------
   status: {
     checkins: (n: number) => (n === 1 ? '1 check-in' : `${n} check-ins`),

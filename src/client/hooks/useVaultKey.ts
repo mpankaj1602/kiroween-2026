@@ -80,7 +80,14 @@ export function useVaultKey() {
   /** After a key rotation (contact change) the page holds the new key. */
   const replaceKey = useCallback((k: CryptoKey) => setKey(k), []);
 
-  return { status, key, error, busy, unlock, setup, replaceKey };
+  /** "Lock now" and sign-out: forget the key. The passphrase is needed again to unlock. */
+  const lock = useCallback(() => {
+    setKey(null);
+    setError(null);
+    setStatus((s) => (s === 'unlocked' ? 'locked' : s));
+  }, []);
+
+  return { status, key, error, busy, unlock, setup, replaceKey, lock };
 }
 
 export type VaultKeyApi = ReturnType<typeof useVaultKey>;

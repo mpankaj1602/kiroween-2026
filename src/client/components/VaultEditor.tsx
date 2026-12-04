@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { isEstateType } from '../../shared/entryTypes';
 import { api, ApiError, b64decode, b64encode, type EntryDto, type EntryPlain, type EntryType, type EstateEntryDto } from '../api';
 import { COPY, GHOST } from '../copy';
@@ -70,18 +70,17 @@ export function VaultEditor({
     void load();
   }, [load, reloadSignal]);
 
-  // A Death Drill gap links here with ?new=<type>: open an empty draft of that type.
-  const [params, setParams] = useSearchParams();
+  // `/vault/new?type=T` (old `/vault?new=T` links redirect here): open an empty draft of that type.
+  const [params] = useSearchParams();
+  const { pathname } = useLocation();
   useEffect(() => {
-    const t = params.get('new');
-    if (!t) return;
-    if (isEstateType(t)) {
+    if (pathname !== '/vault/new') return;
+    const t = params.get('type');
+    if (t && isEstateType(t)) {
       setDraft({ ...EMPTY, entryType: t });
-      document.getElementById('vault-editor')?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('vault-editor')?.scrollIntoView({ block: 'start' });
     }
-    params.delete('new');
-    setParams(params, { replace: true });
-  }, [params, setParams]);
+  }, [pathname, params]);
 
   const save = async () => {
     if (!draft) return;

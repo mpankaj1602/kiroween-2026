@@ -1,42 +1,11 @@
-import { useEffect, useState } from 'react';
-import { api, ApiError } from '../../api';
 import { COPY } from '../../copy';
+import { useOwner } from '../../owner/OwnerProvider';
 import { Card, ErrorText } from '../Shell';
 
-interface Message {
-  id: string;
-  recipient: string;
-  subject: string;
-  body: string;
-  createdAt: number;
-}
-
-/** Demo only. Shows the emails the app would have sent, newest first, refreshed every 2 seconds. */
+/** Demo only. The emails the app would have sent, newest first, from the frame's shared poller. */
 export function Outbox() {
-  const [messages, setMessages] = useState<Message[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const res = await api<{ messages: Message[] }>('/api/demo/outbox');
-        if (!cancelled) {
-          setMessages(res.messages);
-          setError(null);
-        }
-      } catch (e) {
-        if (!cancelled) setError(e instanceof ApiError ? e.message : COPY.errors.serverError);
-      }
-    };
-    void load();
-    const id = setInterval(() => void load(), 2000);
-    return () => {
-      cancelled = true;
-      clearInterval(id);
-    };
-  }, []);
-
+  const { outbox } = useOwner();
+  const { messages, error } = outbox;
   return (
     <Card className="space-y-3">
       <h2 className="text-lg font-semibold">{COPY.demo.outboxHeading}</h2>

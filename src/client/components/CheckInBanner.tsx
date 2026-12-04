@@ -60,7 +60,7 @@ export function CheckInBanner({
     setError(null);
     try {
       await createAndSeedDemo();
-      window.location.assign('/vault');
+      window.location.assign('/');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : COPY.errors.serverError);
       setBusy(false);

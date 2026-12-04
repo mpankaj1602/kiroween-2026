@@ -18,7 +18,7 @@ All work is on the `redesign` branch. Commit each task as "Spec 4 task N: <title
   - Put the new candle and marigolds in the existing `CheckInBanner` so the change is visible now (count `me.checkin.checkinCount ?? 0`).
   - _Requirements: 5.2, 5.3, 6.1, 6.3, 6.4, 6.5, 7.1, 7.2, 8.1–8.5, 27.1, 27.2_
 
-- [ ] 2. App shell and routes
+- [x] 2. App shell and routes
   - `App.tsx`: the route table from the design, `OwnerLayout` with `<Outlet/>`, redirects (`/vault?new=T`, `/demo/outbox`, `/demo`, unknown paths, signed out to `/signin` keeping `error`), and `/signin` for `SignIn`.
   - Create `owner/OwnerProvider.tsx` and the hooks `useBreakpoint`, `useEntryMeta`, `useContacts`, `useDemoClock` (logic from `AdvanceClock`), `useOutbox`, `useAnnouncer`. Lift `useVaultKey` into the provider and add `lock()`.
   - Create `components/Frame/`: `OwnerFrame` (DOM order, the CSS `order` and sticky rules, the hide-while-typing rule, the short-viewport rule, grain and glow background), `SkipLinks`, `Header` (desktop nav with the Outbox count, lock state and "Lock now", the account menu; the phone header with the (i) link), `TabBar`, `DemoBanner` (replaces `Banners.tsx`, with "Start a fresh demo" and "Make a real account"), `DisclaimerLine` and the three live regions.
