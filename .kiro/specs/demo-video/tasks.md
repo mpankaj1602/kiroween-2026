@@ -12,8 +12,8 @@ Tooling only, under `video/`. The app does not change and nothing is deployed. C
   - `video/record.mjs`: launch, cursor and Loading_Text watcher init script, the binding, screencast attach and frame log, real-mouse clicks, Output_Time holds, the 6 Scenes of the Take, the second tab, retakes with a 60 s wait, `out/take/timings.json` and `out/takes.log`.
   - A full Take on the Live_Site.
   - _Requirements: 4.1, 4.2, 5.1–5.5, 6.1–6.3, 7.1–7.5, 8.1, 8.2, 9.1–9.3_
-- [ ] 3. Cards
-  - `video/slides/card.css`, `papel.js`, `end.html`; the Kiro card generator in `build.mjs` writing `slides/kiro.html`.
+- [x] 3. Cards
+  - `video/slides/card.css`, `papel.js`, `end.html`; `video/cards.mjs` (the Kiro card generator writing `slides/kiro.html`, the Card screencast, review stills).
   - _Requirements: 10.1–10.5_
 - [ ] 4. Assembly, captions and contact sheet
   - `video/build.mjs`: Card recording, concat lists, the ffmpeg graph (scale, fps, crossfades, audio placement, two-pass loudnorm), the SRT, `contact.jpg`, `cuts.jpg`, the ffprobe and narration checks and `out/report.json`.

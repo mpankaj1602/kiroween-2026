@@ -9,7 +9,8 @@ video/
 ├── timeline.mjs        pure: cut merging, Output_Time, frame selection, caption cues
 ├── timeline.test.mjs   node:test checks for timeline.mjs
 ├── record.mjs          the Take: Chrome, cursor, screencast, cuts, the tour, retakes
-├── build.mjs           Kiro card, Card recording, ffmpeg assembly, SRT, contact sheet, checks
+├── cards.mjs           the Kiro card from the repo's files, Card recording, review stills
+├── build.mjs           ffmpeg assembly, SRT, contact sheet, checks
 ├── slides/             card.css, papel.js, end.html, kiro.html (written by build.mjs)
 ├── assets/             kiro.mov if the user adds one (gitignored)
 └── out/                everything generated (gitignored)
@@ -67,8 +68,9 @@ Each Scene of the Take then holds until `max(action, narration) + 0.4 s` of Outp
 - `slides/card.css`: the tokens, `@font-face` for `fraunces-latin-full-normal.woff2` and Atkinson 400 and 700 from `node_modules` (no network), the 1920x1080 frame and the strip.
 - `slides/papel.js`: the app's papel picado strip (flag paths, colours, drop and tilt from `PapelPicado.tsx`), drawn at 1.5x for 1080p.
 - `slides/end.html`: static. The flame mark with "Last Will" and ".exe", the tagline, the URL in marigold at 76 px, "Try the demo. No sign-up." and the small Kiro line.
-- `slides/kiro.html`: written by `build.mjs` from `.kiro/specs/*/tasks.md`, `.kiro/steering/*.md`, `.kiro/hooks/*.json`, `npx vitest run --reporter=json` and the journal's dated lines. Three groups: Specs, Steering and hooks, MCP and numbers.
-- Both are recorded by the Builder through the same screencast at 1920x1080 (DSF 1) for their Scene's length.
+- `slides/kiro.html`: written by `cards.mjs` (on every build, and by `node cards.mjs`) from `.kiro/specs/*/tasks.md`, `.kiro/steering/*.md`, `.kiro/hooks/*.json`, `npx vitest run --reporter=json` and the journal's dated lines. Three groups: Specs, Steering and hooks, MCP and numbers.
+- Both are recorded by the Builder through the same screencast at 1920x1080 (DSF 1) for their Scene's length (`recordCard` in `cards.mjs`). `node cards.mjs` also writes a still of each to `out/` for review.
+- `kiro.html` is committed as the snapshot of the last build, so the repo shows the card; each build rewrites it.
 ## Builder (`build.mjs`)
 1. Load the Take and the voice; compute Scenes 1 to 6 in Output_Time and the app segment's length.
 2. Scene 7: the Kiro_Clip if present (trimmed, or slowed with `setpts`, to the Scene's length; scaled to fit and padded on `#1B1420`), else the Kiro card. Scene 8: the end card.

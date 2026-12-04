@@ -1,0 +1,76 @@
+/* Shared look for the video cards (spec 6): the app's tokens and its self-hosted fonts, at 1920x1080. */
+@font-face {
+  font-family: 'Fraunces Variable';
+  src: url('../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('../../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('../../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+:root {
+  --night: #1b1420;
+  --cream: #f3e9d7;
+  --marigold: #f2a31b;
+  --teal: #7fd1c7;
+  --muted: #c7b8a4;
+  --raised: #33263a;
+  --line: #4a3a52;
+}
+html,
+body {
+  margin: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--cream);
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.strip {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 54px;
+}
+.strip svg {
+  display: block;
+}
+.display {
+  font-family: 'Fraunces Variable', Georgia, serif;
+  font-variation-settings: 'SOFT' 100;
+}
+.eyebrow {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--marigold);
+}
+/* Groups fade in when the narration reaches them (the delay is set per group); `go` starts them. */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+}
+body.go .reveal {
+  animation: rise 500ms ease-out forwards;
+}
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
