@@ -68,7 +68,7 @@ function CheckInButton({ m, variant, buttonRef }: { m: StatusModel; variant: 'ra
   // Released: no more check-ins. In the demo, "Start a fresh demo" takes the clock's place instead.
   if (m.c.state === 'RELEASED') return null;
   return (
-    <button ref={buttonRef} type="button" className={`${ui.primary} ${size}`} onClick={() => void checkIn.run()} disabled={checkIn.busy}>
+    <button ref={buttonRef} type="button" data-tour="checkin" className={`${ui.primary} ${size}`} onClick={() => void checkIn.run()} disabled={checkIn.busy}>
       {checkIn.busy ? COPY.status.checkingIn : COPY.checkin.button}
     </button>
   );
@@ -107,7 +107,7 @@ function ClockSection() {
   const fresh = useFreshDemo();
   const released = me.checkin?.state === 'RELEASED';
   return (
-    <section id="advance-clock" aria-labelledby="clock-h" className="border-t border-hairline pt-3">
+    <section id="advance-clock" data-tour="clock" aria-labelledby="clock-h" className="border-t border-hairline pt-3">
       <div className="flex items-baseline justify-between">
         <h3 id="clock-h" className={ui.eyebrow}>
           {COPY.status.clockHeading}
@@ -163,7 +163,7 @@ function LatestMessage({ phone = false }: { phone?: boolean }) {
   const day = dayLabel(latest, me.checkin, me.msPerDay);
   const to = recipientLabel(latest, all, me.email, contacts.contacts?.length ?? 0);
   return (
-    <Link to="/outbox" className={`flex items-center gap-2.5 text-bone no-underline hover:text-bone ${phone ? 'min-h-[50px] pt-0.5' : 'min-h-12'}`}>
+    <Link to="/outbox" data-tour="latest" className={`flex items-center gap-2.5 text-bone no-underline hover:text-bone ${phone ? 'min-h-[50px] pt-0.5' : 'min-h-12'}`}>
       <Icon name="mail" size={22} color="#F2A31B" />
       <span className="min-w-0 flex-1">
         <span className={`flex items-center gap-1.5 text-bone-muted ${phone ? 'text-xs' : 'text-[12.5px]'}`}>
@@ -197,7 +197,7 @@ function StatusRail() {
   return (
     <div className="rail-surface flex flex-col gap-[11px] rounded-rail border border-hairline px-5 pb-3.5 pt-4">
       <StatusLive label={m.label} />
-      <div>
+      <div data-tour="status">
         <p className={ui.eyebrow}>
           {COPY.status.eyebrow}
           {me.demoMode && <span className="tabular-nums"> · {COPY.status.dayEyebrow(Math.floor(m.day))}</span>}
@@ -291,7 +291,7 @@ function ResultCard({ onClose }: { onClose: () => void }) {
   }, [onClose]);
   const count = me.checkin?.checkinCount ?? 0;
   return (
-    <section aria-labelledby={`${calId}-done`} className="card-in max-h-[62dvh] overflow-y-auto">
+    <section aria-labelledby={`${calId}-done`} data-tour="calavera" className="card-in max-h-[62dvh] overflow-y-auto">
       <div className="flex items-end gap-3 border-b-2 border-line">
         <div className="-mb-[3px]">
           {model && <Candle fraction={model.candle.fraction} mode={model.candle.mode} size="card" relight={checkIn.count} relightOnMount rays />}
@@ -463,7 +463,7 @@ function DockClock() {
   const released = me.checkin?.state === 'RELEASED';
   return (
     <>
-      <div id="advance-clock" role="group" aria-label={COPY.status.clockGroup} className="mt-1.5 flex items-center gap-1.5">
+      <div id="advance-clock" data-tour="clock" role="group" aria-label={COPY.status.clockGroup} className="mt-1.5 flex items-center gap-1.5">
         {released ? (
           <button type="button" className={`${ui.primary} min-h-[48px] flex-1 px-3 text-[15px]`} onClick={() => void fresh.start()} disabled={fresh.busy}>
             <Icon name="restart" size={17} />
@@ -529,7 +529,7 @@ function StatusDock() {
     checkIn.setOpen(false);
   };
   return (
-    <div>
+    <div data-tour="dock">
       <Scallop />
       <div className="dock-surface px-4 pb-2.5 pt-0.5">
         <div className="mx-auto max-w-[880px]">

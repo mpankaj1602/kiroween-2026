@@ -45,7 +45,7 @@ export function DrillReport() {
       {!view && (
         <div className="mt-3 space-y-3">
           <p className="m-0 text-[15px] text-bone">{COPY.drill.intro}</p>
-          <button type="button" className={ui.primary} onClick={() => void rehearse()} disabled={drill.busy || !vault.key}>
+          <button type="button" data-tour="rehearse" className={ui.primary} onClick={() => void rehearse()} disabled={drill.busy || !vault.key}>
             {COPY.vaultView.rehearse}
           </button>
         </div>
@@ -62,7 +62,7 @@ export function DrillReport() {
       )}
       {view && !drill.busy && (
         <div data-testid="drill-result" className="mt-2">
-          <p className="m-0 text-[13px] text-bone-muted">
+          <p data-tour="report" className="m-0 text-[13px] text-bone-muted">
             {now - view.at < 60_000 ? COPY.vaultView.drillJustNow : COPY.vaultView.drillEarlier}.
             {view.source === 'ai' && ` ${COPY.vaultView.readNote(view.read.entries, view.read.entriesTotal, view.read.items, view.read.itemsTotal)}`}
           </p>
@@ -94,7 +94,7 @@ export function DrillReport() {
             {view.gaps.length === 0 ? (
               <p className="m-0 mt-2 text-[14.5px] text-bone">{COPY.drill.noGaps}</p>
             ) : (
-              <ul className="m-0 mt-2 list-none p-0" data-testid="drill-gaps">
+              <ul className="m-0 mt-2 list-none p-0" data-testid="drill-gaps" data-tour="gaps">
                 {view.gaps.map((g, i) => {
                   const added = drill.added[i];
                   return (

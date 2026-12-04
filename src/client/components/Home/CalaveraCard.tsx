@@ -36,7 +36,7 @@ export function CalaveraCard() {
 
   if (checkIn.open && lines) {
     return (
-      <section id="calavera-card" aria-labelledby="cal-card-h" className="card-in relative">
+      <section id="calavera-card" data-tour="calavera" aria-labelledby="cal-card-h" className="card-in relative">
         <CalaveraView
           calavera={checkIn.calavera}
           milestone={milestoneLabel(me.checkin?.checkinCount)}
@@ -62,6 +62,7 @@ export function CalaveraCard() {
   return (
     <section
       id="calavera-card"
+      data-tour="calavera"
       aria-labelledby="cal-card-h"
       className="relative border border-line bg-raised px-5 pb-3.5 pt-4 text-center"
       style={{ borderRadius: '126px 126px 16px 16px / 70px 70px 16px 16px' }}

@@ -57,6 +57,8 @@ export default function OutboxPage() {
 
   const keepers = contacts.contacts?.length ?? 0;
   const next = model ? upcomingLines(model.s, model.when, keepers, me.displayName ?? COPY.release.unnamedOwner) : [];
+  // The tour's step 4c points at the newest release email's link.
+  const firstRelease = messages?.find((m) => messageKind(m.subject) === 'release')?.id;
   const toggle = (id: string) =>
     setOpen((prev) => {
       const s = new Set(prev);
@@ -110,9 +112,17 @@ export default function OutboxPage() {
               <div id={bodyId} hidden={!isOpen} className="mt-2 rounded-control border border-hairline bg-rail p-3 sm:ml-[70px]">
                 <p className="m-0 whitespace-pre-wrap break-words text-[14.5px] leading-relaxed text-bone">
                   {release
-                    ? releaseLinkParts(m.body).map((part, i) =>
+                    ? releaseLinkParts(m.body).map((part, i, parts) =>
                         part.href ? (
-                          <a key={i} href={part.href} target="_blank" rel="noopener" className="break-all font-bold" onClick={() => guide.mark('openedLink')}>
+                          <a
+                            key={i}
+                            href={part.href}
+                            target="_blank"
+                            rel="noopener"
+                            data-tour={m.id === firstRelease && parts.findIndex((x) => x.href) === i ? 'keeper-link' : undefined}
+                            className="break-all font-bold"
+                            onClick={() => guide.mark('openedLink')}
+                          >
                             {part.text}
                           </a>
                         ) : (
@@ -155,10 +165,14 @@ function ShareEmails() {
   }, [list, me.ownerId, me.displayName, me.email]);
   if (rows === null) return null;
   if (rows.length === 0) {
-    return <p className="m-0 border-t border-hairline pt-3 text-[14px] text-bone-muted">{COPY.outbox.noShares}</p>;
+    return (
+      <p data-tour="shares" className="m-0 border-t border-hairline pt-3 text-[14px] text-bone-muted">
+        {COPY.outbox.noShares}
+      </p>
+    );
   }
   return (
-    <ol aria-label={COPY.outbox.sharesLabel} className="m-0 list-none p-0">
+    <ol aria-label={COPY.outbox.sharesLabel} data-tour="shares" className="m-0 list-none p-0">
       {rows.map((row) => (
         <ShareEmailRow key={row.id} row={row} />
       ))}
@@ -167,7 +181,7 @@ function ShareEmails() {
 }
 
 function ShareEmailRow({ row }: { row: ShareEmail }) {
-  const { announce } = useOwner();
+  const { announce, tour } = useOwner();
   const [isOpen, setIsOpen] = useState(false);
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const bodyId = `msg-${row.id}`;
@@ -176,6 +190,8 @@ function ShareEmailRow({ row }: { row: ShareEmail }) {
       await copyShare(row.share);
       setState('copied');
       announce('result', COPY.outbox.shareCopied);
+      // The tour counts keepers, never the share itself.
+      tour.dispatch({ type: 'copied', keeper: row.to });
     } catch {
       setState('failed');
     }
@@ -195,7 +211,7 @@ function ShareEmailRow({ row }: { row: ShareEmail }) {
       <div className="mt-2 sm:ml-[70px]">
         <p className="m-0 text-[13px] text-bone-muted">{COPY.outbox.sentByYou}</p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <button type="button" className={ui.outlineMarigold} onClick={() => void copy()}>
+          <button type="button" data-copy-share="" className={ui.outlineMarigold} onClick={() => void copy()}>
             <Icon name="copy" size={16} />
             {COPY.outbox.copyShare}
           </button>

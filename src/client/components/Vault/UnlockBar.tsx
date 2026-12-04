@@ -38,7 +38,7 @@ export function UnlockBar({ intent }: { intent?: string }) {
   };
 
   return (
-    <form id="passphrase" onSubmit={submit} className={`${ui.panel} p-4`} aria-labelledby={`${id}-h`}>
+    <form id="passphrase" data-tour="unlock" onSubmit={submit} className={`${ui.panel} p-4`} aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`} className="m-0 text-[16px] font-bold text-bone">
         {setupMode ? COPY.passphrase.setHeading : (intent ?? COPY.unlock.locked)}
       </h2>

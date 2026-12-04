@@ -8,6 +8,7 @@ import { OutboxPreview } from '../components/Home/OutboxPreview';
 import { SetupChecklist } from '../components/Home/SetupChecklist';
 import { ToScaleLine } from '../components/Home/ToScaleLine';
 import { WhatHappensNext } from '../components/Home/WhatHappensNext';
+import { TourLauncher } from '../components/Tour/TourLauncher';
 import { useOwner } from '../owner/OwnerProvider';
 
 /**
@@ -16,7 +17,7 @@ import { useOwner } from '../owner/OwnerProvider';
  * (outside the demo), then the plan in words. In the demo, the guide leads and the outbox follows.
  */
 export default function HomePage() {
-  const { me, breakpoint, checkIn } = useOwner();
+  const { me, breakpoint, checkIn, tour } = useOwner();
   const desktop = breakpoint === 'desktop';
   const phone = breakpoint === 'phone';
   // The checklist shows while setup is unfinished, then gives way to the ghost's one suggestion.
@@ -25,10 +26,14 @@ export default function HomePage() {
   const poemOpen = checkIn.open && !!checkIn.calavera.lines;
 
   if (me.demoMode) {
+    // Spec 5: for a demo account the tour replaces the "Try this" card while it runs, and a one-line launcher
+    // takes its place after a skip or finish. Real accounts with demo mode on keep the card.
+    const tv = tour.view.kind;
+    const guide = tv === 'none' ? <DemoGuide /> : tv === 'launcher' || tv === 'done' ? <TourLauncher /> : null;
     return (
       <div className="space-y-3.5">
         <h1 className="sr-only">{COPY.frame.headings.home}</h1>
-        <DemoGuide />
+        {guide}
         {!phone && <ToScaleLine />}
         {desktop ? (
           <div className={`grid ${poemOpen ? 'grid-cols-[minmax(0,1fr)_380px]' : 'grid-cols-[minmax(0,1fr)_250px]'} items-start gap-5`}>

@@ -51,11 +51,11 @@ const dockRect = () => {
 };
 
 /**
- * Bring a main-column target into the band between the top gutter and the dock (or the window's bottom), with room
- * for the bubble below it when that fits. Rail and dock targets are sticky, so they are never scrolled.
+ * How far to scroll so a main-column target sits in the band between the top gutter and the dock (or the window's
+ * bottom), with room for the bubble below it when that fits. Rail and dock targets are sticky: never scrolled.
  */
-function scrollIntoBand(el: HTMLElement, bubbleH: number) {
-  if (inStatus(el)) return;
+function scrollDelta(el: HTMLElement, bubbleH: number): number {
+  if (inStatus(el)) return 0;
   const r = el.getBoundingClientRect();
   const dock = dockRect();
   const bottom = (dock && dock.y < window.innerHeight ? dock.y : window.innerHeight) - GUTTER;
@@ -66,12 +66,19 @@ function scrollIntoBand(el: HTMLElement, bubbleH: number) {
   if (holeTop < GUTTER) delta = holeTop - GUTTER;
   else if (withBubble > bottom && withBubble - holeTop <= bottom - GUTTER) delta = withBubble - bottom;
   else if (holeBottom > bottom) delta = Math.min(holeTop - GUTTER, holeBottom - bottom);
-  if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' as ScrollBehavior });
+  return Math.abs(delta) > 1 ? delta : 0;
 }
 
+/** For this long after a beat starts, the overlay keeps its target in view (a route change scrolls to the top after it). */
+const SETTLE_MS = 1500;
+
 interface Layout {
+  /** The spec key this layout was measured for. */
+  key: string | null;
   vp: { w: number; h: number };
   holes: Rect[];
+  /** The `data-tour` name behind each hole. */
+  names: string[];
   bubble: { x: number; y: number } | null;
   missing: boolean;
 }
@@ -88,7 +95,7 @@ export function TourOverlay({ spec, onEscape }: { spec: OverlaySpec; onEscape: (
   const specRef = useRef(spec);
   specRef.current = spec;
   const ids = useId();
-  const [layout, setLayout] = useState<Layout>({ vp: { w: 0, h: 0 }, holes: [], bubble: null, missing: false });
+  const [layout, setLayout] = useState<Layout>({ key: null, vp: { w: 0, h: 0 }, holes: [], names: [], bubble: null, missing: false });
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
   // The holes as drawn: they glide for 200 ms to a new beat's holes.
@@ -97,30 +104,61 @@ export function TourOverlay({ spec, onEscape }: { spec: OverlaySpec; onEscape: (
   drawnRef.current = drawn;
   const tween = useRef<{ from: Rect[]; start: number; frame: number } | null>(null);
   const lastKey = useRef<string | null>(null);
-  const scrolledFor = useRef<string | null>(null);
+  const scrolledFor = useRef<{ key: string; at: number } | null>(null);
   const focusedFor = useRef<string | null>(null);
   const [live, setLive] = useState('');
   const observed = useRef<Element[]>([]);
   const resizeObs = useRef<ResizeObserver | null>(null);
+  const missingSince = useRef<{ key: string; at: number } | null>(null);
 
   const active = layout.missing && spec.whenMissing ? spec.whenMissing : spec;
 
   const measure = useCallback(() => {
     const s = specRef.current;
     const vp = { w: window.innerWidth, h: window.innerHeight };
-    let els = s.holes.map(findTarget);
-    if (els.some((e) => !e) && s.fallback) els = s.fallback.map(findTarget);
+    let names = s.holes;
+    let els = names.map(findTarget);
+    if (els.some((e) => !e) && s.fallback) {
+      names = s.fallback;
+      els = names.map(findTarget);
+    }
     const missing = s.holes.length > 0 && els.some((e) => !e);
+    // A target can take a moment to render after a route change: wait 600 ms, bubble hidden, before the card.
+    if (missing) {
+      const now = performance.now();
+      if (missingSince.current?.key !== s.key) missingSince.current = { key: s.key, at: now };
+      if (now - missingSince.current.at < 600) {
+        const waiting: Layout = { key: s.key, vp, holes: [], names: [], bubble: null, missing: false };
+        if (layoutRef.current.bubble !== null || layoutRef.current.holes.length) {
+          layoutRef.current = waiting;
+          setLayout(waiting);
+        }
+        return;
+      }
+    } else {
+      missingSince.current = null;
+    }
     const targets = missing ? [] : (els as HTMLElement[]);
     const nearEl = s.near ? findTarget(s.near) : null;
     const b = bubbleRef.current;
     const size = { w: b?.offsetWidth ?? 360, h: b?.offsetHeight ?? 200 };
     const anchorEl = targets[0] ?? (missing ? null : nearEl);
-    if (anchorEl && scrolledFor.current !== s.key) {
-      scrolledFor.current = s.key;
-      scrollIntoBand(anchorEl, size.h);
+    // Scroll the target into view when the beat starts, and keep it there while the view settles (the route's own
+    // scroll to the top, late content above it). After that the visitor may scroll freely.
+    if (anchorEl) {
+      if (scrolledFor.current?.key !== s.key) scrolledFor.current = { key: s.key, at: performance.now() };
+      if (performance.now() - scrolledFor.current.at < SETTLE_MS) {
+        const d = scrollDelta(anchorEl, size.h);
+        if (d) window.scrollBy({ top: d, behavior: 'instant' as ScrollBehavior });
+      }
     }
-    const holes = targets.map((el) => padRect(toRect(el.getBoundingClientRect())));
+    // The padding never reaches past the screen's edges (the dock is full width on a phone).
+    const holes = targets.map((el) => {
+      const r = padRect(toRect(el.getBoundingClientRect()));
+      const x = Math.max(0, r.x);
+      const y = Math.max(0, r.y);
+      return { x, y, w: Math.min(vp.w, r.x + r.w) - x, h: Math.min(vp.h, r.y + r.h) - y };
+    });
     let prefer: Side[] = [];
     let avoid: Rect[] = [];
     const desktop = !!document.querySelector('aside.status-rail');
@@ -136,9 +174,10 @@ export function TourOverlay({ spec, onEscape }: { spec: OverlaySpec; onEscape: (
     }
     const anchor = !holes.length && anchorEl ? toRect(anchorEl.getBoundingClientRect()) : null;
     const p = placeBubble({ holes, avoid, anchor, bubble: size, viewport: vp, prefer });
-    const next: Layout = { vp, holes, bubble: { x: Math.round(p.x), y: Math.round(p.y) }, missing };
+    const next: Layout = { key: s.key, vp, holes, names: missing ? [] : names, bubble: { x: Math.round(p.x), y: Math.round(p.y) }, missing };
     const prev = layoutRef.current;
     if (
+      prev.key !== next.key ||
       prev.missing !== next.missing ||
       prev.vp.w !== vp.w ||
       prev.vp.h !== vp.h ||
@@ -158,14 +197,21 @@ export function TourOverlay({ spec, onEscape }: { spec: OverlaySpec; onEscape: (
     }
   }, []);
 
-  // The holes glide between beats; within a beat they follow the targets at once.
+  // The holes glide between beats; within a beat they follow the targets at once. Nothing waits on animation
+  // frames alone: they stop in a background tab (the keeper tab is in front at 4d).
   useEffect(() => {
+    if (layout.key !== spec.key) return;
     const target = layout.holes;
-    const newBeat = lastKey.current !== spec.key;
-    lastKey.current = spec.key;
+    const newBeat = lastKey.current !== layout.key;
+    lastKey.current = layout.key;
+    if (tween.current) {
+      const t = tween.current;
+      if (!newBeat && t.from.length === target.length && performance.now() - t.start < 400 && !document.hidden) return;
+      cancelAnimationFrame(t.frame);
+      tween.current = null;
+    }
     const from = drawnRef.current;
-    if (newBeat && from.length > 0 && from.length === target.length && !reduced()) {
-      if (tween.current) cancelAnimationFrame(tween.current.frame);
+    if (newBeat && from.length > 0 && from.length === target.length && !reduced() && !document.hidden) {
       const start = performance.now();
       const step = (now: number) => {
         const k = Math.min(1, (now - start) / 200);
@@ -183,8 +229,8 @@ export function TourOverlay({ spec, onEscape }: { spec: OverlaySpec; onEscape: (
       tween.current = { from, start, frame: requestAnimationFrame(step) };
       return;
     }
-    if (!tween.current) setDrawn(target);
-  }, [layout.holes, spec.key]);
+    setDrawn(target);
+  }, [layout.holes, layout.key, spec.key]);
 
   useEffect(() => () => {
     if (tween.current) cancelAnimationFrame(tween.current.frame);
@@ -225,8 +271,10 @@ export function TourOverlay({ spec, onEscape }: { spec: OverlaySpec; onEscape: (
   // keeps its key, so it is not spoken again (the status region already says each state).
   const placed = layout.bubble !== null;
   const liveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Only once the layout was measured for this beat: by then a route change has already moved focus to its heading.
+  const ready = placed && layout.key === spec.key;
   useEffect(() => {
-    if (!placed || focusedFor.current === active.key) return;
+    if (!ready || focusedFor.current === active.key) return;
     focusedFor.current = active.key;
     const f = active.focus;
     const target = active.holes.length && !layout.missing ? (findTarget(active.holes[0]) ?? (active.fallback ? findTarget(active.fallback[0]) : null)) : null;
@@ -237,7 +285,7 @@ export function TourOverlay({ spec, onEscape }: { spec: OverlaySpec; onEscape: (
     if (liveTimer.current) clearTimeout(liveTimer.current);
     setLive('');
     liveTimer.current = setTimeout(() => setLive(text), 120);
-  }, [placed, active, layout.missing]);
+  }, [ready, active, layout.missing]);
   useEffect(() => () => {
     if (liveTimer.current) clearTimeout(liveTimer.current);
   }, []);
@@ -263,6 +311,7 @@ export function TourOverlay({ spec, onEscape }: { spec: OverlaySpec; onEscape: (
           key={i}
           aria-hidden="true"
           data-testid="tour-ring"
+          data-for={layout.names[i]}
           className={`tour-ring${active.waiting ? ' tour-ring--pulse' : ''}`}
           style={{ left: h.x, top: h.y, width: h.w, height: h.h }}
         />

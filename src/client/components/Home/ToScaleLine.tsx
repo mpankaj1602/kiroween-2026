@@ -159,7 +159,7 @@ export function ToScaleLine() {
   const hereX = Math.min(Math.max(nowX, 80), 740);
 
   return (
-    <section aria-labelledby="line-h">
+    <section aria-labelledby="line-h" data-tour="line">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 id="line-h" className={ui.sectionTitle}>
           {COPY.home.whatNext}

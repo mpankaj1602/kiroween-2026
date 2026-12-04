@@ -8,6 +8,7 @@ import { DisclaimerLine } from './DisclaimerLine';
 import { PhoneHeader, TopNav } from './Header';
 import { SkipLinks } from './SkipLinks';
 import { TabBar } from './TabBar';
+import { TourLayer } from '../Tour/TourLayer';
 
 /** Faint film grain over the night background, from the design. Decorative. */
 function Grain() {
@@ -34,7 +35,8 @@ function useRouteFocus() {
     window.scrollTo(0, 0);
     // A view that placed focus itself (the editor's Title after a gap action, the gap just filled) keeps it.
     const active = document.activeElement;
-    if (active instanceof HTMLElement && active !== document.body && active.isConnected && active.closest('main')) return;
+    // So does the demo tour's bubble (spec 5), which moves focus to its own button on the new view.
+    if (active instanceof HTMLElement && active !== document.body && active.isConnected && active.closest('main, [data-testid=tour-bubble]')) return;
     const h = document.querySelector<HTMLElement>('main h1');
     if (!h) return;
     if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
@@ -90,6 +92,7 @@ export function OwnerFrame({ status, children }: { status?: ReactNode; children:
       <div role="status" className="sr-only">
         {announcements.result}
       </div>
+      {status && <TourLayer />}
     </div>
   );
 }

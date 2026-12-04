@@ -42,7 +42,7 @@ Commit each task as "Spec 5 task N: <title>" with its journal line in `docs/kiro
   - `index.css`: `tour-pulse` and its reduced-motion entry.
   - `copy.ts`: the `tour` block.
   - _Requirements: 7.3, 13.1–13.5, 14.1–14.5, 15.1, 15.2, 16.1–16.3_
-- [ ] 6. Wire the beats
+- [x] 6. Wire the beats
   - `data-tour` marks on the rail, dock, Home card, Result_Card, to-scale line, Unlock bar, "Rehearse my death", gaps, report top, share emails and the first release link.
   - `OwnerFrame` renders `TourOverlay`. Bubble actions: "Start the tour", "Explore on my own", Next (closing the phone card and opening `/vault/drill`, or opening `/`), "Start the clock" (the demo clock), "Take me there", "Finish the tour", "Done", "Start a fresh demo", "Make a real account". "Copy share" reports to the tour.
   - `pages/HomePage.tsx` and `components/Tour/TourLauncher.tsx`: the "Try this" card hidden while the tour runs, the Launcher after a skip or finish, the fresh-demo offer on a released vault.
