@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import type { Me } from '../api';
 import { clockReadout, type Readout } from '../lib/clockReadout';
 import { useAnnouncer, type AnnounceRegion } from '../hooks/useAnnouncer';
@@ -10,6 +11,7 @@ import { useDrillReport, type DrillReportApi } from '../hooks/useDrillReport';
 import { useEntries, type EntriesApi } from '../hooks/useEntries';
 import { useGuideProgress, type GuideProgressApi } from '../hooks/useGuideProgress';
 import { useOutbox, type OutboxApi } from '../hooks/useOutbox';
+import { useTour, type TourApi } from '../hooks/useTour';
 import { useVaultKey, type VaultKeyApi } from '../hooks/useVaultKey';
 
 export interface OwnerContextValue {
@@ -28,6 +30,8 @@ export interface OwnerContextValue {
   guide: GuideProgressApi;
   /** The last Death Drill report, kept until it is run again or the vault is locked. */
   drill: DrillReportApi;
+  /** The demo tour (spec 5): its view and its events. Always `none` outside throwaway demo accounts. */
+  tour: TourApi;
   breakpoint: Breakpoint;
   /** The current time, updated once a second (countdowns, the clock readout, the line's "now"). */
   now: number;
@@ -68,6 +72,18 @@ export function OwnerProvider({ me, refresh, children }: { me: Me; refresh: () =
   });
   const guide = useGuideProgress(me.ownerId, me.checkin?.state ?? null, checkIn.count);
   const drill = useDrillReport(vault.key);
+  const { pathname } = useLocation();
+  const tour = useTour({
+    ownerId: me.ownerId,
+    // Throwaway demo accounts only: a real account, even with demo mode on, keeps the "Try this" card.
+    demo: me.demoMode && me.email === null,
+    state: me.checkin?.state ?? null,
+    flags: guide.flags,
+    unlocked: vault.status === 'unlocked',
+    clockRunning: clock.running,
+    hasReport: drill.report !== null,
+    route: pathname,
+  });
   const breakpoint = useBreakpoint();
   const now = useNow(1000);
 
@@ -87,6 +103,7 @@ export function OwnerProvider({ me, refresh, children }: { me: Me; refresh: () =
     checkIn,
     guide,
     drill,
+    tour,
     breakpoint,
     now,
     announce,

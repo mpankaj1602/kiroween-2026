@@ -1,6 +1,6 @@
 import type { CheckinInfo } from '../api';
 
-/** What the demo visitor has done or seen in this tab session. Every flag only ever goes from false to true. */
+/** What the demo visitor has done or seen with this demo account. Every flag only ever goes from false to true. */
 export interface GuideFlags {
   checkedIn: boolean;
   drilled: boolean;

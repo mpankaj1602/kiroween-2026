@@ -30,7 +30,7 @@ Commit each task as "Spec 5 task N: <title>" with its journal line in `docs/kiro
 
 ### Part B: on branch `tour`
 
-- [ ] 4. Tour logic
+- [x] 4. Tour logic
   - `lib/tour.ts`: Beats, Chapters, `advance`, `applyEvent`, `tourView`, `finishFromPortal`, and the store key.
   - `hooks/useGuideProgress.ts`: flags move from `sessionStorage` to `localStorage`.
   - `hooks/useTour.ts`: reads and writes `tour:<ownerId>`, listens to `storage`, builds the facts, runs `advance` when they change, and exposes the view and the actions. Mounted in `OwnerProvider`.

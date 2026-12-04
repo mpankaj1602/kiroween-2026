@@ -6,7 +6,7 @@ const keyFor = (ownerId: string) => `guide-progress:${ownerId}`;
 
 function read(ownerId: string): GuideFlags {
   try {
-    return { ...NO_PROGRESS, ...(JSON.parse(sessionStorage.getItem(keyFor(ownerId)) ?? '{}') as Partial<GuideFlags>) };
+    return { ...NO_PROGRESS, ...(JSON.parse(localStorage.getItem(keyFor(ownerId)) ?? '{}') as Partial<GuideFlags>) };
   } catch {
     return NO_PROGRESS;
   }
@@ -14,16 +14,16 @@ function read(ownerId: string): GuideFlags {
 
 function write(ownerId: string, flags: GuideFlags): void {
   try {
-    sessionStorage.setItem(keyFor(ownerId), JSON.stringify(flags));
+    localStorage.setItem(keyFor(ownerId), JSON.stringify(flags));
   } catch {
     // Storage can be blocked; progress then lasts only while the page is open.
   }
 }
 
 /**
- * The demo guide's ticks for this tab session. States are observed from `/api/me`; check-ins, drills and opened
- * keeper links are marked by the views. Flags are written to sessionStorage at once, so a mark made just
- * before leaving for the release portal survives the trip.
+ * The demo guide's ticks for this owner on this device. States are observed from `/api/me`; check-ins, drills and
+ * opened keeper links are marked by the views. Flags are written to localStorage at once, keyed by the owner id
+ * (spec 5), so the tour survives a reload and the release portal tab can see them.
  */
 export function useGuideProgress(ownerId: string, state: CheckinInfo['state'] | null, checkIns: number) {
   const [flags, setFlags] = useState<GuideFlags>(() => read(ownerId));
