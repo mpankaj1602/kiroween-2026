@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CheckinInfo } from '../api';
 import type { GuideFlags } from '../lib/guideProgress';
-import { advance, applyEvent, initialStore, parseStore, tourKey, tourView, type TourEvent, type TourFacts, type TourStore } from '../lib/tour';
+import { advance, applyEvent, finishFromPortal, initialStore, parseStore, tourKey, tourView, type TourEvent, type TourFacts, type TourStore } from '../lib/tour';
 
 function read(key: string): TourStore | null {
   try {
@@ -95,3 +95,14 @@ export function useTour(opts: {
 }
 
 export type TourApi = ReturnType<typeof useTour>;
+
+/**
+ * The release portal opened a demo vault: write "finished" for that owner, so the owner tab (which hears the
+ * `storage` event) moves to the done card on its own. A skipped or missing tour is left as it is.
+ */
+export function finishTourFromPortal(ownerId: string): void {
+  const key = tourKey(ownerId);
+  const s = read(key);
+  const next = finishFromPortal(s);
+  if (next && next !== s) write(key, next);
+}

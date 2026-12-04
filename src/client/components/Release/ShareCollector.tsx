@@ -6,6 +6,7 @@ import { combineShares } from '../../crypto/shares';
 import { importVaultKey } from '../../crypto/vaultKey';
 import { COPY } from '../../copy';
 import { ESTATE_TYPES } from '../../../shared/entryTypes';
+import { finishTourFromPortal } from '../../hooks/useTour';
 import { MemorialCandles } from './MemorialCandles';
 
 interface Verified {
@@ -141,6 +142,8 @@ export function ShareCollector({ token, onDemo }: { token: string | null; onDemo
         out.push({ id: e.id, type: e.entryType, title: plain.title, body: plain.body });
       }
       setOpened(out);
+      // A demo opened from the tour: the owner's tab moves to its done card (spec 5). Nothing is shown here.
+      if (info?.demoOwnerId) finishTourFromPortal(info.demoOwnerId);
     } catch (e) {
       setError(e instanceof ApiError ? releaseMessage(e) : COPY.releaseErrors.decryptionFailed);
     } finally {

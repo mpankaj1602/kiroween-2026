@@ -47,7 +47,7 @@ Commit each task as "Spec 5 task N: <title>" with its journal line in `docs/kiro
   - `OwnerFrame` renders `TourOverlay`. Bubble actions: "Start the tour", "Explore on my own", Next (closing the phone card and opening `/vault/drill`, or opening `/`), "Start the clock" (the demo clock), "Take me there", "Finish the tour", "Done", "Start a fresh demo", "Make a real account". "Copy share" reports to the tour.
   - `pages/HomePage.tsx` and `components/Tour/TourLauncher.tsx`: the "Try this" card hidden while the tour runs, the Launcher after a skip or finish, the fresh-demo offer on a released vault.
   - _Requirements: 8.1–8.6, 10.1, 11.1–11.3_
-- [ ] 7. Portal hand-off
+- [x] 7. Portal hand-off
   - `Release/ShareCollector.tsx`: read the Tour_Store for the demo owner; after the vault opens, write `finishFromPortal`. No overlay, no ghost, the bar as in task 3.
   - _Requirements: 12.1–12.3_
 - [ ] 8. Verify, then ship
