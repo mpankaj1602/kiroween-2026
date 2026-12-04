@@ -67,7 +67,7 @@ The video tells the story in STAR order, working backwards from the customer, th
 ### Requirement 9: Retakes
 #### Acceptance Criteria
 1. EACH Take SHALL be a fresh demo account.
-2. IF the drill report is the rule-based fallback rather than "Written by the AI", or the calavera stays a template, THEN THE Recorder SHALL abandon the Take, wait 60 s, and take it again, up to 3 Takes. (Follow-up) A template calavera (`calaveraSource` "template") is a retake too, because the narration says "written by AI". IF the third Take's calavera is also a template, THEN THE Recorder SHALL keep that Take and the report SHALL say so.
+2. IF the drill report is the rule-based fallback rather than "Written by the AI", or the calavera asked the AI and fell back, THEN THE Recorder SHALL abandon the Take, wait 60 s, and take it again, up to 3 Takes. (Follow-up) A template calavera with no AI request is not a retake: the tour checks in while the vault is locked, so its calavera is always a template, and line 3 says "a playful mock epitaph about you", not "written by AI".
 3. THE Recorder SHALL log every retake and its reason.
 ### Requirement 10: Cards
 #### Acceptance Criteria
@@ -82,6 +82,7 @@ The video tells the story in STAR order, working backwards from the customer, th
 2. EACH Narration_Line SHALL be placed at its Scene's start in Output_Time with `adelay`, then mixed with `amix` (`normalize=0`) and `loudnorm` at I=-16.
 3. (Follow-up) Line 5 SHALL be split into parts with the same words, each voiced on its own: "Now stop checking in. In the demo, a day passes every second." at the Scene start; "Day seven, a reminder." when the rail's status (`data-testid="checkin-state"`) first shows Overdue; "Day nine, a final one." at Final reminder; "Day eleven, a grace period. Property tests check that nothing is ever released early." at Grace period; "On day eighteen, each keeper gets a link." at Released, all in Output_Time after cuts. EACH part SHALL start at its moment or 0.2 s after the previous part ends, whichever is later, and Scene 5 SHALL end 0.4 s after the later of its action and its last part.
 4. (Follow-up) Every part of line 5 SHALL start within 1.5 s of its moment, and no silence in the video SHALL last over 5 s (`silencedetect` at -40 dB).
+5. (Follow-up) WHERE a pause between two parts of line 5 is longer than 3 s, THE Builder SHALL speed up the Take's frames in that pause evenly, by at most 2.5x, so it lasts about 3 s. Each part SHALL stay on its state change, and everything after the pause SHALL move earlier by the time saved. The Take is not recorded again for this.
 ### Requirement 12: Captions
 #### Acceptance Criteria
 1. THE SRT SHALL come from the same timings as the audio, with at most 2 lines of about 42 characters per cue. Line 5's cues SHALL follow its parts.

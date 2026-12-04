@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureVoice, OUT, probeDuration, VOICE_DIR } from './voice.mjs';
-import { captionCues, inAny, loadingCuts, mergeCuts, outTime, placeParts, selectFrames, toSrt } from './timeline.mjs';
+import { captionCues, inAny, loadingCuts, makeWarp, mergeCuts, outTime, pauseSpeedups, placeParts, selectFrames, toSrt, warpEntries } from './timeline.mjs';
 import { kiroFacts, recordCard, SLIDES, writeKiroCard } from './cards.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TAKE = path.join(OUT, 'take');
@@ -64,24 +64,29 @@ async function main() {
   const line = Object.fromEntries(voice.lines.map((l) => [l.scene, l]));
   const warnings = [];
   if (timings.voice !== voice.voice) warnings.push(`The take was timed for ${timings.voice}, the voice is now ${voice.voice}: record again.`);
-  if (timings.voiceHash !== voice.hash) warnings.push('The narration or voice changed since the take was timed: record again.');
+  // The narration may change after the take (a reworded line): the scenes keep their recorded lengths, and the
+  // narration check below says whether every line still fits its scene.
+  const narrationChanged = timings.voiceHash !== voice.hash;
   fs.rmSync(BUILD, { recursive: true, force: true });
   fs.mkdirSync(BUILD, { recursive: true });
   // Scenes 1 to 6: the Take, with its cuts closed up.
   const loading = loadingCuts(timings.loading, timings.spans, timings.end);
   const cuts = mergeCuts([...timings.cuts, ...loading]);
-  const appEntries = selectFrames({ frames: timings.frames, cuts, dirty: loading, T0: timings.T0, end: timings.end });
-  const appMs = outTime(timings.end, timings.T0, cuts);
-  writeConcat(path.join(BUILD, 'app.ffconcat'), path.join(TAKE, 'frames'), appEntries);
-  const scenes = timings.scenes.map((s) => ({
-    n: s.n,
-    star: line[s.n].star,
-    start: outTime(s.start, timings.T0, cuts),
-    end: outTime(s.end, timings.T0, cuts),
-    source: 'take',
-  }));
+  const takeEntries = selectFrames({ frames: timings.frames, cuts, dirty: loading, T0: timings.T0, end: timings.end });
+  const takeScenes = timings.scenes.map((s) => ({ n: s.n, start: outTime(s.start, timings.T0, cuts), end: outTime(s.end, timings.T0, cuts) }));
   // Scene 1 opens on the first frame: the sign-in page, recorded before the scene mark a few ms later.
-  scenes[0].start = 0;
+  takeScenes[0].start = 0;
+  const takeStatus = Object.fromEntries(Object.entries(timings.statusSeen ?? {}).map(([st, t]) => [st, outTime(t, timings.T0, cuts)]));
+  // Scene 5's long pauses: where the narration waits more than 3 s for the next state, the take's frames run
+  // faster (evenly, at most 2.5x) so the pause lasts about 3 s. Each part still starts on its state change, since
+  // the moment is warped with the frames, and everything after a pause moves earlier.
+  const s5 = takeScenes.find((s) => s.n === 5);
+  const speedups = pauseSpeedups(placeParts(line[5].parts, { ...takeStatus, start: s5.start })).filter((p) => p.a >= s5.start && p.b <= s5.end);
+  const warp = makeWarp(speedups);
+  const appEntries = warpEntries(takeEntries, warp);
+  const appMs = warp(outTime(timings.end, timings.T0, cuts));
+  writeConcat(path.join(BUILD, 'app.ffconcat'), path.join(TAKE, 'frames'), appEntries);
+  const scenes = takeScenes.map((s) => ({ n: s.n, star: line[s.n].star, start: warp(s.start), end: warp(s.end), source: 'take' }));
   // Scene 7: the Kiro clip, else the Kiro card. The card is rewritten from the repo on every build either way.
   const d7 = line[7].duration + 400;
   const d8 = line[8].duration + 400;
@@ -113,7 +118,7 @@ async function main() {
   const total = totalMs / 1000;
   // Narration segments: each part of each line, placed at its moment (the scene start, or for scene 5 the first
   // time the rail showed a state) or 200 ms after the previous part ends, whichever is later.
-  const statusOut = Object.fromEntries(Object.entries(timings.statusSeen ?? {}).map(([st, t]) => [st, outTime(t, timings.T0, cuts)]));
+  const statusOut = Object.fromEntries(Object.entries(takeStatus).map(([st, t]) => [st, warp(t)]));
   const segments = scenes.flatMap((s) =>
     placeParts(line[s.n].parts, { ...statusOut, start: s.start }).map((p, i) => ({ ...p, scene: s.n, part: i + 1, of: line[s.n].parts.length, ...line[s.n].parts[i] })),
   );
@@ -192,7 +197,7 @@ async function main() {
   const mids = scenes.map((s) => Math.round(((s.start + s.end) / 2 / 1000) * FPS));
   ffmpeg(['-i', MP4, '-vf', `select='${mids.map((n) => `eq(n\\,${n})`).join('+')}',scale=960:540:flags=lanczos,tile=2x4`, '-fps_mode', 'passthrough', '-frames:v', '1', '-q:v', '2', CONTACT]);
   // Cut review: the last frame before and the first frame after each place where the take closes up.
-  const joins = cuts.filter((c) => c.b > timings.T0 && c.a < timings.end).map((c) => outTime(c.a, timings.T0, cuts) / 1000);
+  const joins = cuts.filter((c) => c.b > timings.T0 && c.a < timings.end).map((c) => warp(outTime(c.a, timings.T0, cuts)) / 1000);
   const around = [...new Set(joins.flatMap((t) => [Math.max(0, Math.round(t * FPS) - 1), Math.round(t * FPS) + 1]))].sort((a, b) => a - b);
   const rows = Math.ceil(around.length / 4);
   ffmpeg(['-i', MP4, '-vf', `select='${around.map((n) => `eq(n\\,${n})`).join('+')}',scale=480:270:flags=lanczos,tile=4x${rows}`, '-fps_mode', 'passthrough', '-frames:v', '1', '-q:v', '3', CUTS]);
@@ -263,7 +268,14 @@ async function main() {
     value: `${silences.length} pauses; the longest is ${(longest.to - longest.from).toFixed(2)} s, from ${clock(longest.from)} to ${clock(longest.to)}`,
     ok: silences.every((x) => x.to - x.from <= 5),
   };
-  checks.captions = { value: `${cues.length} cues, at most ${Math.max(...cues.map((c) => c.lines.length))} lines, longest line ${Math.max(...cues.flatMap((c) => c.lines.map((l) => l.length)))} chars`, ok: cues.every((c) => c.lines.length <= 2) };
+  // The captions say exactly the narration, word for word, and each cue sits inside its spoken part.
+  const said = voice.lines.map((l) => l.text).join(' ');
+  const captioned = cues.map((c) => c.lines.join(' ')).join(' ');
+  const cueInPart = cues.every((c) => segments.some((g) => c.start >= g.start - 1 && c.end <= g.end + 1));
+  checks.captions = {
+    value: `${cues.length} cues, at most ${Math.max(...cues.map((c) => c.lines.length))} lines, longest line ${Math.max(...cues.flatMap((c) => c.lines.map((l) => l.length)))} chars; text ${captioned === said ? 'matches' : 'does not match'} the narration; every cue ${cueInPart ? 'inside' : 'not inside'} its part`,
+    ok: cues.every((c) => c.lines.length <= 2) && captioned === said && cueInPart,
+  };
   const report = {
     voice: voice.voice,
     take: timings.take,
@@ -271,7 +283,9 @@ async function main() {
     frameSize: timings.frameSize,
     scaledTo: `${W}x${H}`,
     kiroClip: clipInfo,
-    cuts: cuts.map((c) => ({ at: s3(outTime(c.a, timings.T0, cuts)), length: s3(c.b - c.a), kinds: c.kinds })),
+    cuts: cuts.map((c) => ({ at: s3(warp(outTime(c.a, timings.T0, cuts))), length: s3(c.b - c.a), kinds: c.kinds })),
+    speedups: speedups.map((p) => ({ from: s3(warp(p.a)), was: s3(p.b - p.a), now: s3(warp(p.b) - warp(p.a)), factor: p.factor.toFixed(3) })),
+    narrationChanged,
     scenes: scenes.map((s) => ({ ...s, start: s3(s.start), end: s3(s.end), length: s3(s.end - s.start) })),
     narration: narration.map((x) => ({ ...x, moment: s3(x.moment), start: s3(x.start), end: s3(x.end), sceneStart: s3(x.sceneStart), sceneEnd: s3(x.sceneEnd) })),
     silences: silences.map((x) => ({ from: x.from.toFixed(2), to: x.to.toFixed(2), length: (x.to - x.from).toFixed(2) })),
@@ -285,6 +299,7 @@ async function main() {
   console.log(`\nVoice: ${voice.voice}. Take ${timings.take}${timings.retakes.length ? `, after ${timings.retakes.length} retake(s)` : ''}. Duration ${clock(duration)}.`);
   console.log('\nScene  STAR       Start     End       Source');
   for (const s of scenes) console.log(`${String(s.n).padEnd(6)} ${s.star.padEnd(10)} ${clock(s.start / 1000).padEnd(9)} ${clock(s.end / 1000).padEnd(9)} ${s.source}`);
+  for (const p of speedups) console.log(`\nScene 5 pause sped up ${p.factor.toFixed(2)}x: ${s3(p.b - p.a)} s of the take now lasts ${s3(warp(p.b) - warp(p.a))} s, from ${clock(warp(p.a) / 1000)}`);
   console.log('\nScene 5 narration parts (moment = the rail first shows the state)');
   for (const x of parts5) console.log(`  ${String(x.at).padEnd(15)} moment ${clock(x.moment / 1000)}  speech ${clock(x.start / 1000)} to ${clock(x.end / 1000)}`);
   console.log('\nChecks');

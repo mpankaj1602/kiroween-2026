@@ -93,6 +93,42 @@ export function placeParts(parts, moments, gap = 200) {
   }
   return out;
 }
+/**
+ * The pauses between placed narration parts (`{ start, end }`, in order) longer than `over` ms, each with the speed
+ * that brings it to about `target` ms, at most `maxFactor`: `{ a, b, factor }`.
+ */
+export function pauseSpeedups(placed, { over = 3000, target = 3000, maxFactor = 2.5 } = {}) {
+  const out = [];
+  for (let i = 1; i < placed.length; i++) {
+    const a = placed[i - 1].end;
+    const b = placed[i].start;
+    if (b - a > over) out.push({ a, b, factor: Math.min(maxFactor, (b - a) / target) });
+  }
+  return out;
+}
+/**
+ * A time warp for sped-up intervals `{ a, b, factor }` (sorted, not overlapping): time inside an interval runs
+ * `factor` times faster, and everything after it moves earlier by what it saved. Identity elsewhere.
+ */
+export function makeWarp(intervals) {
+  const sorted = [...intervals].sort((x, y) => x.a - y.a);
+  return (t) => {
+    let saved = 0;
+    for (const { a, b, factor } of sorted) {
+      if (t <= a) break;
+      const inside = Math.min(t, b) - a;
+      saved += inside - inside / factor;
+    }
+    return t - saved;
+  };
+}
+/** Concat entries `{ file, t, d }` on a warped timeline: each frame keeps its place, and lasts less where time runs fast. */
+export function warpEntries(entries, warp) {
+  return entries.map((e) => {
+    const t = warp(e.t);
+    return { ...e, t, d: warp(e.t + e.d) - t };
+  });
+}
 /** Split one narration line into caption chunks of at most `max` characters: sentences, then clauses, then words. */
 export function chunkLine(text, max = 84) {
   const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);

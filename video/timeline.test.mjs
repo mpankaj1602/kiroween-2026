@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { mergeCuts, outTime, loadingCuts, selectFrames, chunkLine, wrapCue, captionCues, toSrt, inAny, placeParts } from './timeline.mjs';
+import { mergeCuts, outTime, loadingCuts, selectFrames, chunkLine, wrapCue, captionCues, toSrt, inAny, placeParts, pauseSpeedups, makeWarp, warpEntries } from './timeline.mjs';
 test('mergeCuts merges overlaps and keeps kinds', () => {
   const m = mergeCuts([
     { a: 50, b: 60, kind: 'loading' },
@@ -101,6 +101,40 @@ test('placeParts starts each part at its moment, or 200 ms after the previous pa
     ],
   );
   assert.throws(() => placeParts(parts, { start: 0 }), /OVERDUE/);
+});
+test('pauseSpeedups brings long pauses to about 3 s, at most 2.5x', () => {
+  const placed = [
+    { start: 0, end: 3850 },
+    { start: 10_540, end: 11_960 },
+    { start: 14_000, end: 15_400 },
+    { start: 25_000, end: 27_000 },
+  ];
+  const sp = pauseSpeedups(placed);
+  assert.equal(sp.length, 2);
+  assert.deepEqual([sp[0].a, sp[0].b], [3850, 10_540]);
+  assert.ok(Math.abs(sp[0].factor - 6690 / 3000) < 1e-9);
+  // 9.6 s would need 3.2x: capped at 2.5x, so it lasts 3.84 s.
+  assert.equal(sp[1].factor, 2.5);
+});
+test('makeWarp speeds time inside each interval and shifts what follows', () => {
+  const w = makeWarp([{ a: 1000, b: 7000, factor: 2 }, { a: 10_000, b: 12_000, factor: 2.5 }]);
+  assert.equal(w(500), 500);
+  assert.equal(w(1000), 1000);
+  assert.equal(w(4000), 2500);
+  assert.equal(w(7000), 4000);
+  assert.equal(w(9000), 6000);
+  assert.equal(w(12_000), 7800);
+  assert.equal(w(20_000), 15_800);
+  // Monotonic, so no frame changes order.
+  for (let t = 0; t < 20_000; t += 37) assert.ok(w(t + 37) > w(t));
+});
+test('warpEntries keeps every frame and the total matches the warped length', () => {
+  const entries = Array.from({ length: 300 }, (_, i) => ({ file: `f${i}`, t: i * 50, d: 50 }));
+  const w = makeWarp([{ a: 2000, b: 8000, factor: 2 }]);
+  const out = warpEntries(entries, w);
+  assert.equal(out.length, entries.length);
+  assert.ok(Math.abs(out.reduce((s, e) => s + e.d, 0) - w(15_000)) < 1e-6);
+  assert.ok(out.every((e) => e.d > 0));
 });
 test('split narration lines keep the same words', () => {
   const { lines } = JSON.parse(fs.readFileSync(new URL('./narration.json', import.meta.url), 'utf8'));

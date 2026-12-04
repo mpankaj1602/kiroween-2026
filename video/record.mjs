@@ -438,7 +438,6 @@ async function runTake(n, voice, dir) {
   // Scenes with one part: its length. Scene 5's parts wait for the status, so its length is known only at its end.
   const narr = Object.fromEntries(voice.lines.map((l) => [l.scene, l.parts.length === 1 ? l.parts[0].duration : null]));
   const parts5 = voice.lines.find((l) => l.scene === 5).parts;
-  const finalTake = n === MAX_TAKES;
   const take = new Take(n, dir);
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: CHROME_ARGS });
   CLICKS.length = 0;
@@ -489,11 +488,11 @@ async function runTake(n, voice, dir) {
     s = take.sceneStart(3);
     await click(page, visible(page, '[data-tour="checkin"]'));
     const cal = await waitCalavera(page, COPY.calavera.writing);
-    if (cal === 'fallback' || cal === 'timeout') throw new Retake(`the calavera stayed a template (${cal})`);
+    if (cal === 'fallback') throw new Retake('the calavera asked the AI and fell back');
+    if (cal === 'timeout') throw new Retake('no calavera appeared within 40 s');
+    // A template is what the tour always gets (the vault is still locked at step 1), and line 3 no longer says
+    // "written by AI", so only an AI request that failed is a retake.
     take.notes.calaveraSource = cal;
-    // The narration says "written by AI": a template calavera is a retake, except on the last take, which is kept.
-    if (cal === 'template' && !finalTake) throw new Retake('the calavera is a template, and the narration says "written by AI"');
-    if (cal === 'template') log(`take ${n}: the calavera is a template on the last take (${MAX_TAKES}), so this take is kept`);
     await bubble(page, 'reward').waitFor();
     await take.waitNoLoading(page);
     take.notes.calavera = await visible(page, '[data-testid="calavera"] blockquote').innerText();
