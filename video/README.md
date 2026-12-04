@@ -4,7 +4,7 @@ Scripts that make the Last Will.exe demo video from the live site: a scripted br
 
 ## What you need
 
-- macOS, for the `say` voice. The scripts use "Ava (Premium)" if it is installed, else "Zoe (Premium)", else Samantha. Premium voices are in System Settings, Accessibility, Spoken Content.
+- macOS, for the `say` voice. The scripts use "Zoe (Premium)" if it is installed, else "Ava (Premium)", else Samantha (the order is in `narration.json`). Premium voices are in System Settings, Accessibility, Spoken Content. A new voice changes every line's length, so record again after changing it.
 - Google Chrome, installed in the usual place.
 - Homebrew `ffmpeg` (with libx264 and aac).
 - Node 22.18 or later. The scripts import `src/client/copy.ts` directly, so they need Node's built-in type stripping.
@@ -35,12 +35,12 @@ Everything goes to `video/out/`, which git ignores:
 
 ## Scene 7: the Kiro clip or the card
 
-If `video/assets/kiro.mov` exists, scene 7 uses it, trimmed or slowed to fit the narration and scaled to fit 1920x1080 on the app's night colour. Otherwise scene 7 is the "Built with Kiro" card, `slides/kiro.html`, which every build rewrites from the repo: the specs and their task counts, the steering files, the hook names, the test count and the journal. `node build.mjs --card` uses the card even when the clip exists, and `node cards.mjs` writes a still of each card to `out/` for a quick look.
+If `video/assets/kiro.mov` exists, scene 7 uses it (only that file: anything else in `assets/`, such as a raw recording, is ignored), trimmed or slowed to fit the narration and scaled to fit 1920x1080 on the app's night colour. Otherwise scene 7 is the "Built with Kiro" card, `slides/kiro.html`, which every build rewrites from the repo: the specs and their task counts, the steering files, the hook names, the test count and the journal. `node build.mjs --card` uses the card even when the clip exists, and `node cards.mjs` writes a still of each card to `out/` for a quick look.
 
 ## How the recording works
 
-- Chrome runs headless at 1600x900, the size the desktop layout was checked at, and a CDP screencast saves every frame with its timestamp. Chrome sends screencast frames at the CSS viewport size, so the build scales them to 1920x1080.
-- A visible cursor is drawn into each page, and every click is a real mouse move and press at the target's centre, so the tour's spotlight is exercised as a visitor would use it.
+- Chrome runs headless with a 1600x900 viewport, the size the desktop layout was checked at, at a device scale factor of 1.2, and a CDP screencast saves every frame with its timestamp. The screencast captures at Chrome's real scale factor, so Chrome is launched at 1.1999999 (1.2 itself rounds the window up to 1921 px wide) and every frame is exactly 1920x1080. A take with a frame of any other size fails.
+- A visible cursor is drawn into each of the site's pages, and every click is a real mouse move and press at the target's centre, so the tour's spotlight is exercised as a visitor would use it. Each press checks that the cursor and its ripple are on screen, on both tabs.
 - Waits are cut: the demo seeding, the new tab loading, and any moment when the app shows one of its busy messages from `copy.ts` (such as "Rehearsing…"). The page reports those itself, so no frame in the video shows one.
 - Each scene lasts as long as its action or its narration, whichever is longer, plus 0.4 s.
 - If the Death Drill falls back to the rule-based report, or the AI calavera falls back, the take is dropped and taken again after 60 s, for the AI provider's per-minute limit. Up to 4 takes.

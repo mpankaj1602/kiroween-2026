@@ -10,6 +10,25 @@ const BASE = (process.env.VIDEO_URL ?? 'https://last-will-exe.lastwill-exe.worke
 const MAX_TAKES = Number(process.env.VIDEO_TAKES ?? 4);
 const RETAKE_WAIT_MS = 60_000;
 const VIEWPORT = { width: 1600, height: 900 };
+/** What every screencast frame must be: the viewport at deviceScaleFactor 1.2. */
+const CAPTURE = { width: 1920, height: 1080 };
+/**
+ * The screencast captures the window at its real scale factor, not the emulated one, so Chrome itself runs at 1.2.
+ * Chrome keeps the factor as a float32 (1.2 is 1.2000000477), and 1600 x that rounds up to 1921 px; a factor a hair
+ * under 1.2 makes the window exactly 1920x1080 while the page still sees devicePixelRatio 1.2.
+ */
+const CHROME_ARGS = ['--force-device-scale-factor=1.1999999'];
+/** A JPEG's pixel size, from its SOF marker. */
+function jpegSize(buf) {
+  for (let i = 2; i + 9 < buf.length; ) {
+    const marker = buf[i + 1];
+    if (marker >= 0xc0 && marker <= 0xc3) return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) };
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return null;
+}
+/** Every click: where it landed, and whether the cursor and its ripple were on screen there. */
+const CLICKS = [];
 const TAKE_DIR = path.join(OUT, 'take');
 const TMP_DIR = path.join(OUT, 'take-tmp');
 const LOG_FILE = path.join(OUT, 'takes.log');
@@ -40,7 +59,11 @@ function log(line) {
  * 1 px screen-reader regions do not count.
  */
 function initScript({ loading }) {
-  if (window !== window.top) return;
+  // Only the site's own documents. A tab opened by a link starts as an empty about:blank document, where
+  // Playwright's wrapper for __videoLoading already exists but Chrome's binding behind it does not, so a call
+  // there threw "this._global[this._globalBindingName] is not a function". The site's document replaces it at once.
+  if (window !== window.top || !/^https?:$/.test(location.protocol)) return;
+  window.__videoRipples = 0;
   let x = -100;
   let y = -100;
   let cursor = null;
@@ -86,6 +109,7 @@ function initScript({ loading }) {
   addEventListener(
     'mousedown',
     (e) => {
+      window.__videoRipples++;
       const r = document.createElement('div');
       r.className = '__video-ripple';
       r.style.left = `${e.clientX}px`;
@@ -121,7 +145,7 @@ function initScript({ loading }) {
     queued = false;
     const now = shown();
     if (now !== on) {
-      // In a new tab the binding can be missing for a moment: forget the state, so the next check reports it.
+      // If the binding ever fails, forget the state, so the next check reports it again.
       try {
         const sent = window.__videoLoading?.(now, Date.now());
         if (!sent) return;
@@ -130,6 +154,7 @@ function initScript({ loading }) {
           on = null;
         });
       } catch {
+        window.__videoBindingFails = (window.__videoBindingFails ?? 0) + 1;
         on = null;
       }
     }
@@ -222,11 +247,11 @@ class Take {
       const ts = Math.max(f.metadata.timestamp * 1000, from);
       const file = `${String(this.frames.length + 1).padStart(6, '0')}.jpg`;
       this.frames.push({ file, ts, page: rec.idx });
-      this.frameSize ??= { w: f.metadata.deviceWidth, h: f.metadata.deviceHeight };
-      if (f.metadata.deviceWidth !== VIEWPORT.width || f.metadata.deviceHeight !== VIEWPORT.height) {
-        this.badFrames.push(`${file} ${f.metadata.deviceWidth}x${f.metadata.deviceHeight}`);
-      }
-      this.writes.push(fs.promises.writeFile(path.join(this.framesDir, file), Buffer.from(f.data, 'base64')));
+      const data = Buffer.from(f.data, 'base64');
+      const size = jpegSize(data);
+      this.frameSize ??= size;
+      if (!size || size.w !== CAPTURE.width || size.h !== CAPTURE.height) this.badFrames.push(`${file} ${size ? `${size.w}x${size.h}` : 'unreadable'}`);
+      this.writes.push(fs.promises.writeFile(path.join(this.framesDir, file), data));
     });
     await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1 });
     this.active = rec;
@@ -335,9 +360,19 @@ async function click(page, locator, pressMs = 140) {
     await page.mouse.move(at.x, at.y, { steps: 6 });
   }
   await sleep(120);
+  const before = await page.evaluate(() => window.__videoRipples);
   await page.mouse.down();
+  // The cursor's tip must be at the press, and the press must have drawn its ripple, on whichever tab this is.
+  const seen = await page.evaluate(() => {
+    const c = document.getElementById('__video-cursor');
+    const r = c?.getBoundingClientRect();
+    return { ripples: window.__videoRipples, rippleOnScreen: !!document.querySelector('.__video-ripple'), tip: r ? { x: r.left + 2, y: r.top + 1.5 } : null };
+  });
   await sleep(pressMs);
   await page.mouse.up();
+  const ok = !!seen.tip && Math.abs(seen.tip.x - at.x) < 2 && Math.abs(seen.tip.y - at.y) < 2 && seen.ripples === before + 1 && seen.rippleOnScreen;
+  CLICKS.push({ path: new URL(page.url()).pathname, at, tip: seen.tip, ripple: seen.rippleOnScreen, ok });
+  if (!ok) throw new Error(`the cursor or its ripple did not show for a click on ${new URL(page.url()).pathname}: ${JSON.stringify(seen)} at ${JSON.stringify(at)}`);
   return at;
 }
 /**
@@ -372,15 +407,24 @@ async function waitCalavera(page, writing, timeout = 40_000) {
 async function runTake(n, voice, dir) {
   const narr = Object.fromEntries(voice.lines.map((l) => [l.scene, l.duration]));
   const take = new Take(n, dir);
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: 'chrome', headless: true, args: CHROME_ARGS });
+  CLICKS.length = 0;
   let page = null;
   try {
     const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1.2 });
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
     await context.exposeBinding('__videoLoading', ({ page: p }, on, t) => take.onLoading(p, on, t));
     await context.addInitScript(initScript, { loading: LOADING });
+    // Every tab's errors from its first document on, the keeper tab's about:blank included.
+    take.notes.pageErrors = [];
+    context.on('page', (p) => {
+      const who = take.pageIndex(p) === 0 ? 'owner' : 'keeper';
+      p.on('pageerror', (e) => {
+        take.notes.pageErrors.push(`${who}: ${e.message}`);
+        log(`take ${n}: ${who} page error: ${e.message}`);
+      });
+    });
     page = await context.newPage();
-    page.on('pageerror', (e) => log(`take ${n}: page error: ${e.message}`));
     take.pageIndex(page);
     // Signed out: a new context has no session.
     await page.goto(`${BASE}/signin`, { waitUntil: 'networkidle' });
@@ -477,7 +521,6 @@ async function runTake(n, voice, dir) {
     const at = await click(page, link);
     const keeper = await opened;
     take.pageIndex(keeper);
-    keeper.on('pageerror', (e) => log(`take ${n}: keeper page error: ${e.message}`));
     await keeper.bringToFront();
     // The new tab starts as a blank dark page while the portal loads: cut until its share fields are on screen.
     const portalLoad = take.cutStart('portal');
@@ -527,7 +570,14 @@ async function runTake(n, voice, dir) {
     await take.sceneEnd(s, narr[6]);
     take.end = s.end;
     await take.stop();
-    if (take.badFrames.length) throw new Error(`${take.badFrames.length} frames were not ${VIEWPORT.width}x${VIEWPORT.height}: ${take.badFrames.slice(0, 3).join(', ')}`);
+    take.notes.bindingFails = { owner: await page.evaluate(() => window.__videoBindingFails ?? 0), keeper: await keeper.evaluate(() => window.__videoBindingFails ?? 0) };
+    take.notes.clicks = {
+      owner: CLICKS.filter((c) => c.path !== '/release').length,
+      keeper: CLICKS.filter((c) => c.path === '/release').length,
+      allShown: CLICKS.every((c) => c.ok),
+    };
+    take.notes.devicePixelRatio = await keeper.evaluate(() => devicePixelRatio);
+    if (take.badFrames.length) throw new Error(`${take.badFrames.length} frames were not ${CAPTURE.width}x${CAPTURE.height}: ${take.badFrames.slice(0, 3).join(', ')}`);
     return take;
   } catch (e) {
     if (page) await page.screenshot({ path: path.join(OUT, `take-${n}-failed.png`) }).catch(() => {});

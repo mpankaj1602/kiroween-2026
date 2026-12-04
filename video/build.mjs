@@ -12,6 +12,7 @@ import { kiroFacts, recordCard, SLIDES, writeKiroCard } from './cards.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TAKE = path.join(OUT, 'take');
 const BUILD = path.join(OUT, 'build');
+/** The user's edited Kiro clip. Only this file is used: never kiro-raw.mov or anything else in assets/. */
 const CLIP = path.join(HERE, 'assets', 'kiro.mov');
 const MP4 = path.join(OUT, 'last-will-exe-demo.mp4');
 const SRT = path.join(OUT, 'last-will-exe-demo.srt');
@@ -211,6 +212,15 @@ async function main() {
     },
     faststart: { value: boxes.join(' '), ok: boxes.indexOf('moov') >= 0 && boxes.indexOf('moov') < boxes.indexOf('mdat') },
     loudness: { value: `${final.input_i} LUFS`, ok: Math.abs(Number(final.input_i) + 16) <= 1 },
+    capture: {
+      value: `take frames ${timings.frameSize?.w}x${timings.frameSize?.h} at devicePixelRatio ${timings.notes.devicePixelRatio?.toFixed(4)}`,
+      ok: timings.frameSize?.w === W && timings.frameSize?.h === H,
+    },
+    pageErrors: { value: `${timings.notes.pageErrors?.length ?? 'unknown'} page errors; binding failures owner ${timings.notes.bindingFails?.owner}, keeper ${timings.notes.bindingFails?.keeper}`, ok: timings.notes.pageErrors?.length === 0 },
+    clicks: {
+      value: `${timings.notes.clicks?.owner} clicks on the owner tab and ${timings.notes.clicks?.keeper} on the keeper tab, cursor and ripple shown for ${timings.notes.clicks?.allShown ? 'all' : 'not all'}`,
+      ok: timings.notes.clicks?.allShown === true && timings.notes.clicks.keeper > 0,
+    },
     noLoadingFrames: (() => {
       const ts = new Map(timings.frames.map((f) => [f.file, f.ts]));
       const shown = appEntries.filter((e) => inAny(ts.get(e.file), loading)).length;

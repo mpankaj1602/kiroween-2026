@@ -1,6 +1,6 @@
 {
   "rate": 172,
-  "voices": ["Ava (Premium)", "Zoe (Premium)", "Samantha"],
+  "voices": ["Zoe (Premium)", "Ava (Premium)", "Samantha"],
   "lines": [
     {
       "scene": 1,

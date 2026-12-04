@@ -36,7 +36,7 @@ The video tells the story in STAR order, working backwards from the customer, th
 4. THE tooling SHALL NOT change any file outside `video/`, `.gitignore`, this spec and `docs/kiro-journal.md`, and SHALL NOT deploy.
 ### Requirement 4: Capture
 #### Acceptance Criteria
-1. THE Recorder SHALL use a 1600x900 viewport with `deviceScaleFactor` 1.2.
+1. THE Recorder SHALL use a 1600x900 viewport with `deviceScaleFactor` 1.2, and every screencast frame SHALL be 1920x1080. IF any frame is another size, THEN the Take SHALL fail.
 2. THE Recorder SHALL capture with a CDP screencast (`Page.startScreencast`, JPEG quality 92, every frame), acknowledge each frame and save its timestamp.
 3. THE Builder SHALL build the video with the ffmpeg concat demuxer using per-frame durations, then a constant 30 fps.
 4. IF the screencast frames are not 1920x1080, THEN THE Builder SHALL scale them to 1920x1080 and the report SHALL say so.
@@ -78,7 +78,7 @@ The video tells the story in STAR order, working backwards from the customer, th
 5. `end.html` SHALL show the Last Will.exe mark, "A dead man's switch with manners.", the live URL large (`last-will-exe.lastwill-exe.workers.dev`), "Try the demo. No sign-up." and a small line "Built with Kiro for Kiroween 2026".
 ### Requirement 11: Voice and audio
 #### Acceptance Criteria
-1. THE voice SHALL be "Ava (Premium)" if `say -v '?'` lists it, else "Zoe (Premium)", else Samantha, at `-r 172`, one file per Narration_Line, converted to 48 kHz WAV.
+1. THE voice SHALL be "Zoe (Premium)" if `say -v '?'` lists it, else "Ava (Premium)", else Samantha, at `-r 172`, one file per Narration_Line, converted to 48 kHz WAV. (Follow-up: Zoe replaced Ava as the first choice; the order lives in `narration.json`.)
 2. EACH Narration_Line SHALL be placed at its Scene's start in Output_Time with `adelay`, then mixed with `amix` (`normalize=0`) and `loudnorm` at I=-16.
 ### Requirement 12: Captions
 #### Acceptance Criteria
