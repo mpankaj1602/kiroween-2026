@@ -38,34 +38,45 @@ function synth(text, voice, rate, wav) {
   fs.rmSync(aiff);
   return Math.round(probeDuration(wav) * 1000);
 }
+/** A line's parts: its own `parts` (same words, each with the moment it waits for), or the whole line at the scene start. */
+export function lineParts(l) {
+  return l.parts ?? [{ at: 'start', text: l.text }];
+}
 /**
- * Make (or reuse) the voice: `{ voice, rate, lines: [{ scene, star, text, file, duration, chunks: [{ text, duration }] }] }`,
- * durations in milliseconds. Written to out/voice/voice.json.
+ * Make (or reuse) the voice: `{ voice, rate, hash, lines: [{ scene, star, text, duration, parts: [{ at, text, file,
+ * duration, chunks: [{ text, duration }] }] }] }`, durations in milliseconds. Each part is voiced on its own, so it
+ * can be placed at its own moment. Written to out/voice/voice.json.
  */
 export function ensureVoice({ log = console.log } = {}) {
   const narration = readNarration();
   const voice = pickVoice(narration.voices);
   const rate = narration.rate;
   const hash = createHash('sha1')
-    .update(JSON.stringify({ voice, rate, lines: narration.lines.map((l) => l.text) }))
+    .update(JSON.stringify({ voice, rate, lines: narration.lines.map((l) => lineParts(l)) }))
     .digest('hex');
   const index = path.join(VOICE_DIR, 'voice.json');
   if (fs.existsSync(index)) {
     const prev = JSON.parse(fs.readFileSync(index, 'utf8'));
-    if (prev.hash === hash && prev.lines.every((l) => fs.existsSync(path.join(VOICE_DIR, l.file)))) return prev;
+    if (prev.hash === hash && prev.lines.every((l) => l.parts?.every((p) => fs.existsSync(path.join(VOICE_DIR, p.file))))) return prev;
   }
   fs.rmSync(VOICE_DIR, { recursive: true, force: true });
   fs.mkdirSync(path.join(VOICE_DIR, 'chunks'), { recursive: true });
   log(`Voice: ${voice}, rate ${rate}`);
   const lines = narration.lines.map((l) => {
-    const file = `line-${l.scene}.wav`;
-    const duration = synth(l.text, voice, rate, path.join(VOICE_DIR, file));
-    const chunks = chunkLine(l.text).map((text, i) => ({
-      text,
-      duration: synth(text, voice, rate, path.join(VOICE_DIR, 'chunks', `line-${l.scene}-${i + 1}.wav`)),
-    }));
-    log(`  scene ${l.scene}: ${(duration / 1000).toFixed(2)} s, ${chunks.length} caption cues`);
-    return { scene: l.scene, star: l.star, text: l.text, file, duration, chunks };
+    const split = lineParts(l);
+    const parts = split.map((p, pi) => {
+      const name = split.length > 1 ? `line-${l.scene}-part-${pi + 1}` : `line-${l.scene}`;
+      const file = `${name}.wav`;
+      const duration = synth(p.text, voice, rate, path.join(VOICE_DIR, file));
+      const chunks = chunkLine(p.text).map((text, i) => ({
+        text,
+        duration: synth(text, voice, rate, path.join(VOICE_DIR, 'chunks', `${name}-${i + 1}.wav`)),
+      }));
+      return { at: p.at, text: p.text, file, duration, chunks };
+    });
+    const duration = parts.reduce((s, p) => s + p.duration, 0);
+    log(`  scene ${l.scene}: ${(duration / 1000).toFixed(2)} s in ${parts.length} part(s), ${parts.reduce((s, p) => s + p.chunks.length, 0)} caption cues`);
+    return { scene: l.scene, star: l.star, text: l.text, duration, parts };
   });
   const out = { voice, rate, hash, lines };
   fs.writeFileSync(index, JSON.stringify(out, null, 2));

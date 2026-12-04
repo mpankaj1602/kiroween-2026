@@ -25,7 +25,14 @@
     {
       "scene": 5,
       "star": "Action",
-      "text": "Now stop checking in. In the demo, a day passes every second. Day seven, a reminder. Day nine, a final one. Day eleven, a grace period. Property tests check that nothing is ever released early. On day eighteen, each keeper gets a link."
+      "text": "Now stop checking in. In the demo, a day passes every second. Day seven, a reminder. Day nine, a final one. Day eleven, a grace period. Property tests check that nothing is ever released early. On day eighteen, each keeper gets a link.",
+      "parts": [
+        { "at": "start", "text": "Now stop checking in. In the demo, a day passes every second." },
+        { "at": "OVERDUE", "text": "Day seven, a reminder." },
+        { "at": "FINAL_REMINDER", "text": "Day nine, a final one." },
+        { "at": "GRACE", "text": "Day eleven, a grace period. Property tests check that nothing is ever released early." },
+        { "at": "RELEASED", "text": "On day eighteen, each keeper gets a link." }
+      ]
     },
     {
       "scene": 6,

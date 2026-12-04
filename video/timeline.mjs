@@ -77,6 +77,22 @@ export function selectFrames({ frames, cuts, dirty, T0, end }) {
     .map((e, i) => ({ file: e.file, t: e.t, d: (i + 1 < dedup.length ? dedup[i + 1].t : total) - e.t }))
     .filter((e) => e.d > 0);
 }
+/**
+ * Where each part of a narration line plays, in Output_Time: a part starts at its moment or `gap` ms after the
+ * previous part ends, whichever is later. `parts` are `{ at, duration }`; `moments` maps each `at` to its time, and
+ * the first part may use `start`. Returns `{ at, moment, start, end }` per part.
+ */
+export function placeParts(parts, moments, gap = 200) {
+  const out = [];
+  for (const p of parts) {
+    const moment = moments[p.at];
+    if (moment === undefined || moment === null) throw new Error(`no moment for narration part "${p.at}"`);
+    const prev = out.at(-1);
+    const start = prev ? Math.max(moment, prev.end + gap) : moment;
+    out.push({ at: p.at, moment, start, end: start + p.duration });
+  }
+  return out;
+}
 /** Split one narration line into caption chunks of at most `max` characters: sentences, then clauses, then words. */
 export function chunkLine(text, max = 84) {
   const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);

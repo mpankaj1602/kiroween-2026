@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { mergeCuts, outTime, loadingCuts, selectFrames, chunkLine, wrapCue, captionCues, toSrt, inAny } from './timeline.mjs';
+import { mergeCuts, outTime, loadingCuts, selectFrames, chunkLine, wrapCue, captionCues, toSrt, inAny, placeParts } from './timeline.mjs';
 test('mergeCuts merges overlaps and keeps kinds', () => {
   const m = mergeCuts([
     { a: 50, b: 60, kind: 'loading' },
@@ -81,6 +81,32 @@ test('chunkLine and wrapCue keep every cue to 2 lines of about 42 characters', (
       assert.ok(w.length <= 2);
       for (const l of w) assert.ok(l.length <= 46, `${l.length}: ${l}`);
     }
+  }
+});
+test('placeParts starts each part at its moment, or 200 ms after the previous part ends', () => {
+  const parts = [
+    { at: 'start', duration: 4000 },
+    { at: 'OVERDUE', duration: 1500 },
+    { at: 'FINAL_REMINDER', duration: 1500 },
+    { at: 'RELEASED', duration: 2000 },
+  ];
+  const placed = placeParts(parts, { start: 1000, OVERDUE: 10_000, FINAL_REMINDER: 11_000, RELEASED: 30_000 });
+  assert.deepEqual(
+    placed.map((p) => [p.start, p.end]),
+    [
+      [1000, 5000],
+      [10_000, 11_500],
+      [11_700, 13_200],
+      [30_000, 32_000],
+    ],
+  );
+  assert.throws(() => placeParts(parts, { start: 0 }), /OVERDUE/);
+});
+test('split narration lines keep the same words', () => {
+  const { lines } = JSON.parse(fs.readFileSync(new URL('./narration.json', import.meta.url), 'utf8'));
+  for (const l of lines.filter((x) => x.parts)) {
+    assert.equal(l.parts.map((p) => p.text).join(' '), l.text);
+    assert.equal(l.parts[0].at, 'start');
   }
 });
 test('captionCues spread a line over its duration and toSrt formats them', () => {

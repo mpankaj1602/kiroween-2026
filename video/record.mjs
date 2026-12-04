@@ -5,9 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { COPY } from '../src/client/copy.ts';
 import { ensureVoice, OUT } from './voice.mjs';
-import { loadingCuts, mergeCuts, outTime } from './timeline.mjs';
+import { loadingCuts, mergeCuts, outTime, placeParts } from './timeline.mjs';
 const BASE = (process.env.VIDEO_URL ?? 'https://last-will-exe.lastwill-exe.workers.dev').replace(/\/$/, '');
-const MAX_TAKES = Number(process.env.VIDEO_TAKES ?? 4);
+const MAX_TAKES = Number(process.env.VIDEO_TAKES ?? 3);
+/** The rail's status words (`COPY.checkin.stateLabels`), back to their states. */
+const STATE_OF_LABEL = Object.fromEntries(Object.entries(COPY.checkin.stateLabels).map(([state, label]) => [label, state]));
 const RETAKE_WAIT_MS = 60_000;
 const VIEWPORT = { width: 1600, height: 900 };
 /** What every screencast frame must be: the viewport at deviceScaleFactor 1.2. */
@@ -140,9 +142,27 @@ function initScript({ loading }) {
     }
     return false;
   };
+  // The status word in the rail (or the dock, whichever is on screen), reported when it changes, so scene 5's
+  // narration can wait for each state.
+  let status = null;
+  const reportStatus = () => {
+    const el = [...document.querySelectorAll('[data-testid="checkin-state"]')].find((x) => {
+      const r = x.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+    const label = el ? (el.textContent ?? '').trim() : null;
+    if (label === status) return;
+    try {
+      const sent = window.__videoStatus?.(label, Date.now());
+      if (sent) status = label;
+    } catch {
+      window.__videoBindingFails = (window.__videoBindingFails ?? 0) + 1;
+    }
+  };
   let queued = false;
   const check = () => {
     queued = false;
+    reportStatus();
     const now = shown();
     if (now !== on) {
       // If the binding ever fails, forget the state, so the next check reports it again.
@@ -193,12 +213,22 @@ class Take {
     this.active = null;
     this.frameSize = null;
     this.badFrames = [];
+    this.statusSeen = {};
     this.T0 = null;
     this.notes = {};
   }
   pageIndex(page) {
     if (!this.pages.has(page)) this.pages.set(page, this.pages.size);
     return this.pages.get(page);
+  }
+  /** The first Wall_Time the owner tab's status word showed each state. */
+  onStatus(page, label, t) {
+    if (this.pageIndex(page) !== 0) return;
+    const state = STATE_OF_LABEL[label];
+    if (state && this.statusSeen[state] === undefined) {
+      this.statusSeen[state] = t;
+      if (this.T0 !== null) log(`take ${this.n}: status "${label}" at ${(this.out(t) / 1000).toFixed(2)} s`);
+    }
   }
   onLoading(page, on, t) {
     const p = this.pageIndex(page);
@@ -405,7 +435,10 @@ async function waitCalavera(page, writing, timeout = 40_000) {
   return 'timeout';
 }
 async function runTake(n, voice, dir) {
-  const narr = Object.fromEntries(voice.lines.map((l) => [l.scene, l.duration]));
+  // Scenes with one part: its length. Scene 5's parts wait for the status, so its length is known only at its end.
+  const narr = Object.fromEntries(voice.lines.map((l) => [l.scene, l.parts.length === 1 ? l.parts[0].duration : null]));
+  const parts5 = voice.lines.find((l) => l.scene === 5).parts;
+  const finalTake = n === MAX_TAKES;
   const take = new Take(n, dir);
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: CHROME_ARGS });
   CLICKS.length = 0;
@@ -414,6 +447,7 @@ async function runTake(n, voice, dir) {
     const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1.2 });
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
     await context.exposeBinding('__videoLoading', ({ page: p }, on, t) => take.onLoading(p, on, t));
+    await context.exposeBinding('__videoStatus', ({ page: p }, label, t) => take.onStatus(p, label, t));
     await context.addInitScript(initScript, { loading: LOADING });
     // Every tab's errors from its first document on, the keeper tab's about:blank included.
     take.notes.pageErrors = [];
@@ -457,7 +491,9 @@ async function runTake(n, voice, dir) {
     const cal = await waitCalavera(page, COPY.calavera.writing);
     if (cal === 'fallback' || cal === 'timeout') throw new Retake(`the calavera stayed a template (${cal})`);
     take.notes.calaveraSource = cal;
-    if (cal === 'template') log(`take ${n}: app finding: the step 1 calavera is a template, because the vault is still locked when the tour asks for a check-in`);
+    // The narration says "written by AI": a template calavera is a retake, except on the last take, which is kept.
+    if (cal === 'template' && !finalTake) throw new Retake('the calavera is a template, and the narration says "written by AI"');
+    if (cal === 'template') log(`take ${n}: the calavera is a template on the last take (${MAX_TAKES}), so this take is kept`);
     await bubble(page, 'reward').waitFor();
     await take.waitNoLoading(page);
     take.notes.calavera = await visible(page, '[data-testid="calavera"] blockquote').innerText();
@@ -493,7 +529,13 @@ async function runTake(n, voice, dir) {
     take.notes.released = await bubble(page, 'released').innerText();
     await take.waitNoLoading(page);
     await take.hold(1500);
-    await take.sceneEnd(s, narr[5]);
+    // Each part of line 5 plays when the rail first shows its state; the scene ends 0.4 s after the later of its
+    // action and its last part.
+    const missing = ['OVERDUE', 'FINAL_REMINDER', 'GRACE', 'RELEASED'].filter((st) => take.statusSeen[st] === undefined);
+    if (missing.length) throw new Error(`the rail never showed ${missing.join(', ')}`);
+    const moments = { start: s.startOut, ...Object.fromEntries(Object.entries(take.statusSeen).map(([st, t]) => [st, take.out(t)])) };
+    const placed5 = placeParts(parts5, moments);
+    await take.sceneEnd(s, placed5.at(-1).end - s.startOut);
     // Scene 6: the outbox, two shares copied, the keeper's tab, the candles, the vault, back to the done card.
     s = take.sceneStart(6);
     await click(page, visible(page, '[data-tour="latest"]'));
@@ -602,6 +644,8 @@ function save(take, voice, retakes) {
     loading: take.loading,
     spans: take.spans,
     frames: take.frames,
+    voiceHash: voice.hash,
+    statusSeen: take.statusSeen,
     notes: take.notes,
     retakes,
   };

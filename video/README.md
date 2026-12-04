@@ -43,14 +43,15 @@ If `video/assets/kiro.mov` exists, scene 7 uses it (only that file: anything els
 - A visible cursor is drawn into each of the site's pages, and every click is a real mouse move and press at the target's centre, so the tour's spotlight is exercised as a visitor would use it. Each press checks that the cursor and its ripple are on screen, on both tabs.
 - Waits are cut: the demo seeding, the new tab loading, and any moment when the app shows one of its busy messages from `copy.ts` (such as "Rehearsing…"). The page reports those itself, so no frame in the video shows one.
 - Each scene lasts as long as its action or its narration, whichever is longer, plus 0.4 s.
-- If the Death Drill falls back to the rule-based report, or the AI calavera falls back, the take is dropped and taken again after 60 s, for the AI provider's per-minute limit. Up to 4 takes.
+- Scene 5's narration follows the days: each part of its line starts when the status in the rail first shows its state (Overdue, Final reminder sent, Grace period, Released), and the captions follow the parts.
+- If the Death Drill falls back to the rule-based report, or the calavera is a template or falls back, the take is dropped and taken again after 60 s, for the AI provider's per-minute limit. Up to 3 takes. If the third take's calavera is a template too, that take is kept and `report.json` says so. (In the tour the calavera is always a template, because the vault is still locked at step 1, so in practice the third take is kept.)
 
 ## Settings
 
 | Variable | Default | |
 |---|---|---|
 | `VIDEO_URL` | `https://last-will-exe.lastwill-exe.workers.dev` | The site to record |
-| `VIDEO_TAKES` | `4` | The most takes to try |
+| `VIDEO_TAKES` | `3` | The most takes to try |
 
 ## Files
 
