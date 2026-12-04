@@ -12,6 +12,7 @@ import {
   NEW_TOUR,
   parseStore,
   tourView,
+  watchPhase,
   type Beat,
   type TourEvent,
   type TourFacts,
@@ -102,6 +103,16 @@ describe('the tour, beat by beat', () => {
     expect(tourView(skipped, base)).toEqual({ kind: 'launcher', released: false, canContinue: true });
     expect(applyEvent(skipped, ev('resume'), facts({ unlocked: true }, { checkedIn: true })).beat).toBe('rehearse');
     expect(applyEvent(at('gaps', { ended: 'skipped' }), ev('resume'), facts({ state: 'RELEASED' }))).toMatchObject({ ended: null, beat: 'released' });
+  });
+
+  it('the watch reads overdue from the due day on, even before the state catches up', () => {
+    expect(watchPhase('ACTIVE', 6, 7)).toBe('quiet');
+    expect(watchPhase('ACTIVE', 7, 7)).toBe('overdue');
+    expect(watchPhase('OVERDUE', 7, 7)).toBe('overdue');
+    expect(watchPhase('FINAL_REMINDER', 9, 7)).toBe('final');
+    expect(watchPhase('GRACE', 11, 7)).toBe('grace');
+    // No schedule yet: stay quiet rather than guess.
+    expect(watchPhase('ACTIVE', 0, null)).toBe('quiet');
   });
 
   it('labels the chapters "Step N of 4"', () => {

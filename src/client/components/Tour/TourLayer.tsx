@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { COPY } from '../../copy';
 import { useFreshDemo } from '../../hooks/useFreshDemo';
-import type { Beat } from '../../lib/tour';
+import { watchPhase, type Beat } from '../../lib/tour';
 import { useOwner } from '../../owner/OwnerProvider';
 import { useStatusModel } from '../Status/useStatusModel';
 import { TourOverlay, type BubbleAction, type OverlaySpec } from './TourOverlay';
@@ -114,14 +114,19 @@ export function TourLayer() {
       watch: {
         holes: desktop ? ['line', 'status'] : ['dock'],
         title: COPY.tour.watch.title,
-        text:
-          me.checkin?.state === 'OVERDUE'
-            ? COPY.tour.watch.overdue(day(s?.due))
-            : me.checkin?.state === 'FINAL_REMINDER'
-              ? COPY.tour.watch.final(day(s?.final))
-              : me.checkin?.state === 'GRACE'
-                ? COPY.tour.watch.grace(day(s?.grace))
-                : COPY.tour.watch.quiet(Math.floor(readout?.day ?? 0), day(s?.due)),
+        text: (() => {
+          const today = Math.floor(readout?.day ?? 0);
+          switch (watchPhase(me.checkin?.state ?? null, today, s ? day(s.due) : null)) {
+            case 'overdue':
+              return COPY.tour.watch.overdue(day(s?.due));
+            case 'final':
+              return COPY.tour.watch.final(day(s?.final));
+            case 'grace':
+              return COPY.tour.watch.grace(day(s?.grace));
+            default:
+              return COPY.tour.watch.quiet(today, day(s?.due));
+          }
+        })(),
         waiting: false,
         focus: { kind: 'bubble' },
       },

@@ -195,6 +195,18 @@ export function tourView(s: TourStore | null, f: TourFacts): TourView {
   return { kind: 'beat', beat: s.beat, show, chapter: chapterOf(s.beat)! };
 }
 
+/**
+ * Which `watch` text to show. The day readout reaches the due day up to one clock tick (2 s) before the server
+ * moves the state to OVERDUE, so from the due day on an ACTIVE state already reads as overdue: never "Day 7.
+ * Nothing happens until Day 7.".
+ */
+export function watchPhase(state: CheckinInfo['state'] | null, today: number, dueDay: number | null): 'quiet' | 'overdue' | 'final' | 'grace' {
+  if (state === 'FINAL_REMINDER') return 'final';
+  if (state === 'GRACE') return 'grace';
+  if (state === 'OVERDUE' || (state === 'ACTIVE' && dueDay !== null && today >= dueDay)) return 'overdue';
+  return 'quiet';
+}
+
 /** The release portal opened the vault: the owner tab moves to the done card. A skipped tour stays skipped. */
 export function finishFromPortal(s: TourStore | null): TourStore | null {
   return s && s.ended === null ? { ...s, beat: 'done', ended: 'finished', closed: false } : s;
