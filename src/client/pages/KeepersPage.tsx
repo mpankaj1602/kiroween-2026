@@ -1,15 +1,16 @@
 import { COPY } from '../copy';
 import { ContactSetup } from '../components/ContactSetup';
-import { PassphraseGate } from '../components/PassphraseGate';
+import { UnlockBar } from '../components/Vault/UnlockBar';
 import { useOwner } from '../owner/OwnerProvider';
 
-/** Keepers. Spec 4 task 2 places the existing contact setup here; task 6 restyles it. */
+/** Keepers. The contact setup needs the vault key, so the Unlock bar comes first. Spec 4 task 6 restyles it. */
 export default function KeepersPage() {
   const { me, vault, entries, contacts, refresh } = useOwner();
   return (
     <div className="space-y-6">
       <h1 className="sr-only">{COPY.frame.headings.keepers}</h1>
-      <PassphraseGate vault={vault} demo={me.demoMode}>
+      <UnlockBar intent={COPY.unlock.intentKeepers} />
+      {vault.status === 'unlocked' && (
         <ContactSetup
           vault={vault}
           me={me}
@@ -19,7 +20,7 @@ export default function KeepersPage() {
             void refresh();
           }}
         />
-      </PassphraseGate>
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { useBreakpoint, type Breakpoint } from '../hooks/useBreakpoint';
 import { useCheckIn, type CheckInApi } from '../hooks/useCheckIn';
 import { useContacts, type ContactsApi } from '../hooks/useContacts';
 import { useDemoClock, type DemoClock } from '../hooks/useDemoClock';
+import { useDrillReport, type DrillReportApi } from '../hooks/useDrillReport';
 import { useEntries, type EntriesApi } from '../hooks/useEntries';
 import { useGuideProgress, type GuideProgressApi } from '../hooks/useGuideProgress';
 import { useOutbox, type OutboxApi } from '../hooks/useOutbox';
@@ -25,6 +26,8 @@ export interface OwnerContextValue {
   checkIn: CheckInApi;
   /** The demo guide's ticks for this tab session. */
   guide: GuideProgressApi;
+  /** The last Death Drill report, kept until it is run again or the vault is locked. */
+  drill: DrillReportApi;
   breakpoint: Breakpoint;
   /** The current time, updated once a second (countdowns, the clock readout, the line's "now"). */
   now: number;
@@ -64,6 +67,7 @@ export function OwnerProvider({ me, refresh, children }: { me: Me; refresh: () =
     announce: (t) => announce('result', t),
   });
   const guide = useGuideProgress(me.ownerId, me.checkin?.state ?? null, checkIn.count);
+  const drill = useDrillReport(vault.key);
   const breakpoint = useBreakpoint();
   const now = useNow(1000);
 
@@ -82,6 +86,7 @@ export function OwnerProvider({ me, refresh, children }: { me: Me; refresh: () =
     outbox,
     checkIn,
     guide,
+    drill,
     breakpoint,
     now,
     announce,

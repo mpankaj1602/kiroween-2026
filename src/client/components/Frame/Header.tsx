@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { COPY } from '../../copy';
 import { useOwner } from '../../owner/OwnerProvider';
 import { ui } from '../ui';
@@ -69,6 +69,23 @@ export function TopNav() {
 /** Phone: a short header with the mark, the demo restart (demo only), the disclaimer link and the account. */
 export function PhoneHeader() {
   const { me } = useOwner();
+  const { pathname } = useLocation();
+  // A vault detail screen (drill, editor, entry) is pushed over the list: the header leads back to it.
+  if (/^\/vault\/.+/.test(pathname)) {
+    return (
+      <div className="flex min-h-[54px] items-center gap-1.5 pl-2 pr-2">
+        <Link to="/vault" className="inline-flex min-h-11 items-center gap-1 px-2 text-[15.5px] font-bold text-bone no-underline">
+          <Icon name="chevronLeft" size={20} color="#F2A31B" />
+          {COPY.vaultView.backToVault}
+        </Link>
+        <span className="flex-1" />
+        <LockState short />
+        <Link to="/disclaimer" aria-label={COPY.frame.about} className="inline-flex h-11 w-11 items-center justify-center rounded-control">
+          <Icon name="info" size={22} color="#C7B8A4" />
+        </Link>
+      </div>
+    );
+  }
   return (
     <div className="flex min-h-[54px] items-center gap-1.5 pl-4 pr-2">
       <Mark size={19} />

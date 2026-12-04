@@ -45,7 +45,7 @@ All work is on the `redesign` branch. Commit each task as "Spec 4 task N: <title
   - Desktop layouts from the design, with a visually hidden h1 "Home".
   - _Requirements: 1.2, 1.3, 2.1, 3.1, 3.2, 3.4, 4.5, 13.1–13.6, 14.1–14.7, 15.1–15.5, 19.6, 25.5_
 
-- [ ] 5. Vault
+- [x] 5. Vault
   - `pages/VaultLayout.tsx`: the desktop list column and detail pane, stacked phone screens with the "Your vault" back link, and the `/vault?new=T` redirect.
   - Create `Vault/UnlockBar.tsx` from `PassphraseGate` (inline, setup mode, intent label, demo pre-fill as dots, "Why do I need this?", inline error with focus back to the field).
   - Split `VaultEditor.tsx` into `Vault/EntryList.tsx` (type groups, counts, "+", gap badges, `vault-entry`) and `Vault/EntryEditor.tsx` (`/vault/new?type=T`, `/vault/:id`, unknown type or id, input warnings, first-save reminder, AI flag, save, edit, delete, "Suggested by the Death Drill" and "Back to the report").

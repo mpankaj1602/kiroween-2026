@@ -14,6 +14,15 @@ export function gapHref(entryType: EstateType): string {
   return `/vault?new=${encodeURIComponent(entryType)}`;
 }
 
+/**
+ * Spec 4 link from a Death Drill gap to the editor, with that type chosen and a way back to the report.
+ * Built from the validated entry type and the gap's position only, never from AI text.
+ */
+export function drillGapHref(entryType: EstateType, gapIndex: number): string {
+  const n = Number.isInteger(gapIndex) && gapIndex >= 0 && gapIndex < 1000 ? gapIndex : 0;
+  return `/vault/new?type=${encodeURIComponent(entryType)}&from=drill&gap=${n + 1}`;
+}
+
 /** Built in the browser from all unfinished items. Never sent anywhere. */
 export function closingLine(items: readonly Pick<BucketItem, 'text' | 'done'>[]): string {
   if (items.length === 0) return COPY.drill.closingEmpty;

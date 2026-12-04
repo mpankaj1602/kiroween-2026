@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError } from '../api';
-import { COPY, GHOST } from '../copy';
+import { COPY } from '../copy';
 import { BUCKET, BUCKET_MAX } from '../../shared/entryTypes';
 import { BUCKET_TEXT_MAX, daysSince, encryptBucket, loadBucketItems, type BucketItem } from '../lib/bucket';
 import { useFirstSaveReminder } from './Disclaimer';
 import { InputWarning } from './InputWarning';
-import { buttonClass, Card, ErrorText, ghostButtonClass, inputClass } from './Shell';
+import { ui } from './ui';
+import { GhostSvg } from './Visual/GhostSvg';
 
 interface Draft {
   id: string | null;
@@ -17,7 +18,7 @@ interface Draft {
  * "Before I die I want to…" list. Owner-only: stored as encrypted `bucket` vault rows, never released.
  * Text and done are inside the ciphertext; only the AI tick and creation time are plaintext metadata.
  */
-export function BucketList({ vaultKey }: { vaultKey: CryptoKey }) {
+export function BucketList({ vaultKey, onChanged }: { vaultKey: CryptoKey; onChanged?: () => void }) {
   const [items, setItems] = useState<BucketItem[] | null>(null);
   const [unreadable, setUnreadable] = useState(0);
   const [draft, setDraft] = useState<Draft>({ id: null, text: '', aiFlag: false });
@@ -48,6 +49,7 @@ export function BucketList({ vaultKey }: { vaultKey: CryptoKey }) {
       await fn();
       setMessage(done);
       await load();
+      onChanged?.();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : COPY.errors.serverError);
     } finally {
@@ -85,81 +87,91 @@ export function BucketList({ vaultKey }: { vaultKey: CryptoKey }) {
 
   const full = (items?.length ?? 0) >= BUCKET_MAX && !draft.id;
   const anyFlagged = draft.aiFlag || !!items?.some((i) => i.aiFlag);
+  const smallButton = 'inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-1.5 text-[13px] font-bold text-marigold underline underline-offset-[3px] hover:text-bone disabled:opacity-60';
 
   return (
-    <Card id="bucket" className="space-y-4">
+    <section id="bucket" aria-labelledby="bucket-h" className="border-t border-hairline pt-4">
       {reminder.element}
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-lg font-semibold">{COPY.bucket.heading}</h2>
-        {items && <span className="text-xs text-slate-500">{COPY.bucket.counter(items.length, BUCKET_MAX)}</span>}
+        <h2 id="bucket-h" className="m-0 font-display soft text-[18px] font-semibold text-bone">
+          {COPY.bucket.heading}
+        </h2>
+        {items && <span className="text-xs text-bone-muted">{COPY.bucket.counter(items.length, BUCKET_MAX)}</span>}
       </div>
-      <p className="text-sm text-slate-400">{COPY.bucket.intro}</p>
+      <p className="m-0 mt-1 text-[13.5px] text-bone-muted">{COPY.bucket.intro}</p>
 
-      {message && <p className="text-sm text-emerald-300">{message}</p>}
-      {error && <ErrorText>{error}</ErrorText>}
-      {unreadable > 0 && <ErrorText>{COPY.errors.entryUnreadable}</ErrorText>}
+      <div role="status">{message && <p className={`${ui.success} mt-2 text-[13.5px]`}>{message}</p>}</div>
+      {error && (
+        <p role="alert" className={`${ui.error} mt-2`}>
+          {error}
+        </p>
+      )}
+      {unreadable > 0 && (
+        <p role="alert" className={`${ui.error} mt-2`}>
+          {COPY.errors.entryUnreadable}
+        </p>
+      )}
 
-      {items === null && <p className="text-slate-400">{COPY.app.loading}</p>}
+      {items === null && <p className="m-0 mt-2 text-bone-muted">{COPY.app.loading}</p>}
       {items?.length === 0 && (
-        <p className="text-slate-300">
-          <span aria-hidden="true">{GHOST} </span>
+        <p className="m-0 mt-3 flex items-start gap-2.5 text-[14px] text-bone">
+          <GhostSvg size={28} />
           {COPY.bucket.empty}
         </p>
       )}
 
-      <ul className="space-y-2">
+      <ul className="m-0 mt-3 list-none space-y-2 p-0">
         {items?.map((item) => (
-          <li key={item.id} data-testid="bucket-item" className="rounded-lg border border-slate-800 p-3">
-            <div className="flex items-start justify-between gap-3">
-              <label className="flex items-start gap-2">
+          <li key={item.id} data-testid="bucket-item" className="rounded-control border border-hairline px-3 py-2">
+            <label className="flex cursor-pointer items-start gap-2.5">
+              <input
+                type="checkbox"
+                className="mt-1 h-4 w-4 accent-jade"
+                checked={item.done}
+                disabled={busy}
+                onChange={(e) => void run(() => put(item, { done: e.target.checked }), e.target.checked ? COPY.bucket.doneCheer : COPY.vault.saved)}
+              />
+              <span className="min-w-0">
+                <span className={`text-[14.5px] ${item.done ? 'text-bone-muted line-through' : 'text-bone'}`}>{item.text}</span>
+                <span className="block text-xs text-bone-muted">{item.done ? COPY.bucket.doneLabel : COPY.bucket.daysSince(daysSince(item.createdAt))}</span>
+              </span>
+            </label>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2">
+              <label className="flex min-h-11 items-center gap-1.5 text-[13px] text-bone">
                 <input
                   type="checkbox"
-                  className="mt-1"
-                  checked={item.done}
+                  className="h-4 w-4 accent-marigold"
+                  checked={item.aiFlag}
                   disabled={busy}
-                  onChange={(e) => void run(() => put(item, { done: e.target.checked }), e.target.checked ? COPY.bucket.doneCheer : COPY.vault.saved)}
+                  onChange={(e) => void run(() => put(item, { aiFlag: e.target.checked }), COPY.vault.saved)}
                 />
-                <span>
-                  <span className={item.done ? 'text-slate-500 line-through' : ''}>{item.text}</span>
-                  <span className="block text-xs text-slate-500">
-                    {item.done ? COPY.bucket.doneLabel : COPY.bucket.daysSince(daysSince(item.createdAt))}
-                  </span>
-                </span>
+                {COPY.bucket.aiLabel}
               </label>
-              <div className="flex shrink-0 items-center gap-2">
-                <label className="flex items-center gap-1 text-xs text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={item.aiFlag}
-                    disabled={busy}
-                    onChange={(e) => void run(() => put(item, { aiFlag: e.target.checked }), COPY.vault.saved)}
-                  />
-                  {COPY.bucket.aiLabel}
-                </label>
-                <button className={ghostButtonClass} disabled={busy} onClick={() => setDraft({ id: item.id, text: item.text, aiFlag: item.aiFlag })}>
-                  {COPY.bucket.edit}
-                </button>
-                <button
-                  className={ghostButtonClass}
-                  disabled={busy}
-                  onClick={() => void run(() => api(`/api/vault/entries/${item.id}`, { method: 'DELETE' }), COPY.bucket.deleted)}
-                >
-                  {COPY.bucket.delete}
-                </button>
-              </div>
+              <span className="flex-1" />
+              <button type="button" className={smallButton} disabled={busy} onClick={() => setDraft({ id: item.id, text: item.text, aiFlag: item.aiFlag })}>
+                {COPY.bucket.edit}
+              </button>
+              <button
+                type="button"
+                className={smallButton}
+                disabled={busy}
+                onClick={() => void run(() => api(`/api/vault/entries/${item.id}`, { method: 'DELETE' }), COPY.bucket.deleted)}
+              >
+                {COPY.bucket.delete}
+              </button>
             </div>
           </li>
         ))}
       </ul>
 
       {full ? (
-        <p className="text-sm text-amber-300">{COPY.errors.bucketFull}</p>
+        <p className="m-0 mt-3 text-[14px] text-coral">{COPY.errors.bucketFull}</p>
       ) : (
-        <form onSubmit={submit} className="space-y-2">
-          <label className="block text-sm">
-            {COPY.bucket.textLabel}
+        <form onSubmit={submit} className="mt-3 space-y-2">
+          <label className="block">
+            <span className={ui.label}>{COPY.bucket.textLabel}</span>
             <input
-              className={`${inputClass} mt-1`}
+              className={`${ui.input} mt-1.5`}
               value={draft.text}
               maxLength={BUCKET_TEXT_MAX}
               placeholder={COPY.bucket.placeholder}
@@ -168,22 +180,22 @@ export function BucketList({ vaultKey }: { vaultKey: CryptoKey }) {
             <InputWarning value={draft.text} />
           </label>
           <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={draft.aiFlag} onChange={(e) => setDraft({ ...draft, aiFlag: e.target.checked })} />
+            <label className="flex min-h-11 items-center gap-2 text-[14px] text-bone">
+              <input type="checkbox" className="h-4 w-4 accent-marigold" checked={draft.aiFlag} onChange={(e) => setDraft({ ...draft, aiFlag: e.target.checked })} />
               {COPY.bucket.aiLabel}
             </label>
-            <button className={buttonClass} disabled={busy || !draft.text.trim()}>
+            <button type="submit" className={ui.outline} disabled={busy || !draft.text.trim()}>
               {draft.id ? COPY.bucket.save : COPY.bucket.add}
             </button>
             {draft.id && (
-              <button type="button" className={ghostButtonClass} onClick={() => setDraft({ id: null, text: '', aiFlag: false })}>
+              <button type="button" className={ui.textButton} onClick={() => setDraft({ id: null, text: '', aiFlag: false })}>
                 {COPY.bucket.cancel}
               </button>
             )}
           </div>
         </form>
       )}
-      {anyFlagged && <p className="text-sm text-violet-300">{COPY.bucket.aiNotice}</p>}
-    </Card>
+      {anyFlagged && <p className="m-0 mt-2 text-[13px] text-jade">{COPY.bucket.aiNotice}</p>}
+    </section>
   );
 }

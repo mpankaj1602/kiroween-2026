@@ -32,6 +32,9 @@ function useRouteFocus() {
       return;
     }
     window.scrollTo(0, 0);
+    // A view that placed focus itself (the editor's Title after a gap action, the gap just filled) keeps it.
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== document.body && active.isConnected && active.closest('main')) return;
     const h = document.querySelector<HTMLElement>('main h1');
     if (!h) return;
     if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
