@@ -17,6 +17,9 @@ export const DEMO_PASSPHRASE = 'demo-passphrase';
  */
 export async function createAndSeedDemo(): Promise<string> {
   const { ownerId, demoPassphrase } = await api<{ ownerId: string; demoPassphrase: string }>('/api/demo/create', { body: {} });
+  // Spec 4: the one-line disclaimer sits directly above "Try the demo" (and the demo banner's "Start a fresh
+  // demo"), so pressing it is the acknowledgement. Record it now that the account exists: no modal, no wall.
+  await api('/api/settings/disclaimer-ack', { method: 'PUT', body: {} });
 
   const key = await generateVaultKey();
   const { wrappedKey, salt } = await wrapVaultKey(key, demoPassphrase, crypto.getRandomValues(new Uint8Array(16)));

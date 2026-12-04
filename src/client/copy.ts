@@ -33,6 +33,8 @@ export const COPY = {
     sent: 'A magic link is on its way. It haunts your inbox for 15 minutes.',
     tryDemo: 'Try the demo',
     tryDemoHint: 'No email needed. A throwaway account that vanishes after 2 hours.',
+    demoHeading: 'See it work first',
+    emailHeading: 'Sign in with email',
   },
   disclaimer: {
     heading: 'Before we begin',

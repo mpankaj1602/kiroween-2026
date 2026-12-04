@@ -75,7 +75,7 @@ All work is on the `redesign` branch. Commit each task as "Spec 4 task N: <title
   - Remove Tailwind's default palette (`--color-*: initial`), check that `transparent` and `current` still work, and replace every leftover default class in `src/client`. Create `test/designTokens.test.ts`.
   - _Requirements: 5.1, 5.4, 6.2, 23.1–23.8, 27.3, 28.2_
 
-- [ ] 9. Fold the demo disclaimer into "Try the demo"
+- [x] 9. Fold the demo disclaimer into "Try the demo"
   - Restyle `SignIn.tsx` in the owner look, with the papel picado strip and "Try the demo" as an equal second path. Put the one-line disclaimer and a "Read the full disclaimer" link (to `/disclaimer`) directly above "Try the demo".
   - After `createAndSeedDemo()` resolves, from sign-in and from "Start a fresh demo" alike, call `PUT /api/settings/disclaimer-ack`, then load `/`. Real accounts keep the modal.
   - _Requirements: 12.6, 24.1–24.3, 20.3_
