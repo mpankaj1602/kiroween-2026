@@ -128,7 +128,9 @@ Inputs per breakpoint:
 - **Phone and tablet:** dock Targets prefer `above`, with the whole dock in `avoid`. Main Targets prefer `below`, `above`.
 - **Cards:** centred, with no Holes.
 
-Scrolling: before placing, a main Target is scrolled so its Hole sits in the visible band (16 px from the top to the dock's top on phones, or the window's bottom on desktop), keeping room for the Bubble below when the Target fits. Dock and rail Targets are sticky and are never scrolled. The overlay re-measures on `resize`, on `scroll` (capture), on route changes, through a ResizeObserver on each Target, and every 250 ms (late Targets, route changes).
+Scrolling: before placing, a main Target is scrolled so its Hole sits in the visible band (16 px from the top to the dock's top on phones, or the window's bottom on desktop), keeping room for the Bubble below when the Target fits. For the first 1.5 s of a Beat the overlay keeps it there, because the route's own scroll to the top and late content (the outbox loads after the view) can move it. After that the visitor may scroll freely. Dock and rail Targets are sticky and are never scrolled. The overlay re-measures on `resize`, on `scroll` (capture), on route changes, through a ResizeObserver on each Target, and every 250 ms (late Targets, route changes). A Target that is missing right after a route change gets 600 ms, with the Bubble hidden, before the centred Card shows, so the Card does not flash. Holes are clipped to the screen, so the full-width dock's padding never reaches past its edges.
+
+Focus and route changes: spec 4's route focus leaves focus alone when it is already in `main`. It now also leaves it alone when it is in the Bubble, so "Next" can move the visitor to a new view and keep focus on the next Bubble or Target.
 
 ### Look
 

@@ -50,7 +50,7 @@ Commit each task as "Spec 5 task N: <title>" with its journal line in `docs/kiro
 - [x] 7. Portal hand-off
   - `Release/ShareCollector.tsx`: read the Tour_Store for the demo owner; after the vault opens, write `finishFromPortal`. No overlay, no ghost, the bar as in task 3.
   - _Requirements: 12.1–12.3_
-- [ ] 8. Verify, then ship
+- [x] 8. Verify, then ship
   - Tests, `tsc` and the build.
   - Local Chrome, the whole tour at 1280×900 and 390×844 with reduced motion off and on, plus one keyboard-only run. At every Beat: the Hole fully visible, the Bubble inside the viewport and covering no Hole, no horizontal scroll; desktop needs 0 manual scrolls. A real account and a real keeper link show no tour. Time the whole tour.
   - Fast-forward `main` to `tour`, `npx wrangler deploy`, and smoke-test the tour live at both sizes. If anything is broken live, `npx wrangler rollback` to the previous version and report it. Do not push.
