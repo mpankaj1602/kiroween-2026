@@ -80,7 +80,7 @@ Each Scene of the Take then holds until `max(action, narration) + 0.4 s` of Outp
 4. One ffmpeg run: each segment `scale=1920:1080:flags=lanczos,fps=30,format=yuv420p`, trimmed to length, padded by the fade with `tpad=stop_mode=clone`, then two `xfade=transition=fade` at the scene 7 and 8 starts. Audio: each WAV `adelay` to its Scene start, `amix=normalize=0`, `apad` to the video length, then `loudnorm` I=-16, TP=-1.5, LRA=11 in two passes (measure, then linear), `aresample=48000`, stereo. Output `libx264 -crf 18 -pix_fmt yuv420p -fps_mode cfr -r 30`, `aac -ar 48000`, `-movflags +faststart`.
 5. Write the SRT from the cue timings.
 6. Write `contact.jpg`: the frame at the middle of each Scene, 960x540 each, tiled 2x4; and `cuts.jpg`, the frames either side of every Cut, for the review.
-7. Check with `ffprobe` and the narration rule, print the report and write `out/report.json`.
+7. Check with `ffprobe` (size, rate, codecs, colour range, both stream lengths, moov before mdat), the narration rule, the final loudness, and that no take frame used lies inside a loading interval; print the report and write `out/report.json`.
 ## Testing
 - `node --test video/` for `timeline.mjs`.
 - The app's own suite, `tsc` and build are untouched by this spec; the Builder runs the vitest suite only to count it.

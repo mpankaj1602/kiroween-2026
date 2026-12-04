@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ensureVoice, OUT, probeDuration, VOICE_DIR } from './voice.mjs';
-import { captionCues, loadingCuts, mergeCuts, outTime, selectFrames, toSrt } from './timeline.mjs';
+import { captionCues, inAny, loadingCuts, mergeCuts, outTime, selectFrames, toSrt } from './timeline.mjs';
 import { kiroFacts, recordCard, SLIDES, writeKiroCard } from './cards.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TAKE = path.join(OUT, 'take');
@@ -211,6 +211,11 @@ async function main() {
     },
     faststart: { value: boxes.join(' '), ok: boxes.indexOf('moov') >= 0 && boxes.indexOf('moov') < boxes.indexOf('mdat') },
     loudness: { value: `${final.input_i} LUFS`, ok: Math.abs(Number(final.input_i) + 16) <= 1 },
+    noLoadingFrames: (() => {
+      const ts = new Map(timings.frames.map((f) => [f.file, f.ts]));
+      const shown = appEntries.filter((e) => inAny(ts.get(e.file), loading)).length;
+      return { value: `${shown} of ${appEntries.length} take frames used fall inside the ${timings.loading.length} loading intervals`, ok: shown === 0 };
+    })(),
     productOnScreenBy5s: { value: `the first take frame (the sign-in page) is at ${s3(appEntries[0].t)} s`, ok: appEntries[0].t === 0 && scenes[0].start === 0 },
   };
   const narration = scenes.map((s, i) => {

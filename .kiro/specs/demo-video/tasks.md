@@ -19,7 +19,7 @@ Tooling only, under `video/`. The app does not change and nothing is deployed. C
   - `video/build.mjs`: Card recording, concat lists, the ffmpeg graph (scale, fps, crossfades, audio placement, two-pass loudnorm), the SRT, `contact.jpg`, `cuts.jpg`, the ffprobe and narration checks and `out/report.json`.
   - `video/README.md`.
   - _Requirements: 1.1–1.3, 2.1, 2.2, 4.3, 4.4, 10.4, 11.2, 12.1, 13.1, 13.2_
-- [ ] 5. Verify, then report
+- [x] 5. Verify, then report
   - A fresh Take and a build; ffprobe, the narration rule, a look at `contact.jpg` and `cuts.jpg`; the report: duration, voice, Scene starts and ends, retakes and why, output paths, and any app bug seen.
   - _Requirements: 1.4, 13.1–13.4, 14.1, 14.2_
 ## Notes
