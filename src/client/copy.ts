@@ -135,6 +135,7 @@ export const COPY = {
   frame: {
     skipToStatus: 'Skip to status',
     skipToContent: 'Skip to content',
+    markLabel: 'Last Will.exe home',
     mainNav: 'Main',
     nav: { home: 'Home', vault: 'Your vault', keepers: 'Keepers', settings: 'Settings', outbox: 'Outbox' },
     newCount: (n: number) => `${n} new`,
