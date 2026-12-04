@@ -6,6 +6,7 @@ import { generateToken, hashToken } from '../lib/tokens';
 import { runCronTick } from '../jobs/stateMachine';
 import { requireAuth, SESSION_TTL_MS } from '../middleware/auth';
 import { setSessionCookie } from './auth';
+import { recordCheckin } from './checkin';
 
 export const DEMO_TTL_MS = 2 * 3_600_000;
 export const DEMO_PASSPHRASE = 'demo-passphrase';
@@ -59,6 +60,18 @@ demoRoutes.post('/api/demo/advance-clock', requireAuth, async (c) => {
   });
   const state = await getCheckinState(c.env, ownerId);
   return c.json({ ok: true, transitions: result.transitions, state: state?.state ?? null });
+});
+
+// "Start the clock": restarts the countdown with the CHECKIN transition, but is not a check-in, so the
+// check-in count (and the marigolds) stay as they are (spec 5).
+demoRoutes.post('/api/demo/restart-clock', requireAuth, async (c) => {
+  const ownerId = c.get('ownerId');
+  const owner = await c.env.DB.prepare('SELECT demo_mode FROM owners WHERE id = ?').bind(ownerId).first<{ demo_mode: number }>();
+  if (!owner?.demo_mode) return c.json({ error: COPY.errors.badRequest }, 400);
+  const out = await recordCheckin(c.env, ownerId, { count: false });
+  if (out === 'RELEASED') return c.json({ error: COPY.errors.alreadyReleased }, 409);
+  if (!out) return c.json({ error: COPY.errors.notFound }, 404);
+  return c.json({ ok: true, ...out });
 });
 
 demoRoutes.get('/api/demo/outbox', requireAuth, async (c) => {

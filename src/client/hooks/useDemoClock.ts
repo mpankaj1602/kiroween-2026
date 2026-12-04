@@ -3,8 +3,9 @@ import { api, ApiError, type CheckinInfo } from '../api';
 import { COPY } from '../copy';
 
 /**
- * Demo only. Paused until the visitor presses "Start the clock". Starting first checks in through the existing
- * route (no calavera) and waits for the refreshed owner state, so the candle starts full. Then it runs the
+ * Demo only. Paused until the visitor presses "Start the clock". Starting first restarts the countdown through
+ * `/api/demo/restart-clock` (the CHECKIN transition, but not a check-in: no calavera, no count) and waits for
+ * the refreshed owner state, so the candle starts full. Then it runs the
  * server's cron logic for this owner every 2 seconds until paused. "Advance clock" runs it once.
  * It lives in the owner layout, so the clock keeps ticking while the visitor moves between views,
  * and it pauses by itself once the vault is released.
@@ -30,7 +31,8 @@ export function useDemoClock(state: CheckinInfo['state'] | null, refresh: () => 
     setStarting(true);
     setError(null);
     try {
-      await api('/api/checkin', { body: {} });
+      // Restart the countdown without counting a check-in (spec 5).
+      await api('/api/demo/restart-clock', { body: {} });
       await refreshRef.current();
       setRunning(true);
     } catch (e) {

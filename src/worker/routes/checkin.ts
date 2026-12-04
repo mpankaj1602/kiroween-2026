@@ -8,19 +8,22 @@ import { requireAuth } from '../middleware/auth';
 
 export const checkinRoutes = new Hono<AppEnv>();
 
-/** A check-in: the state machine's CHECKIN event, saved in one batch with the check-in count (spec 4). */
-async function recordCheckin(env: Env, ownerId: string) {
+/**
+ * The state machine's CHECKIN event. A check-in (`count: true`) saves it in one batch with the check-in count
+ * (spec 4). The demo clock's restart (`count: false`, spec 5) runs the same transition without counting.
+ */
+export async function recordCheckin(env: Env, ownerId: string, { count }: { count: boolean }) {
   const state = await getCheckinState(env, ownerId);
   if (!state) return null;
   if (state.state === 'RELEASED') return 'RELEASED' as const;
   const msPerDay = msPerDayFor(await getOwnerDemoMode(env, ownerId));
   const next = tick(state, 'CHECKIN', Date.now(), msPerDay);
-  await env.DB.batch([saveStateStatement(env, next), incrementCheckinCountStatement(env, ownerId)]);
+  await env.DB.batch(count ? [saveStateStatement(env, next), incrementCheckinCountStatement(env, ownerId)] : [saveStateStatement(env, next)]);
   return { state: next.state, lastCheckinAt: next.lastCheckinAt, dueAt: dueAt(next, msPerDay) };
 }
 
 checkinRoutes.post('/api/checkin', requireAuth, async (c) => {
-  const out = await recordCheckin(c.env, c.get('ownerId'));
+  const out = await recordCheckin(c.env, c.get('ownerId'), { count: true });
   if (out === 'RELEASED') return c.json({ error: COPY.errors.alreadyReleased }, 409);
   if (!out) return c.json({ error: COPY.errors.notFound }, 404);
   return c.json({ ok: true, ...out });
@@ -45,7 +48,7 @@ checkinRoutes.post('/api/checkin/verify', async (c) => {
     .bind(now, link.id)
     .run();
   if (!claimed.meta.changes) return c.json({ error: COPY.errors.checkinLinkExpired }, 400);
-  const out = await recordCheckin(c.env, link.owner_id);
+  const out = await recordCheckin(c.env, link.owner_id, { count: true });
   if (out === 'RELEASED') return c.json({ error: COPY.errors.alreadyReleased }, 409);
   if (!out) return c.json({ error: COPY.errors.checkinLinkExpired }, 400);
   // The confirmation page shows a template calavera, which needs the owner's name.
