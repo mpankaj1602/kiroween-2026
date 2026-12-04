@@ -16,7 +16,7 @@ Commit each task as "Spec 5 task N: <title>" with its journal line in `docs/kiro
   - `hooks/useDemoClock.ts`: `start()` posts `restart-clock`.
   - `test/demoRestartClock.test.ts`: restart leaves the count unchanged and resets the countdown; a real check-in still adds 1; a non-demo owner gets 400; a released vault gets 409.
   - _Requirements: 1.1–1.4_
-- [ ] 2. Phone calavera card closes on route change
+- [x] 2. Phone calavera card closes on route change
   - `Status/StatusPanel.tsx`: `StatusDock` closes the Result_Card when the pathname changes, without the Escape focus restore.
   - _Requirements: 2.1_
 - [ ] 3. Demo outbox: real links and the share emails

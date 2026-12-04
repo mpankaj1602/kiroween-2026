@@ -505,14 +505,24 @@ function DockClock() {
 function StatusDock() {
   const model = useStatusModel();
   const { checkIn } = useOwner();
+  const { pathname } = useLocation();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
+  const lastPath = useRef(pathname);
   useEffect(() => {
     if (!checkIn.open && restoreFocus.current) {
       restoreFocus.current = false;
       buttonRef.current?.focus();
     }
   }, [checkIn.open]);
+  // A route change closes the result card, as Escape does, so it never covers the new view. Focus is left to the
+  // route change, which moves it to the new view's heading.
+  const { open, setOpen } = checkIn;
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    if (open) setOpen(false);
+  }, [pathname, open, setOpen]);
   if (!model) return null;
   const close = () => {
     restoreFocus.current = true;
