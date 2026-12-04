@@ -1,7 +1,9 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Me } from '../api';
+import { clockReadout, type Readout } from '../lib/clockReadout';
 import { useAnnouncer, type AnnounceRegion } from '../hooks/useAnnouncer';
 import { useBreakpoint, type Breakpoint } from '../hooks/useBreakpoint';
+import { useCheckIn, type CheckInApi } from '../hooks/useCheckIn';
 import { useContacts, type ContactsApi } from '../hooks/useContacts';
 import { useDemoClock, type DemoClock } from '../hooks/useDemoClock';
 import { useEntries, type EntriesApi } from '../hooks/useEntries';
@@ -16,18 +18,32 @@ export interface OwnerContextValue {
   entries: EntriesApi;
   contacts: ContactsApi;
   clock: DemoClock;
+  /** The demo clock's "Day N of T", one value for every place that shows it. Null outside the demo. */
+  readout: Readout | null;
   outbox: OutboxApi;
+  checkIn: CheckInApi;
   breakpoint: Breakpoint;
+  /** The current time, updated once a second (countdowns, the clock readout, the line's "now"). */
+  now: number;
   announce: (region: AnnounceRegion, text: string) => void;
   announcements: Record<AnnounceRegion, string>;
 }
 
 const OwnerContext = createContext<OwnerContextValue | null>(null);
 
+function useNow(ms: number): number {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return now;
+}
+
 /**
  * Shared owner state for every view under the owner layout. It is mounted once, so the vault key, the demo
- * clock and the outbox poller survive route changes. Nothing here is written to storage except outbox
- * "seen" ids.
+ * clock, the outbox poller and the open calavera survive route changes. Nothing here is written to storage
+ * except outbox "seen" ids.
  */
 export function OwnerProvider({ me, refresh, children }: { me: Me; refresh: () => Promise<void>; children: ReactNode }) {
   const vault = useVaultKey();
@@ -36,11 +52,36 @@ export function OwnerProvider({ me, refresh, children }: { me: Me; refresh: () =
   const clock = useDemoClock(me.checkin?.state ?? null, refresh);
   const { text: announcements, announce } = useAnnouncer();
   const outbox = useOutbox(me.demoMode, me.ownerId, me.email, (t) => announce('outbox', t));
+  const checkIn = useCheckIn({
+    displayName: me.displayName,
+    vaultKey: vault.key,
+    demoMode: me.demoMode,
+    msPerDay: me.msPerDay,
+    refresh,
+    announce: (t) => announce('result', t),
+  });
   const breakpoint = useBreakpoint();
-  const value = useMemo(
-    () => ({ me, refresh, vault, entries, contacts, clock, outbox, breakpoint, announce, announcements }),
-    [me, refresh, vault, entries, contacts, clock, outbox, breakpoint, announce, announcements],
-  );
+  const now = useNow(1000);
+
+  const last = useRef<Readout | null>(null);
+  const readout = me.demoMode && me.checkin ? clockReadout(me.checkin, me.msPerDay, now, clock.running, last.current) : null;
+  last.current = readout;
+
+  const value: OwnerContextValue = {
+    me,
+    refresh,
+    vault,
+    entries,
+    contacts,
+    clock,
+    readout,
+    outbox,
+    checkIn,
+    breakpoint,
+    now,
+    announce,
+    announcements,
+  };
   return <OwnerContext.Provider value={value}>{children}</OwnerContext.Provider>;
 }
 

@@ -26,8 +26,9 @@ All work is on the `redesign` branch. Commit each task as "Spec 4 task N: <title
   - For now, place the existing components in the new views: Home gets `GhostGuide` and `CheckInBanner`; `/vault` gets `PassphraseGate`, `VaultEditor`, `BucketList` and `DeathDrill`; `/keepers` gets `ContactSetup`; `/settings` gets `SettingsPanel` and `PingPanel`; `/outbox` gets `Outbox`. The disclaimer modal is restyled in `OwnerLayout`. Remove `VaultPage.tsx` and `DemoPage.tsx`.
   - _Requirements: 1.1, 9.1–9.8, 12.1, 12.2, 20.3, 25.2, 25.3, 26.1–26.4_
 
-- [ ] 3. Status rail and status dock
+- [x] 3. Status rail and status dock
   - Create `lib/schedule.ts` and `lib/clockReadout.ts` with `test/schedule.test.ts` and `test/clockReadout.test.ts`. Add `formatEventDate` to `lib/format.ts`.
+  - Moved up because the dock needs them: `lib/lineGeometry.ts` with `test/lineGeometry.test.ts` (from task 4, for the mini line), and the message kinds and day labels of `lib/outboxRows.ts` with `test/outboxRows.test.ts` (from task 6, for the latest-message line).
   - Split `Calavera.tsx` into `useCalavera` (the logic unchanged) and its view. Create the `useCalaveraSlot` state in the provider.
   - Create `components/Status/`: `StatusRail` and `StatusDock` (one rendered, chosen by the breakpoint), `StateHeading` (name, icon, eyebrow, the status live region, `data-testid="checkin-state"`), `NextEvents`, `CheckInButton` ("Checking in…", success effects, focus to the result, polite message, inline error), `CalaveraSlot` (rail card or phone result card, Copy, Close, Escape, the "Your calavera" link, the milestone header), `ClockControls` (Start/Pause, Advance clock, "Day N of T", "1 day = 1 second", pause at RELEASED, `data-testid="clock-paused"` label), `LatestMessage` and `MiniLine`.
   - Follow the dock state table, and send presses on the dock's state area to Home.

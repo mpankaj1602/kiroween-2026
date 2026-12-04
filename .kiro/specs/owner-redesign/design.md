@@ -189,6 +189,7 @@ The server's `/?error=link` therefore lands on `/signin?error=link`.
   --color-bone: #F3E9D7;         /* text */
   --color-bone-muted: #C7B8A4;   /* secondary text, outline button borders */
   --color-dusk: #8E7C96;         /* dashed day rings (decorative) */
+  --color-dock: #261C2C;         /* phone and tablet status dock */
   --color-marigold: #F2A31B;     /* primary, links, active nav */
   --color-marigold-deep: #E0870C;
   --color-marigold-shade: #C47F0A;
@@ -343,16 +344,16 @@ A small in-memory D1 stub implements `prepare(sql).bind(...).first/run/all` and 
 
 Owner register (text and UI on each surface):
 
-| Foreground | on night `#1B1420` | on night-deep `#150F19` | on rail `#241A2A` | on band `#2B2031` | on raised `#33263A` | Use |
-|---|---|---|---|---|---|---|
-| bone `#F3E9D7` | 14.94 | 15.66 | 13.89 | 12.89 | 11.80 | text |
-| bone-muted `#C7B8A4` | 9.27 | 9.71 | 8.61 | 7.99 | 7.32 | secondary text, outline button borders (needs 3:1) |
-| marigold `#F2A31B` | 8.59 | 9.00 | 7.98 | 7.41 | 6.78 | links, active nav, line segment |
-| jade `#7FD1C7` | 10.15 | 10.63 | 9.43 | 8.75 | 8.01 | "All is well", focus ring, bar fill on raised |
-| coral `#FF9A7A` | 8.70 | 9.11 | 8.08 | 7.50 | 6.87 | Overdue to Grace states, errors |
-| dusk `#8E7C96` | 4.69 | 4.91 | 4.36 | 4.04 | 3.70 | dashed day rings (decorative, the text inside is bone) |
-| line `#4A3A52` | 1.73 | 1.81 | 1.61 | 1.49 | 1.36 | decorative only: rules, notches, "not yet" pill outline (the text says the state) |
-| hairline `#3A2C42` | 1.39 | 1.45 | 1.29 | 1.20 | 1.09 | decorative panel borders only |
+| Foreground | on night `#1B1420` | on night-deep `#150F19` | on rail `#241A2A` | on dock `#261C2C` | on band `#2B2031` | on raised `#33263A` | Use |
+|---|---|---|---|---|---|---|---|
+| bone `#F3E9D7` | 14.94 | 15.66 | 13.89 | 13.58 | 12.89 | 11.80 | text |
+| bone-muted `#C7B8A4` | 9.27 | 9.71 | 8.61 | 8.42 | 7.99 | 7.32 | secondary text, outline button borders (needs 3:1) |
+| marigold `#F2A31B` | 8.59 | 9.00 | 7.98 | 7.81 | 7.41 | 6.78 | links, active nav, line segment |
+| jade `#7FD1C7` | 10.15 | 10.63 | 9.43 | 9.22 | 8.75 | 8.01 | "All is well", focus ring, bar fill on raised |
+| coral `#FF9A7A` | 8.70 | 9.11 | 8.08 | 7.90 | 7.50 | 6.87 | Overdue to Grace states, errors |
+| dusk `#8E7C96` | 4.69 | 4.91 | 4.36 | 4.26 | 4.04 | 3.70 | dashed day rings (decorative, the text inside is bone) |
+| line `#4A3A52` | 1.73 | 1.81 | 1.61 | 1.57 | 1.49 | 1.36 | decorative only: rules, notches, "not yet" pill outline (the text says the state) |
+| hairline `#3A2C42` | 1.39 | 1.45 | 1.29 | 1.26 | 1.20 | 1.09 | decorative panel borders only |
 
 | Pair | Ratio | Use |
 |---|---|---|

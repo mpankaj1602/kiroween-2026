@@ -71,7 +71,7 @@ export function FreshDemoButton() {
   if (!me.demoMode || me.email !== null) return null;
   return (
     <>
-      <button type="button" className={`${ui.outline} text-[13.5px]`} onClick={() => void fresh.start()} disabled={fresh.busy}>
+      <button type="button" className={`${ui.outline} gap-1.5 whitespace-nowrap px-2.5 text-[13.5px]`} onClick={() => void fresh.start()} disabled={fresh.busy}>
         <Icon name="restart" size={16} />
         {fresh.busy ? COPY.demo.seeding : COPY.demo.freshDemo}
       </button>

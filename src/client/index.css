@@ -17,6 +17,7 @@
   --color-bone: #f3e9d7;
   --color-bone-muted: #c7b8a4;
   --color-dusk: #8e7c96;
+  --color-dock: #261c2c;
   --color-marigold: #f2a31b;
   --color-marigold-deep: #e0870c;
   --color-marigold-shade: #c47f0a;
@@ -220,8 +221,21 @@
 .owner-frame:has(.owner-tabbar) .status-dock {
   bottom: calc(58px + env(safe-area-inset-bottom));
 }
+/* Status surfaces: the rail (desktop) and the dock (phone, tablet), each with the candle's glow behind it. */
+.rail-surface {
+  background:
+    radial-gradient(circle at 46px 70px, rgba(242, 163, 27, 0.17), rgba(242, 163, 27, 0) 190px),
+    var(--color-rail);
+}
+.dock-surface {
+  background:
+    radial-gradient(circle at 34px 40px, rgba(242, 163, 27, 0.18), rgba(242, 163, 27, 0) 150px),
+    var(--color-dock);
+}
 /* Headings that receive focus after a route change are not controls: no ring. */
-h1[tabindex='-1']:focus {
+h1[tabindex='-1']:focus,
+h2[tabindex='-1']:focus,
+h3[tabindex='-1']:focus {
   outline: none;
 }
 @media (min-width: 768px) {

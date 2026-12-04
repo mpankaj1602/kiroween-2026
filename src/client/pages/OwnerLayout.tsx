@@ -5,6 +5,7 @@ import { COPY } from '../copy';
 import { DisclaimerModal } from '../components/Disclaimer';
 import { OwnerFrame } from '../components/Frame/OwnerFrame';
 import { PapelPicado } from '../components/Visual/PapelPicado';
+import { StatusPanel } from '../components/Status/StatusPanel';
 import { useMe } from '../hooks/useMe';
 import { OwnerProvider, useOwner } from '../owner/OwnerProvider';
 
@@ -51,7 +52,7 @@ function Frame() {
   const { me } = useOwner();
   if (!me.disclaimerAcknowledgedAt) return <DisclaimerGate />;
   return (
-    <OwnerFrame>
+    <OwnerFrame status={me.checkin ? <StatusPanel /> : undefined}>
       <Outlet />
     </OwnerFrame>
   );

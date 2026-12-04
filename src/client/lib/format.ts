@@ -13,3 +13,13 @@ export function formatDuration(ms: number, demo: boolean): string {
 export function formatDate(ms: number): string {
   return new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
+
+/** "Sun 3 Jan, 08:12": the status line's absolute date and time (British English, like the copy). */
+export function formatEventDate(ms: number): string {
+  return new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+/** "Tue 5 Jan": a short date for lists and line labels. */
+export function formatShortDate(ms: number): string {
+  return new Date(ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+}

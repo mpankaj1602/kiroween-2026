@@ -70,8 +70,8 @@ export function TopNav() {
 export function PhoneHeader() {
   const { me } = useOwner();
   return (
-    <div className="flex min-h-[54px] flex-wrap items-center gap-2 px-4">
-      <Mark size={20} />
+    <div className="flex min-h-[54px] items-center gap-1.5 pl-4 pr-2">
+      <Mark size={19} />
       <span className="flex-1" />
       <FreshDemoButton />
       <Link
