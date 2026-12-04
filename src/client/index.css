@@ -1,40 +1,140 @@
 @import "tailwindcss";
 
-/* Haunted UI motion. Every animation and transition is a class below, so one reduced-motion block turns them all off. */
-@keyframes ghost-float {
+/*
+ * Spec 4 design tokens. Values come from design-ref/option-b/*.dc.html.
+ * "Candlelit night" is the owner register; linen and ink are the calm register of the release portal.
+ * Contrast ratios for every pair are recorded in .kiro/specs/owner-redesign/design.md.
+ */
+@theme {
+  /* Candlelit night (owner) */
+  --color-night: #1b1420;
+  --color-night-deep: #150f19;
+  --color-rail: #241a2a;
+  --color-band: #2b2031;
+  --color-raised: #33263a;
+  --color-hairline: #3a2c42;
+  --color-line: #4a3a52;
+  --color-bone: #f3e9d7;
+  --color-bone-muted: #c7b8a4;
+  --color-dusk: #8e7c96;
+  --color-marigold: #f2a31b;
+  --color-marigold-deep: #e0870c;
+  --color-marigold-shade: #c47f0a;
+  --color-marigold-core: #9c4f08;
+  --color-jade: #7fd1c7;
+  --color-coral: #ff9a7a;
+  --color-picado-pink: #e4007c;
+
+  /* Calm light (release portal) */
+  --color-linen: #f7f3ec;
+  --color-paper: #fffdf8;
+  --color-ink: #2b2a28;
+  --color-ink-muted: #5e5a54;
+  --color-moss: #3d6b5a;
+  --color-linen-line: #e2d9c9;
+  --color-alert-ink: #991b1b;
+
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+
+  --radius-nav: 8px;
+  --radius-control: 10px;
+  --radius-primary: 12px;
+  --radius-panel: 18px;
+  --radius-guide: 20px;
+  --radius-rail: 22px;
+
+  --shadow-primary: inset 0 -3px 0 #c47f0a, 0 8px 22px rgba(242, 163, 27, 0.22);
+  --shadow-nav-active: inset 0 -3px 0 #f2a31b;
+  --shadow-calm-footer: 0 -10px 24px rgba(43, 42, 40, 0.05);
+}
+
+/* Fraunces' soft axis, used on display headings and the mark. */
+@utility soft {
+  font-variation-settings: 'SOFT' 100;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-night);
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--color-bone);
+    background-color: var(--color-night);
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: var(--color-marigold);
+    text-underline-offset: 3px;
+  }
+  a:hover {
+    color: var(--color-bone);
+  }
+  /* One focus ring everywhere: 3 px, 2 px outside the control. Jade on owner screens, ink in the calm register. */
+  :focus-visible {
+    outline: 3px solid var(--color-jade);
+    outline-offset: 2px;
+  }
+  .calm :focus-visible {
+    outline-color: var(--color-ink);
+  }
+  .calm a {
+    color: var(--color-moss);
+  }
+  .calm a:hover {
+    color: var(--color-ink);
+  }
+}
+
+/*
+ * Motion. Every animation and transition is one of the classes below, so the single reduced-motion
+ * block at the end turns all of it off. The only loop is the flame flicker in OVERDUE and FINAL_REMINDER,
+ * which encodes the state (spec 3, Requirement 2.3).
+ */
+
+/* Uneven, about one change every 0.4 s: well under 3 flashes per second. */
+@keyframes flicker {
   0%,
   100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-/* About one change per second, uneven, well under 3 flashes per second. */
-@keyframes flicker {
-  0% {
+    transform: scale(1, 1) rotate(0deg);
     opacity: 1;
-    transform: scale(1) skewX(0deg);
   }
   22% {
-    opacity: 0.7;
-    transform: scale(0.92, 1.05) skewX(-4deg);
+    transform: scale(0.93, 1.07) rotate(-3deg);
+    opacity: 0.9;
   }
-  41% {
-    opacity: 1;
-    transform: scale(1.04, 0.95) skewX(3deg);
-  }
-  67% {
+  48% {
+    transform: scale(1.05, 0.94) rotate(2deg);
     opacity: 0.8;
-    transform: scale(0.95, 1.03) skewX(-2deg);
   }
-  100% {
-    opacity: 1;
-    transform: scale(1) skewX(0deg);
+  74% {
+    transform: scale(0.97, 1.04) rotate(-1.5deg);
+    opacity: 0.95;
   }
 }
-
+@keyframes relight {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes card-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
 @keyframes memorial-light {
   from {
     opacity: 0;
@@ -45,30 +145,42 @@
     transform: scale(1);
   }
 }
-
-.ghost-float {
-  animation: ghost-float 4s ease-in-out infinite;
-}
-
 .flame--unsteady {
+  transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: flicker 0.9s linear infinite;
+  animation: flicker 1.6s ease-in-out infinite;
 }
-
+/* The wax sinks between the banner's one-second ticks. */
+.wax {
+  transition: transform 1s linear;
+}
+/* Once, after a check-in: the wax refills quickly and the flame relights. */
+.candle--relight .wax {
+  transition: transform 500ms ease-out;
+}
+.candle--relight .candle-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: relight 500ms ease-out both;
+}
+.card-in {
+  animation: card-in 200ms ease-out both;
+}
+.swap {
+  transition: opacity 200ms ease-out;
+}
 .memorial-flame {
   transform-origin: 50% 100%;
   animation: memorial-light 600ms ease-out both;
 }
-
-.wax {
-  transition: height 1s linear;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ghost-float,
   .flame--unsteady,
-  .memorial-flame,
-  .wax {
+  .wax,
+  .candle--relight .wax,
+  .candle--relight .candle-flame,
+  .card-in,
+  .swap,
+  .memorial-flame {
     animation: none;
     transition: none;
   }

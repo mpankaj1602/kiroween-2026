@@ -135,6 +135,11 @@ export const COPY = {
   candle: {
     pausedLabel: 'The demo clock is paused. Press \u201cStart the clock\u201d to light the candle.',
   },
+  // ---------- Spec 4: status rail and dock ----------
+  status: {
+    checkins: (n: number) => (n === 1 ? '1 check-in' : `${n} check-ins`),
+    checkinsDemo: (n: number) => (n === 1 ? '1 check-in in this demo' : `${n} check-ins in this demo`),
+  },
   checkin: {
     heading: 'Still with us?',
     prompt: 'Still with us? Tap below to let us know.',

@@ -1,10 +1,12 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { COPY, GHOST } from '../copy';
+import { PapelPicado } from './Visual/PapelPicado';
 
 /** Owner screens: playful, spooky, with the ghost. */
 export function OwnerShell({ children, banners }: { children: ReactNode; banners?: ReactNode }) {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
+      <PapelPicado />
       {banners}
       <header className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-4">
         <span aria-hidden="true" className="text-2xl">

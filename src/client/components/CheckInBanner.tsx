@@ -6,6 +6,7 @@ import { buttonClass, Card, ErrorText } from './Shell';
 import { Calavera } from './Calavera';
 import { createAndSeedDemo } from '../lib/seedDemo';
 import { Candle } from './Visual/Candle';
+import { Marigolds } from './Visual/Marigolds';
 import { candleView } from '../lib/candle';
 
 export function CheckInBanner({
@@ -70,7 +71,7 @@ export function CheckInBanner({
     <Card id="checkin" className={warning ? 'border-amber-500' : ''}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4">
-          <Candle fraction={view.fraction} mode={view.mode} />
+          <Candle fraction={view.fraction} mode={view.mode} relight={checkins} />
           <div className="space-y-1">
             <h2 className="text-lg font-semibold">
               <span aria-hidden="true">{GHOST} </span>
@@ -78,6 +79,10 @@ export function CheckInBanner({
             </h2>
             <p className="text-sm text-slate-300" data-testid="checkin-state">
               {COPY.checkin.stateLabels[c.state]}
+            </p>
+            <p className="flex items-center gap-2 text-[13px] text-bone-muted">
+              <Marigolds count={c.checkinCount ?? 0} />
+              {(me.demoMode ? COPY.status.checkinsDemo : COPY.status.checkins)(c.checkinCount ?? 0)}
             </p>
             {c.state === 'RELEASED' ? null : view.paused ? (
               <p className="text-sm text-slate-400" data-testid="clock-paused">
