@@ -20,6 +20,7 @@ function info(over: Partial<CheckinInfo> = {}): CheckinInfo {
     releasedAt: null,
     dueAt: T0 + intervalDays * msPerDay,
     capAt: T0 + 3 * intervalDays * msPerDay,
+    checkinCount: 0,
     ...over,
   };
 }

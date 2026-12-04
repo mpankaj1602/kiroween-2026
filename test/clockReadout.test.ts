@@ -17,6 +17,7 @@ function demo(over: Partial<CheckinInfo> = {}): CheckinInfo {
     releasedAt: null,
     dueAt: T0 + 7 * MS,
     capAt: T0 + 21 * MS,
+    checkinCount: 0,
     ...over,
   };
 }

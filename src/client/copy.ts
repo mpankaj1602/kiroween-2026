@@ -266,6 +266,10 @@ export const COPY = {
     why: 'Why do I need this?',
     whyText: 'Your vault is encrypted in this browser. The passphrase unlocks it for this tab only, and nobody else holds it.',
   },
+  checkinLink: {
+    explain: 'You opened a check-in link from your email. Nothing has happened yet. Press the button to check in.',
+    button: 'Yes, I\u2019m still here',
+  },
   // ---------- Spec 4: demo guide and setup checklist ----------
   guide: {
     heading: 'Try this',

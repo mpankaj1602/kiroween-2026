@@ -61,7 +61,7 @@ All work is on the `redesign` branch. Commit each task as "Spec 4 task N: <title
   - `pages/DisclaimerPage.tsx`: public, owner look, `DisclaimerText`, Back.
   - _Requirements: 17.1–17.4, 18.1–18.3, 19.1–19.8, 20.1, 20.2_
 
-- [ ] 7. Check-in link page, POST verify and `checkin_count`
+- [x] 7. Check-in link page, POST verify and `checkin_count`
   - `migrations/0004_checkin_count.sql`, then apply it locally with `npx wrangler d1 migrations apply last-will-exe --local`.
   - `src/worker/lib/db.ts`: `incrementCheckinCountStatement` and `getCheckinStateAndCount`. `routes/checkin.ts`: `recordCheckin` batches the state save and the increment, and verify becomes POST with `{ token }` in the body. `routes/settings.ts`: `/api/me` returns `checkin.checkinCount`. `src/client/api.ts`: add `checkinCount` to `CheckinInfo`.
   - Create `test/checkinVerify.test.ts` with the D1 stub (the cases in the design).

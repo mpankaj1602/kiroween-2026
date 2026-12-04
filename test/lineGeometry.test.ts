@@ -18,6 +18,7 @@ function sched(intervalDays: number, msPerDay: number, extraDays = 0) {
     releasedAt: null,
     dueAt: T0 + (intervalDays + extraDays) * msPerDay,
     capAt: T0 + 3 * intervalDays * msPerDay,
+    checkinCount: 0,
   };
   return schedule(c, msPerDay);
 }

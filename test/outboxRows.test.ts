@@ -17,6 +17,7 @@ const demo: CheckinInfo = {
   releasedAt: null,
   dueAt: T0 + 7 * MS,
   capAt: T0 + 21 * MS,
+  checkinCount: 0,
 };
 
 describe('messageKind', () => {

@@ -50,6 +50,19 @@ export async function getCheckinState(env: Env, ownerId: string): Promise<CheckI
   return row ? rowToState(row) : null;
 }
 
+/** The check-in state plus the check-in count (spec 4), from the same row. `CheckInState` itself is unchanged. */
+export async function getCheckinStateAndCount(env: Env, ownerId: string): Promise<{ state: CheckInState; checkinCount: number } | null> {
+  const row = await env.DB.prepare('SELECT * FROM checkin_state WHERE owner_id = ?')
+    .bind(ownerId)
+    .first<StateRow & { checkin_count?: number | null }>();
+  return row ? { state: rowToState(row), checkinCount: row.checkin_count ?? 0 } : null;
+}
+
+/** Add one to the owner's check-in count. Run in the same batch as the state update of a check-in. */
+export function incrementCheckinCountStatement(env: Env, ownerId: string): D1PreparedStatement {
+  return env.DB.prepare('UPDATE checkin_state SET checkin_count = checkin_count + 1 WHERE owner_id = ?').bind(ownerId);
+}
+
 export function saveStateStatement(env: Env, s: CheckInState): D1PreparedStatement {
   return env.DB.prepare(
     `UPDATE checkin_state SET state = ?, interval_days = ?, last_checkin_at = ?, overdue_at = ?,

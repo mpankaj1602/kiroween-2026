@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { COPY } from '../../client/copy';
 import { dueAt } from '../../shared/stateMachine';
 import type { AppEnv } from '../env';
-import { DEMO_OWNER_EMAIL, getCheckinState, msPerDayFor, saveCheckinState } from '../lib/db';
+import { DEMO_OWNER_EMAIL, getCheckinState, getCheckinStateAndCount, msPerDayFor, saveCheckinState } from '../lib/db';
 import { sendEmail } from '../jobs/emailDispatch';
 import { requireAuth } from '../middleware/auth';
 
@@ -31,7 +31,8 @@ settingsRoutes.get('/api/me', async (c) => {
     .bind(ownerId)
     .first<OwnerRow>();
   if (!o) return c.json({ error: COPY.errors.sessionInvalid }, 401);
-  const state = await getCheckinState(c.env, ownerId);
+  const row = await getCheckinStateAndCount(c.env, ownerId);
+  const state = row?.state ?? null;
   const msPerDay = msPerDayFor(o.demo_mode);
   return c.json({
     ownerId,
@@ -47,6 +48,7 @@ settingsRoutes.get('/api/me', async (c) => {
       ...state,
       dueAt: dueAt(state, msPerDay),
       capAt: state.lastCheckinAt + 3 * state.intervalDays * msPerDay,
+      checkinCount: row?.checkinCount ?? 0,
     },
   });
 });

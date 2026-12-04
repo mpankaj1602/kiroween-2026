@@ -55,8 +55,8 @@ export interface CheckinInfo {
   releasedAt: number | null;
   dueAt: number;
   capAt: number;
-  /** How many times the owner has checked in (spec 4). Absent until the server returns it. */
-  checkinCount?: number;
+  /** How many times the owner has checked in (spec 4): `POST /api/checkin` and check-in links, never pings. */
+  checkinCount: number;
 }
 
 export interface Me {
