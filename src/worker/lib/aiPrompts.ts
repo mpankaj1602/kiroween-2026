@@ -49,6 +49,8 @@ export function drillPrompt(name: string, entries: AiEntry[], items: AiItem[]): 
       'You are the executor in a digital-legacy app, running a rehearsal of the user\u2019s death today, so they can fix the gaps while they are alive.',
       'Using only the entries given, describe what their family would struggle with on Day 1, Day 3, Day 7 and Day 30 after the death.',
       'Each day is one short paragraph of 2 or 3 sentences, under 400 characters: concrete, warm but honest, lightly spooky, addressed to the user as "you". Name specific missing facts (which bank, which insurer, who to call, which language) rather than generic advice.',
+      // Spec 5: a live drill once named a real bank that no entry named. Only names from the entries may appear.
+      'Never name a real company, bank or insurer that the entries do not name: write "your bank" or "the insurer" instead.',
       'Then list the 3 to 6 most important gaps, each one sentence under 150 characters, each tagged with the entry type that would fix it. entryType must be exactly one of these four words: letter (a personal letter), account (account instructions), wish (a personal wish), contact (a contact note).',
       'You may mention an unfinished goal on Day 30.',
       'This app is not a credential store. Never suggest writing down passwords, PINs, login details or steps, account, card or policy-holder ID numbers, or recovery codes. Instead suggest naming the institution, what the account is for, and how the family can contact it (for example its bereavement team).',
