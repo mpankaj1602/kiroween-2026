@@ -8,7 +8,7 @@ Tooling only, under `video/`. The app does not change and nothing is deployed. C
   - `video/voice.mjs`: pick the voice from `say -v '?'`, one 48 kHz WAV per line at `-r 172`, durations by `ffprobe`, caption chunks voiced alone for their weights, cached by a hash of text and voice.
   - `video/timeline.mjs` and `video/timeline.test.mjs`.
   - _Requirements: 2.3, 3.1–3.3, 8.3, 11.1, 12.1_
-- [ ] 2. Scripted recording
+- [x] 2. Scripted recording
   - `video/record.mjs`: launch, cursor and Loading_Text watcher init script, the binding, screencast attach and frame log, real-mouse clicks, Output_Time holds, the 6 Scenes of the Take, the second tab, retakes with a 60 s wait, `out/take/timings.json` and `out/takes.log`.
   - A full Take on the Live_Site.
   - _Requirements: 4.1, 4.2, 5.1–5.5, 6.1–6.3, 7.1–7.5, 8.1, 8.2, 9.1–9.3_
