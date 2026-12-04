@@ -29,6 +29,10 @@
   --color-jade: #7fd1c7;
   --color-coral: #ff9a7a;
   --color-picado-pink: #e4007c;
+  /* Spec 5 demo tour */
+  --color-bubble: #2c2133;
+  --color-bubble-line: rgba(243, 233, 215, 0.14);
+  --color-scrim: rgba(13, 9, 16, 0.62);
 
   /* Calm light (release portal) */
   --color-linen: #f7f3ec;
@@ -53,6 +57,8 @@
   --shadow-primary: inset 0 -3px 0 #c47f0a, 0 8px 22px rgba(242, 163, 27, 0.22);
   --shadow-nav-active: inset 0 -3px 0 #f2a31b;
   --shadow-calm-footer: 0 -10px 24px rgba(43, 42, 40, 0.05);
+  --shadow-bubble: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-tour-ring: 0 0 0 6px rgba(242, 163, 27, 0.18);
 }
 
 /* Fraunces' soft axis, used on display headings and the mark. */
@@ -188,6 +194,47 @@
   animation: memorial-light 600ms ease-out both;
 }
 
+/* Spec 5 demo tour: the spotlight ring around each hole, and the bubble beside it. */
+.tour-ring {
+  position: fixed;
+  z-index: 61;
+  border: 2px solid var(--color-marigold);
+  border-radius: 14px;
+  box-shadow: var(--shadow-tour-ring);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+/* On beats that wait for a press: the ring's glow breathes. */
+.tour-ring--pulse {
+  animation: tour-pulse 1.6s ease-in-out infinite;
+}
+@keyframes tour-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 6px rgba(242, 163, 27, 0.18);
+  }
+  50% {
+    box-shadow: 0 0 0 11px rgba(242, 163, 27, 0.08);
+  }
+}
+.tour-bubble {
+  position: fixed;
+  z-index: 62;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 32px));
+  padding: 16px 18px;
+  border: 1px solid var(--color-bubble-line);
+  border-radius: 16px;
+  background: var(--color-bubble);
+  box-shadow: var(--shadow-bubble);
+  color: var(--color-bone);
+}
+@media (max-width: 767px) {
+  .tour-bubble {
+    width: calc(100vw - 32px);
+  }
+}
+
 /*
  * Owner frame layout (spec 4). DOM order is header, tab bar, body (aside, main). Visually, on phones the
  * tab bar and the dock sit at the bottom: `order` moves them after main, and `position: sticky` keeps them
@@ -318,7 +365,8 @@ h3[tabindex='-1']:focus {
   .card-in,
   .swap,
   .bar-fill,
-  .memorial-flame {
+  .memorial-flame,
+  .tour-ring--pulse {
     animation: none;
     transition: none;
   }

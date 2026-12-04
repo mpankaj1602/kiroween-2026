@@ -128,7 +128,7 @@ Inputs per breakpoint:
 - **Phone and tablet:** dock Targets prefer `above`, with the whole dock in `avoid`. Main Targets prefer `below`, `above`.
 - **Cards:** centred, with no Holes.
 
-Scrolling: before placing, a main Target is scrolled so its Hole sits in the visible band (16 px from the top to the dock's top on phones, or the window's bottom on desktop), keeping room for the Bubble below when the Target fits. Dock and rail Targets are sticky and are never scrolled. The overlay re-measures on `resize`, on `scroll` (capture), on route changes, through a ResizeObserver on each Target, and every 300 ms while a Target is missing.
+Scrolling: before placing, a main Target is scrolled so its Hole sits in the visible band (16 px from the top to the dock's top on phones, or the window's bottom on desktop), keeping room for the Bubble below when the Target fits. Dock and rail Targets are sticky and are never scrolled. The overlay re-measures on `resize`, on `scroll` (capture), on route changes, through a ResizeObserver on each Target, and every 250 ms (late Targets, route changes).
 
 ### Look
 

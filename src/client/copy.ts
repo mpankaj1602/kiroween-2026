@@ -329,6 +329,84 @@ export const COPY = {
     steps: ['Choose a passphrase', 'Add a first entry', 'Choose your keepers', 'Choose your check-in rhythm'],
     go: ['Set the passphrase', 'Add an entry', 'Choose keepers', 'Choose a rhythm'],
   },
+  // ---------- Spec 5: the demo tour (owner screens only, never the release portal) ----------
+  tour: {
+    stepOf: (n: number) => `Step ${n} of 4`,
+    skip: 'Skip tour',
+    takeMeThere: 'Take me there',
+    welcome: {
+      title: 'Welcome to the demo',
+      text: 'This tour takes about 2 minutes. You check in, rehearse your death, let the clock run out, then open the vault as one of your keepers.',
+      start: 'Start the tour',
+      explore: 'Explore on my own',
+    },
+    checkin: {
+      title: 'Check in',
+      text: 'The app waits for you to check in. If you stop, your vault goes to the people you trust. Press Check in now.',
+    },
+    reward: {
+      title: 'Your reward',
+      text: 'Every check-in earns a calavera: a playful mock epitaph written about you, a Day of the Dead tradition.',
+      next: 'Next: rehearse your death',
+    },
+    unlock: {
+      title: 'Unlock',
+      text: 'Your entries are encrypted in your browser. The demo passphrase is filled in. Press Unlock.',
+    },
+    rehearse: {
+      title: 'Rehearse your death',
+      text: 'AI reads only the entries you allowed and plays out what your family would face. Press Rehearse my death.',
+    },
+    gaps: {
+      title: 'The gaps',
+      text: 'These are the things your family would not find. Each one has a button to fill it in.',
+      next: 'Next: stop checking in',
+    },
+    clock: {
+      title: 'Stop checking in',
+      text: 'Demo only: this clock runs 1 day per second. Real accounts use real days. Start it, then do not check in.',
+      start: 'Start the clock',
+      starting: 'Starting\u2026',
+    },
+    watch: {
+      title: 'Watch',
+      quiet: (day: number, due: number) => `Day ${day}. Nothing happens until Day ${due}.`,
+      overdue: (day: number) => `Day ${day}. Overdue: a reminder goes to you.`,
+      final: (day: number) => `Day ${day}. Final reminder.`,
+      grace: (day: number) => `Day ${day}. Grace period: the last chance to check in.`,
+    },
+    released: {
+      title: 'Released',
+      text: (day: number) => `Day ${day}. Each keeper got an email with a link. Open the outbox to see it.`,
+    },
+    shares: {
+      title: 'The shares',
+      text: (k: number, n: number) =>
+        `You sent each keeper one share at setup. Any ${k} of the ${n} open the vault. Copy ${k === 2 ? 'two' : k} of them.`,
+      next: 'Next',
+    },
+    keeper: {
+      title: 'Be a keeper',
+      text: 'Open a keeper\u2019s link. It opens in a new tab, so this outbox stays here.',
+    },
+    otherTab: {
+      title: 'In the other tab',
+      text: 'Paste the two shares there, or press Fill in the demo shares, then Open the vault.',
+      finish: 'Finish the tour',
+    },
+    done: {
+      title: 'That is the whole loop',
+      text: 'You checked in, rehearsed, stopped, and opened the vault as a keeper.',
+      close: 'Done',
+    },
+    launcher: {
+      take: 'Take the tour',
+      releasedOffer: 'This demo vault is already released, so the tour would start at step 4. A fresh demo starts it from the beginning.',
+      continue: 'Continue the tour',
+    },
+    /** What the tour's live region says when the beat changes. */
+    live: (step: string | null, title: string, text: string) => `${step ? `${step}. ` : ''}${title}. ${text}`,
+  },
   // ---------- Spec 4: status rail and dock ----------
   status: {
     checkins: (n: number) => (n === 1 ? '1 check-in' : `${n} check-ins`),

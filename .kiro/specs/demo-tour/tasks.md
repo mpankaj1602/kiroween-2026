@@ -36,9 +36,9 @@ Commit each task as "Spec 5 task N: <title>" with its journal line in `docs/kiro
   - `hooks/useTour.ts`: reads and writes `tour:<ownerId>`, listens to `storage`, builds the facts, runs `advance` when they change, and exposes the view and the actions. Mounted in `OwnerProvider`.
   - `test/tour.test.ts`: examples and fast-check properties (never backwards without a fresh demo, skip and finish persist, no tour for non-demo accounts).
   - _Requirements: 7.1, 7.2, 8.1–8.3, 9.1–9.3, 10.2_
-- [ ] 5. Spotlight overlay and bubble component
+- [x] 5. Spotlight overlay and bubble component
   - `lib/tourPlacement.ts` with `test/tourPlacement.test.ts` (0 px intersection, 16 px gutters).
-  - `components/Tour/TourOverlay.tsx`: masked SVG dim, even-odd hit path, rings, Bubble and Card, target lookup (visible `data-tour` element), scroll into view, re-measure (resize, scroll, route, ResizeObserver, 300 ms while missing), 200 ms glide, focus rules, Escape, the tour live region.
+  - `components/Tour/TourOverlay.tsx`: masked SVG dim, even-odd hit path, rings, Bubble and Card, target lookup (visible `data-tour` element), scroll into view, re-measure (resize, scroll, ResizeObserver, every 250 ms for route changes and late targets), 200 ms glide, focus rules, Escape, the tour live region.
   - `index.css`: `tour-pulse` and its reduced-motion entry.
   - `copy.ts`: the `tour` block.
   - _Requirements: 7.3, 13.1–13.5, 14.1–14.5, 15.1, 15.2, 16.1–16.3_
