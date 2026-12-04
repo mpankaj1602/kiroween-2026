@@ -54,7 +54,7 @@ All work is on the `redesign` branch. Commit each task as "Spec 4 task N: <title
   - On phones, put the disclaimer line at the end of the vault content.
   - _Requirements: 3.1, 3.2, 4.2, 16.1–16.10, 20.2_
 
-- [ ] 6. Keepers, Settings, Outbox and the disclaimer page
+- [x] 6. Keepers, Settings, Outbox and the disclaimer page
   - `pages/KeepersPage.tsx`: `ContactSetup` restyled, with the threshold in words, one row per keeper, "What they get, and when" from the Schedule, and the Unlock_Bar (`contact-list` kept).
   - `pages/SettingsPage.tsx`: rhythm (`id="rhythm"`), the demo toggle, the disclaimer, `<details>` Advanced holding `PingPanel` restyled, and Sign out (`POST /api/auth/logout`, `lock()`, `/signin`).
   - Create `lib/outboxRows.ts` with `test/outboxRows.test.ts`. `pages/OutboxPage.tsx` from `Outbox.tsx`: day rings, recipient, subject, "New", "Read" disclosure, "Open <keeper>'s link", the "Next, only if nobody checks in" footer, `markSeen`, the not-demo message, `outbox-message` kept.

@@ -157,6 +157,9 @@ export const COPY = {
   },
   outbox: {
     listLabel: 'Messages',
+    openLink: (keeper: string) => `Open ${keeper}\u2019s link`,
+    notInDemo: 'Demo mode is off, so nothing goes to an outbox.',
+    turnOnInSettings: 'Turn it on in Settings',
     setupLabel: 'Setup',
     earlierLabel: 'Earlier',
     dayLabel: (n: number) => `Day ${n}`,
@@ -412,6 +415,27 @@ export const COPY = {
     demoModeLabel: 'Demo mode (1 day = 1 second)',
     demoSaved: 'Demo mode updated.',
   },
+  settingsView: {
+    rhythmHeading: 'Check-in rhythm',
+    rhythmHelp: 'Reminders follow the same rhythm: a reminder on the due date, a final one 2 days later, then the grace period.',
+    demoHeading: 'Demo mode',
+    demoHelp: 'One day passes in one second, so you can watch a release in under a minute. Nobody is really emailed.',
+    disclaimerHeading: 'Disclaimer',
+    advanced: 'Advanced',
+    accountHeading: 'Account',
+    signedInAs: (email: string) => `Signed in as ${email}.`,
+  },
+  keepers: {
+    threshold: (k: number, n: number) =>
+      `Any ${k} of your ${n} keepers can open your vault together. ${
+        n - k <= 0 ? 'Every one of them is needed.' : n - k === 1 ? 'One can be lost and it still opens.' : `${n - k} can be lost and it still opens.`
+      } Nobody can open it alone.`,
+    whatTheyGetHeading: 'What they get, and when',
+    whatTheyGet: (when: string, k: number) =>
+      `Nothing, unless your vault is released, at the earliest on ${when}. Then each keeper gets an email with a link, and any ${k} of them enter their shares to open it.`,
+    whatTheyGetNone: 'Nothing until you choose them. Then, only if your vault is released, each keeper gets an email with a link.',
+    lockedRows: 'Unlock the vault to send or copy a share.',
+  },
 
   // ---------- Demo ----------
   demo: {
@@ -419,7 +443,6 @@ export const COPY = {
     throwawayBanner: 'Demo account. It and everything in it are deleted after 2 hours.',
     passphraseLabel: 'Vault passphrase: demo-passphrase',
     advanceClock: 'Advance clock',
-    notInDemo: 'Demo mode is off. Turn it on from the settings on your vault page.',
     seeding: 'Stitching your demo vault together\u2026',
     advanceExplain:
       'The demo clock is paused. Start the clock and stop checking in: it ticks every 2 seconds, and in about 20 seconds the vault is released to your keepers.',

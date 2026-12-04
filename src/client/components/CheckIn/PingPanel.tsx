@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { api, ApiError, type Me } from '../../api';
-import { COPY, GHOST } from '../../copy';
+import { COPY } from '../../copy';
 import { formatDate } from '../../lib/format';
-import { buttonClass, Card, ErrorText, ghostButtonClass } from '../Shell';
+import { ui } from '../ui';
 
 /**
  * Proof-of-life ping panel. The ping URL exists only in this component's memory right after
@@ -59,24 +59,21 @@ export function PingPanel({ me, onChanged }: { me: Me; onChanged: () => void }) 
   const daysSince = c ? Math.round((Date.now() - c.lastCheckinAt) / me.msPerDay) : 0;
 
   return (
-    <Card className="space-y-3">
-      <h2 className="text-lg font-semibold">
-        <span aria-hidden="true">{GHOST} </span>
-        {COPY.ping.heading}
-      </h2>
-      <p className="text-sm text-slate-400">{COPY.ping.explain}</p>
+    <div id="ping" className="space-y-3">
+      <h3 className="m-0 text-[16px] font-bold text-bone">{COPY.ping.heading}</h3>
+      <p className="m-0 text-[14.5px] text-bone-muted">{COPY.ping.explain}</p>
 
       {url && (
         <div className="space-y-2">
-          <p className="text-sm text-slate-300">{COPY.ping.urlShownOnce}</p>
+          <p className="m-0 text-[14px] text-bone">{COPY.ping.urlShownOnce}</p>
           <code
             data-testid="ping-url"
-            className={`block break-all rounded bg-slate-950 p-2 text-xs ${hidden ? 'select-none blur-sm' : ''}`}
+            className={`block break-all rounded-control border border-hairline bg-night p-2.5 font-mono text-[13px] text-bone ${hidden ? 'select-none blur-sm' : ''}`}
           >
             {url}
           </code>
           {!hidden && (
-            <button className={ghostButtonClass} onClick={() => void copy()}>
+            <button type="button" className={ui.outline} onClick={() => void copy()}>
               {COPY.ping.copy}
             </button>
           )}
@@ -84,35 +81,35 @@ export function PingPanel({ me, onChanged }: { me: Me; onChanged: () => void }) 
       )}
 
       <div className="flex flex-wrap gap-2">
-        <button className={buttonClass} onClick={() => void generate()}>
+        <button type="button" className={ui.outline} onClick={() => void generate()}>
           {me.hasPingToken ? COPY.ping.rotate : COPY.ping.generate}
         </button>
         {me.hasPingToken && (
-          <button className={ghostButtonClass} onClick={() => void revoke()}>
+          <button type="button" className={ui.outline} onClick={() => void revoke()}>
             {COPY.ping.revoke}
           </button>
         )}
         {me.demoMode && me.hasPingToken && (
-          <button className={ghostButtonClass} onClick={() => void simulate()} disabled={!url}>
+          <button type="button" className={ui.outline} onClick={() => void simulate()} disabled={!url}>
             {COPY.ping.simulate}
           </button>
         )}
       </div>
-      {me.demoMode && me.hasPingToken && !url && <p className="text-xs text-slate-500">{COPY.ping.simulateNeedsLink}</p>}
+      {me.demoMode && me.hasPingToken && !url && <p className="m-0 text-[13px] text-bone-muted">{COPY.ping.simulateNeedsLink}</p>}
 
-      {c && (
-        <p className="text-sm text-slate-300">
-          {c.lastPingAt === null ? COPY.ping.noPingsYet : COPY.ping.lastPing(formatDate(c.lastPingAt))}
-        </p>
-      )}
-      {c && me.hasPingToken && <p className="text-sm text-slate-400">{COPY.ping.capMessage(formatDate(c.capAt))}</p>}
+      {c && <p className="m-0 text-[14px] text-bone">{c.lastPingAt === null ? COPY.ping.noPingsYet : COPY.ping.lastPing(formatDate(c.lastPingAt))}</p>}
+      {c && me.hasPingToken && <p className="m-0 text-[14px] text-bone-muted">{COPY.ping.capMessage(formatDate(c.capAt))}</p>}
       {capReached && (
-        <p role="alert" className="rounded bg-amber-500/10 p-3 text-sm text-amber-200">
+        <p role="alert" className="m-0 rounded-control border border-dashed border-coral px-3 py-2 text-[14px] text-coral">
           {COPY.ping.overdueCapReached(daysSince)}
         </p>
       )}
-      {message && <p className="text-sm text-emerald-300">{message}</p>}
-      {error && <ErrorText>{error}</ErrorText>}
-    </Card>
+      <div role="status">{message && <p className={ui.success}>{message}</p>}</div>
+      {error && (
+        <p role="alert" className={ui.error}>
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

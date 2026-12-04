@@ -60,28 +60,14 @@ function PausedLabel() {
 
 /** "Check in now", or "Start a fresh demo" once a demo vault is released. Real released vaults have no button. */
 function CheckInButton({ m, variant, buttonRef }: { m: StatusModel; variant: 'rail' | 'dock' | 'wide'; buttonRef?: RefObject<HTMLButtonElement | null> }) {
-  const { me, checkIn } = useOwner();
-  const fresh = useFreshDemo();
+  const { checkIn } = useOwner();
   const size = {
     rail: 'w-full min-h-[56px] text-[18.5px]',
     dock: 'min-h-[50px] px-4 text-base whitespace-nowrap self-center',
     wide: 'w-full min-h-[52px] text-[17px]',
   }[variant];
-  if (m.c.state === 'RELEASED') {
-    if (!me.demoMode) return null;
-    return (
-      <div className={variant === 'dock' ? 'self-center' : ''}>
-        <button type="button" className={`${ui.primary} ${size}`} onClick={() => void fresh.start()} disabled={fresh.busy}>
-          {fresh.busy ? COPY.demo.seeding : COPY.demo.freshDemo}
-        </button>
-        {fresh.error && (
-          <p role="alert" className={`${ui.error} mt-1.5`}>
-            {fresh.error}
-          </p>
-        )}
-      </div>
-    );
-  }
+  // Released: no more check-ins. In the demo, "Start a fresh demo" takes the clock's place instead.
+  if (m.c.state === 'RELEASED') return null;
   return (
     <button ref={buttonRef} type="button" className={`${ui.primary} ${size}`} onClick={() => void checkIn.run()} disabled={checkIn.busy}>
       {checkIn.busy ? COPY.status.checkingIn : COPY.checkin.button}
@@ -170,13 +156,13 @@ function ClockSection() {
         </span>
       </p>
       <p className="m-0 mt-0.5 text-[13px] text-bone-muted">{clock.running ? COPY.demo.clockRunning : COPY.status.clockPausedLine}</p>
-      <div className="mt-2.5 grid grid-cols-2 gap-2">
-        {released ? (
-          <button type="button" className={`${ui.outline} gap-1.5 px-2 text-[13.5px] whitespace-nowrap`} onClick={() => void fresh.start()} disabled={fresh.busy}>
-            <Icon name="restart" size={16} />
-            {fresh.busy ? COPY.demo.seeding : COPY.demo.freshDemo}
-          </button>
-        ) : (
+      {released ? (
+        <button type="button" className={`${ui.primary} mt-2.5 w-full`} onClick={() => void fresh.start()} disabled={fresh.busy}>
+          <Icon name="restart" size={18} />
+          {fresh.busy ? COPY.demo.seeding : COPY.demo.freshDemo}
+        </button>
+      ) : (
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
           <button
             type="button"
             aria-pressed={clock.running}
@@ -187,12 +173,12 @@ function ClockSection() {
             <Icon name={clock.running ? 'pause' : 'play'} size={16} />
             {clock.running ? COPY.demo.pauseClock : COPY.demo.startClock}
           </button>
-        )}
-        <button type="button" className={`${ui.outline} gap-1.5 px-2 text-[13.5px] whitespace-nowrap`} onClick={() => void clock.advance()} disabled={released}>
-          <Icon name="advance" size={16} />
-          {COPY.demo.advanceClock}
-        </button>
-      </div>
+          <button type="button" className={`${ui.outline} gap-1.5 px-2 text-[13.5px] whitespace-nowrap`} onClick={() => void clock.advance()}>
+            <Icon name="advance" size={16} />
+            {COPY.demo.advanceClock}
+          </button>
+        </div>
+      )}
       {(clock.error || fresh.error) && (
         <p role="alert" className={`${ui.error} mt-2`}>
           {clock.error ?? fresh.error}
@@ -498,8 +484,8 @@ function DockClock() {
     <>
       <div id="advance-clock" role="group" aria-label={COPY.status.clockGroup} className="mt-1.5 flex items-center gap-1.5">
         {released ? (
-          <button type="button" className={`${ui.outline} gap-[5px] px-[9px] text-[13px]`} onClick={() => void fresh.start()} disabled={fresh.busy}>
-            <Icon name="restart" size={16} />
+          <button type="button" className={`${ui.primary} min-h-[48px] flex-1 px-3 text-[15px]`} onClick={() => void fresh.start()} disabled={fresh.busy}>
+            <Icon name="restart" size={17} />
             {fresh.busy ? COPY.demo.seeding : COPY.demo.freshDemo}
           </button>
         ) : (
@@ -514,10 +500,12 @@ function DockClock() {
             {clock.running ? COPY.demo.pauseClock : COPY.demo.startClock}
           </button>
         )}
-        <button type="button" className={`${ui.outline} gap-[5px] whitespace-nowrap px-[9px] text-[13px]`} onClick={() => void clock.advance()} disabled={released}>
-          <Icon name="advance" size={16} />
-          {COPY.demo.advanceClock}
-        </button>
+        {!released && (
+          <button type="button" className={`${ui.outline} gap-[5px] whitespace-nowrap px-[9px] text-[13px]`} onClick={() => void clock.advance()}>
+            <Icon name="advance" size={16} />
+            {COPY.demo.advanceClock}
+          </button>
+        )}
         <p className="m-0 ml-auto text-right leading-[1.05]">
           <span className="block font-display soft text-[20px] font-[620] tabular-nums text-bone">{COPY.status.dayLabel(readout?.day ?? 0)}</span>
           <span className="mt-[3px] block whitespace-nowrap text-xs text-bone-muted">{COPY.status.clockRateShort}</span>

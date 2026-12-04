@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CheckinInfo } from '../src/client/api';
 import { COPY } from '../src/client/copy';
-import { collapseBatches, dayLabel, isToOwner, messageKind, recipientLabel, upcomingLines } from '../src/client/lib/outboxRows';
+import { collapseBatches, dayLabel, isToOwner, keeperName, messageKind, recipientLabel, releasePathFrom, upcomingLines } from '../src/client/lib/outboxRows';
 import { schedule } from '../src/client/lib/schedule';
 
 const MS = 1000;
@@ -73,6 +73,18 @@ describe('collapseBatches and recipientLabel', () => {
     expect(recipientLabel(notice(3), all, null, 3)).toBe('To 3 keepers');
     expect(recipientLabel(reminder, all, null, 3)).toBe('To you');
     expect(recipientLabel(notice(1), [notice(1)], null, 3)).toBe('To keeper-1@demo.invalid');
+  });
+});
+
+describe('releasePathFrom and keeperName', () => {
+  it('takes only the release path, whatever the host', () => {
+    const body = COPY.release.releaseEmailBody('Alex', 'https://last-will-exe.lastwill-exe.workers.dev/release?token=abc_DEF-123');
+    expect(releasePathFrom(body)).toBe('/release?token=abc_DEF-123');
+    expect(releasePathFrom('Check in with https://example.com/checkin/verify?token=x')).toBeNull();
+    expect(releasePathFrom('/release?token=<script>')).toBeNull();
+  });
+  it('names a keeper by the part before the @', () => {
+    expect(keeperName('keeper-one@demo.invalid')).toBe('keeper-one');
   });
 });
 

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type ContactDto, type Me } from '../api';
-import { COPY, GHOST } from '../copy';
+import { COPY } from '../copy';
 import type { VaultKeyApi } from '../hooks/useVaultKey';
 import { buildMailto, fetchShareHex, setupContacts } from '../lib/setupContacts';
-import { buttonClass, Card, ErrorText, ghostButtonClass, inputClass } from './Shell';
+import { ui } from './ui';
+import { GhostSvg } from './Visual/GhostSvg';
 
 const MIN = 3;
 const MAX = 5;
@@ -110,67 +111,68 @@ export function ContactSetup({ vault, me, onRekeyed }: { vault: VaultKeyApi; me:
   const setEmailAt = (i: number, v: string) => setEmails(emails.map((e, j) => (i === j ? v : e)));
 
   return (
-    <Card id="contacts" className="space-y-4">
-      <h2 className="text-lg font-semibold">{COPY.contacts.heading}</h2>
-      <p className="text-sm text-slate-400">{COPY.contacts.shareViaEmailOnly}</p>
-      {error && <ErrorText>{error}</ErrorText>}
-      {notice && <p className="text-sm text-emerald-300">{notice}</p>}
+    <div id="contacts" className="space-y-4">
+      <p className="m-0 text-[14px] text-bone-muted">{COPY.contacts.shareViaEmailOnly}</p>
+      {error && (
+        <p role="alert" className={ui.error}>
+          {error}
+        </p>
+      )}
+      <div role="status">{notice && <p className={ui.success}>{notice}</p>}</div>
 
       {contacts?.length === 0 && !editing && (
-        <p className="text-slate-300">
-          <span aria-hidden="true">{GHOST} </span>
+        <p className="m-0 flex items-start gap-3 text-[15px] text-bone">
+          <GhostSvg size={36} />
           {COPY.contacts.empty}
         </p>
       )}
 
       {contacts && contacts.length > 0 && (
-        <ul className="space-y-3" data-testid="contact-list">
+        <ul className="m-0 list-none p-0" data-testid="contact-list">
           {contacts.map((c) => (
-            <li key={c.id} className="rounded-lg border border-slate-800 p-3">
+            <li key={c.id} className="border-t border-hairline py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-medium">{c.email}</span>
-                <span className={c.deliveryStatus === 'sent' ? 'text-emerald-300' : 'text-amber-300'}>
+                <span className="break-all text-[15px] font-bold text-bone">{c.email}</span>
+                <span className={`text-[13.5px] font-bold ${c.deliveryStatus === 'sent' ? 'text-jade' : 'text-marigold'}`}>
                   {c.deliveryStatus === 'sent' ? COPY.contacts.sentTick : COPY.contacts.statusPending}
                 </span>
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button className={ghostButtonClass} onClick={() => void sendWithMailApp(c)} disabled={!vault.key}>
+                <button type="button" className={ui.outline} onClick={() => void sendWithMailApp(c)} disabled={!vault.key}>
                   {COPY.contacts.sendWithMailApp}
                 </button>
-                <button className={ghostButtonClass} onClick={() => void copyShare(c)} disabled={!vault.key}>
+                <button type="button" className={ui.outline} onClick={() => void copyShare(c)} disabled={!vault.key}>
                   {COPY.contacts.copyShare}
                 </button>
                 {c.deliveryStatus !== 'sent' && (
-                  <button className={ghostButtonClass} onClick={() => void markSent(c)}>
+                  <button type="button" className={ui.outline} onClick={() => void markSent(c)}>
                     {COPY.contacts.markSent}
                   </button>
                 )}
               </div>
-              {c.deliveryStatus !== 'sent' && <p className="mt-2 text-sm text-amber-300">{COPY.contacts.notSentYet}</p>}
+              {c.deliveryStatus !== 'sent' && <p className="m-0 mt-2 text-[13.5px] text-bone-muted">{COPY.contacts.notSentYet}</p>}
             </li>
           ))}
         </ul>
       )}
 
       {contacts && contacts.length > 0 && thresholdK && !editing && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-slate-400">{COPY.contacts.thresholdSummary(thresholdK, contacts.length)}</p>
-          <button
-            className={ghostButtonClass}
-            onClick={() => {
-              setEmails(contacts.map((c) => c.email));
-              setK(thresholdK);
-              setEditing(true);
-            }}
-          >
-            {COPY.contacts.change}
-          </button>
-        </div>
+        <button
+          type="button"
+          className={ui.outline}
+          onClick={() => {
+            setEmails(contacts.map((c) => c.email));
+            setK(thresholdK);
+            setEditing(true);
+          }}
+        >
+          {COPY.contacts.change}
+        </button>
       )}
 
       {editing && (
         <form
-          className="space-y-3 rounded-lg border border-slate-700 p-4"
+          className={`${ui.panel} space-y-3 p-4`}
           onSubmit={(e) => {
             e.preventDefault();
             void confirm();
@@ -181,26 +183,26 @@ export function ContactSetup({ vault, me, onRekeyed }: { vault: VaultKeyApi; me:
               <input
                 type="email"
                 aria-label={`${COPY.contacts.emailLabel} ${i + 1}`}
-                className={inputClass}
+                className={ui.input}
                 value={email}
                 onChange={(e) => setEmailAt(i, e.target.value)}
                 placeholder={COPY.signIn.emailPlaceholder}
               />
               {emails.length > MIN && (
-                <button type="button" className={ghostButtonClass} onClick={() => setEmails(emails.filter((_, j) => j !== i))}>
+                <button type="button" className={ui.textButton} onClick={() => setEmails(emails.filter((_, j) => j !== i))}>
                   {COPY.contacts.remove}
                 </button>
               )}
             </div>
           ))}
           {emails.length < MAX && (
-            <button type="button" className={ghostButtonClass} onClick={() => setEmails([...emails, ''])}>
+            <button type="button" className={ui.outline} onClick={() => setEmails([...emails, ''])}>
               {COPY.contacts.addContact}
             </button>
           )}
-          <label className="block text-sm">
-            {COPY.contacts.thresholdLabel}
-            <select className={`${inputClass} mt-1`} value={k} onChange={(e) => setK(Number(e.target.value))}>
+          <label className="block">
+            <span className={ui.label}>{COPY.contacts.thresholdLabel}</span>
+            <select className={`${ui.input} mt-1.5 max-w-[120px]`} value={k} onChange={(e) => setK(Number(e.target.value))}>
               {Array.from({ length: Math.max(emails.length - 1, 1) }, (_, i) => i + 2).map((n) => (
                 <option key={n} value={n}>
                   {n}
@@ -208,22 +210,22 @@ export function ContactSetup({ vault, me, onRekeyed }: { vault: VaultKeyApi; me:
               ))}
             </select>
           </label>
-          <label className="block text-sm">
-            {COPY.contacts.passphraseLabel}
-            <input type="password" className={`${inputClass} mt-1`} value={passphrase} onChange={(e) => setPassphrase(e.target.value)} />
+          <label className="block">
+            <span className={ui.label}>{COPY.contacts.passphraseLabel}</span>
+            <input type="password" className={`${ui.input} mt-1.5`} value={passphrase} onChange={(e) => setPassphrase(e.target.value)} />
           </label>
-          <div className="flex gap-2">
-            <button className={buttonClass} disabled={!valid || busy || !vault.key}>
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" className={ui.primary} disabled={!valid || busy || !vault.key}>
               {busy ? COPY.passphrase.working : COPY.contacts.confirm}
             </button>
             {contacts && contacts.length > 0 && (
-              <button type="button" className={ghostButtonClass} onClick={() => setEditing(false)}>
+              <button type="button" className={ui.outline} onClick={() => setEditing(false)}>
                 {COPY.vault.cancel}
               </button>
             )}
           </div>
         </form>
       )}
-    </Card>
+    </div>
   );
 }

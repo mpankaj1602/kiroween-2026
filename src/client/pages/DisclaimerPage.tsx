@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { COPY } from '../copy';
 import { DisclaimerText } from '../components/Disclaimer';
 import { Icon } from '../components/Frame/Icon';
+import { Mark } from '../components/Frame/Mark';
 import { PapelPicado } from '../components/Visual/PapelPicado';
 
 /** The full disclaimer, public, in the owner look. "Back" returns to wherever the reader came from. */
@@ -10,7 +11,10 @@ export default function DisclaimerPage() {
   return (
     <div className="owner-frame">
       <PapelPicado />
-      <main id="main" className="mx-auto w-full max-w-[42rem] px-5 py-6">
+      <header className="mx-auto w-full max-w-[42rem] px-5 pt-3">
+        <Mark size={20} />
+      </header>
+      <main id="main" className="mx-auto w-full max-w-[42rem] px-5 pb-10 pt-2">
         <button
           type="button"
           onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}

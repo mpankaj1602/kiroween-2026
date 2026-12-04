@@ -38,6 +38,22 @@ export function messageKind(subject: string): MessageKind {
   return 'other';
 }
 
+/**
+ * The release portal path in a release email, for "Open keeper-one's link". Only `/release?token=…` is taken, and
+ * it is opened on the current origin whatever host the email names (APP_URL points at the live site even in
+ * local dev). Anything else gives null.
+ */
+export function releasePathFrom(body: string): string | null {
+  const m = body.match(/\/release\?token=[A-Za-z0-9_-]+/);
+  return m ? m[0] : null;
+}
+
+/** "keeper-one" from "keeper-one@demo.invalid", for button labels. */
+export function keeperName(recipient: string): string {
+  const local = recipient.split('@')[0];
+  return local || recipient;
+}
+
 /** The notice and the release email go to every keeper at once: one batch per kind. */
 function isKeeperBatch(m: OutboxMessage, ownerEmail: string | null): boolean {
   const kind = messageKind(m.subject);
