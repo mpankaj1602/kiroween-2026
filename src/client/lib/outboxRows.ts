@@ -39,19 +39,39 @@ export function messageKind(subject: string): MessageKind {
 }
 
 /**
- * The release portal path in a release email, for "Open keeper-one's link". Only `/release?token=…` is taken, and
- * it is opened on the current origin whatever host the email names (APP_URL points at the live site even in
- * local dev). Anything else gives null.
+ * The release portal path in a release email. Only `/release?token=…` is taken, and it is opened on the current
+ * origin whatever host the email names (APP_URL points at the live site even in local dev). Anything else gives
+ * null.
  */
 export function releasePathFrom(body: string): string | null {
   const m = body.match(/\/release\?token=[A-Za-z0-9_-]+/);
   return m ? m[0] : null;
 }
 
-/** "keeper-one" from "keeper-one@demo.invalid", for button labels. */
-export function keeperName(recipient: string): string {
-  const local = recipient.split('@')[0];
-  return local || recipient;
+/** A piece of an email body: plain text, or a release link to open on this origin. */
+export interface BodyPart {
+  text: string;
+  href?: string;
+}
+
+/** A release URL with its host, or a bare `/release?token=…` path that starts a word. */
+const RELEASE_URL = /(?:https?:\/\/[^\s/]+|(?<![^\s(]))\/release\?token=[A-Za-z0-9_-]+/g;
+
+/**
+ * Split an email body so each release URL can be a real link (spec 5). The link text stays as the email wrote it;
+ * the `href` is the path on this origin, from `releasePathFrom`. Every other part is plain text, never HTML.
+ */
+export function releaseLinkParts(body: string): BodyPart[] {
+  const parts: BodyPart[] = [];
+  let last = 0;
+  for (const m of body.matchAll(RELEASE_URL)) {
+    const at = m.index ?? 0;
+    if (at > last) parts.push({ text: body.slice(last, at) });
+    parts.push({ text: m[0], href: releasePathFrom(m[0]) ?? undefined });
+    last = at + m[0].length;
+  }
+  if (last < body.length) parts.push({ text: body.slice(last) });
+  return parts;
 }
 
 /** The notice and the release email go to every keeper at once: one batch per kind. */

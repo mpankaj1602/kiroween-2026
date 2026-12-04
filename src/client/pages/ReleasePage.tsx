@@ -10,13 +10,14 @@ import { ShareCollector } from '../components/Release/ShareCollector';
  */
 export default function ReleasePage() {
   const [params] = useSearchParams();
-  const [demo, setDemo] = useState(false);
+  // Set for demo vaults only: the shares the bar asks for.
+  const [demoK, setDemoK] = useState<number | null>(null);
   return (
     <div className="calm flex min-h-[100dvh] flex-col bg-linen text-ink">
-      {demo && (
+      {demoK !== null && (
         <div className="border-b border-linen-line bg-paper py-1">
           <p className="mx-auto flex w-full max-w-[36em] flex-wrap items-center gap-x-3 px-5">
-            <span className="py-1.5 text-[15px] leading-snug text-ink">{COPY.release.demoBar}</span>
+            <span className="py-1.5 text-[15px] leading-snug text-ink">{COPY.release.demoBar(demoK)}</span>
             <Link to="/" className="inline-flex min-h-11 items-center text-[15px] font-bold underline underline-offset-[3px]">
               {COPY.release.backToDemo}
             </Link>
@@ -32,7 +33,7 @@ export default function ReleasePage() {
         </svg>
         <span className="font-display text-[16px] font-medium text-ink-muted">{COPY.app.name}</span>
       </header>
-      <ShareCollector token={params.get('token')} onDemo={() => setDemo(true)} />
+      <ShareCollector token={params.get('token')} onDemo={setDemoK} />
     </div>
   );
 }

@@ -10,7 +10,7 @@ Part A is three fixes on `main`: a demo-only `restart-clock` route so "Start the
 2. **Part A scope.** Part A changes only the Demo_Layer. `restart-clock` checks `owners.demo_mode`, exactly as `advance-clock` does. A real account in demo mode therefore gets the fixed clock and the new outbox too. No real account outside demo mode, and no portal for a real vault, changes.
 3. **Restart response.** `restart-clock` returns what `/api/checkin` returns (`ok`, `state`, `lastCheckinAt`, `dueAt`), from the same `recordCheckin` code with counting turned off. Requirement 1 replaces spec 4 Requirement 12.3's "checks in through `POST /api/checkin`".
 4. **Result_Card focus on a route change.** It closes without sending focus back to "Check in now": the route change moves focus to the new view's heading (spec 4 Requirement 9.7), and taking it back would break that.
-5. **Where share emails sit.** After the server's emails, since they are the oldest (setup). They are mapped to keepers by the seeded demo address order (`DEMO_CONTENT.contactEmails`), falling back to the contact order for keepers the visitor added. Any 2 of 3 shares open the vault, so a wrong pairing would still work.
+5. **Where share emails sit.** After the server's emails, since they are the oldest (setup). Share i goes with contact i: the demo seed and a demo re-key both post the contacts in the order the key was split, and the server lists them in that order. Any 2 of 3 shares open the vault, so a pairing slip would only change which address a share is shown under.
 6. **Share email body.** It sits behind "Read", like every other non-release email. "Copy share" is on the row, so step 4b needs no extra press.
 7. **Portal bar text.** Part A makes the Requirement 5 text the bar for every demo vault. In Part B the bar is unchanged at step 4 too, so "shows the Task 3 bar text at step 4" holds with no extra code.
 8. **Explicit and fact-driven Beats.** `welcome`, `reward`, `gaps`, `shares` (with its "Next") and `otherTab` advance on a press. Every other Beat advances when a fact shows its action happened. A Beat whose fact is already true is passed at once, which also gives "jump to the first Beat the state still allows".
@@ -35,9 +35,9 @@ Part A is three fixes on `main`: a demo-only `restart-clock` route so "Start the
 
 ### Outbox (`pages/OutboxPage.tsx`, `lib/outboxRows.ts`, `lib/shareEmails.ts`)
 
-- `releaseLinkParts(body)` in `outboxRows.ts` splits a body into text and link parts. Only `(https?://host)?/release?token=[A-Za-z0-9_-]+` becomes a link part, with `href` set to the path on this origin (as `releasePathFrom` does). Unit tests cover the APP_URL host, a bare path, other URLs left as text and a body with no link.
+- `releaseLinkParts(body)` in `outboxRows.ts` splits a body into text and link parts. Only a release URL with its host, or a bare `/release?token=[A-Za-z0-9_-]+` path at the start of a word, becomes a link part, with `href` set to the path on this origin (from `releasePathFrom`). Unit tests in `test/outboxRows.test.ts` cover the APP_URL host, a bare path, other URLs left as text and a body with no link. `keeperName` goes with the button it labelled.
 - Release_Emails render the body at once, with each link part as `<a href target="_blank" rel="noopener">` whose `onClick` marks `openedLink`. Other emails keep "Read". `COPY.outbox.openLink` and its button are removed.
-- `lib/shareEmails.ts` is pure and imports nothing that talks to the server:
+- `lib/shareEmails.ts` is pure and calls nothing that talks to the server (it imports only `demoSharesKey` and `COPY`):
   - `readDemoShares(ownerId, storage)` returns the stored shares or null;
   - `shareEmails(shares, contacts, ownerName, origin)` returns `{ id, to, subject, body, share }` rows, built with `COPY.contacts.mailSubject` and `mailBody(name, share, origin + '/release')`;
   - `copyShare(share, clipboard)` writes only the share.
@@ -180,7 +180,7 @@ One row in the "Try this" place: a 28 px ghost, "Take the tour" (outline) and "S
 ## Testing
 
 - `test/demoRestartClock.test.ts` (Part A task 1).
-- `test/outboxLinks.test.ts`: `releaseLinkParts` (task 3).
+- `test/outboxRows.test.ts`: `releaseLinkParts` (task 3).
 - `test/shareEmails.test.ts`: no request body holds a share; rows and copy (task 3).
 - `test/tour.test.ts`: examples for every Beat's advance rule, the floors, the prerequisites and resume; fast-check properties for monotonic Beats, skip and finish persistence, and no tour for non-demo accounts (task 4).
 - `test/tourPlacement.test.ts`: examples per side and a fast-check property for 0 px intersection inside the gutters (task 5).

@@ -160,7 +160,13 @@ export const COPY = {
   },
   outbox: {
     listLabel: 'Messages',
-    openLink: (keeper: string) => `Open ${keeper}\u2019s link`,
+    // Spec 5: the share emails the owner sent at setup, rebuilt in this browser only.
+    sharesLabel: 'Share emails sent at setup',
+    sentByYou: 'Sent from your own email app at setup, not by Last Will.exe',
+    copyShare: 'Copy share',
+    shareCopied: 'Share copied.',
+    copyShareFailed: 'The share could not be copied. Press Read and copy it from the email.',
+    noShares: 'The shares stay in the browser that started this demo. In that browser, the keeper page has Fill in the demo shares.',
     notInDemo: 'Demo mode is off, so nothing goes to an outbox.',
     turnOnInSettings: 'Turn it on in Settings',
     setupLabel: 'Setup',
@@ -493,7 +499,8 @@ export const COPY = {
     enterShares: (n: number) =>
       `Enter the share you received by email. ${n > 1 ? `${n} shares are needed in total, so you may need to gather the others from the other trusted people.` : ''}`.trim(),
     fillDemoShares: 'Fill in the demo shares',
-    demoBar: 'Demo: this is what a keeper would see.',
+    demoBar: (k: number) =>
+      `Demo: this is what a keeper would see. Paste ${k === 2 ? 'two' : k} shares from the outbox, or press Fill in the demo shares.`,
     backToDemo: 'Back to the demo',
     shareLabel: 'Your share',
     addShare: 'Add another share',

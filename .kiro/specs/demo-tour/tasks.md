@@ -19,8 +19,8 @@ Commit each task as "Spec 5 task N: <title>" with its journal line in `docs/kiro
 - [x] 2. Phone calavera card closes on route change
   - `Status/StatusPanel.tsx`: `StatusDock` closes the Result_Card when the pathname changes, without the Escape focus restore.
   - _Requirements: 2.1_
-- [ ] 3. Demo outbox: real links and the share emails
-  - `lib/outboxRows.ts`: `releaseLinkParts(body)`, with `test/outboxLinks.test.ts`.
+- [x] 3. Demo outbox: real links and the share emails
+  - `lib/outboxRows.ts`: `releaseLinkParts(body)`, with tests in `test/outboxRows.test.ts`; `keeperName` removed with its button.
   - `lib/shareEmails.ts`: `readDemoShares`, `shareEmails`, `copyShare`, with `test/shareEmails.test.ts` (no request body holds a share; a fast-check property for the rows).
   - `pages/OutboxPage.tsx`: release bodies shown at once with real links (`target="_blank" rel="noopener"`, marking `openedLink`); the "Open <keeper>'s link" button removed; Share_Email rows (`outbox-share`, "Setup", the label, "Read", "Copy share" announcing "Share copied.") or the one-line fallback.
   - `copy.ts`: the new outbox strings, `release.demoBar(k)`; remove `outbox.openLink`.

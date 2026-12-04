@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CheckinInfo } from '../src/client/api';
 import { COPY } from '../src/client/copy';
-import { collapseBatches, dayLabel, isToOwner, keeperName, messageKind, recipientLabel, releasePathFrom, upcomingLines } from '../src/client/lib/outboxRows';
+import { collapseBatches, dayLabel, isToOwner, messageKind, recipientLabel, releaseLinkParts, releasePathFrom, upcomingLines } from '../src/client/lib/outboxRows';
 import { schedule } from '../src/client/lib/schedule';
 
 const MS = 1000;
@@ -77,15 +77,41 @@ describe('collapseBatches and recipientLabel', () => {
   });
 });
 
-describe('releasePathFrom and keeperName', () => {
+describe('releasePathFrom', () => {
   it('takes only the release path, whatever the host', () => {
     const body = COPY.release.releaseEmailBody('Alex', 'https://last-will-exe.lastwill-exe.workers.dev/release?token=abc_DEF-123');
     expect(releasePathFrom(body)).toBe('/release?token=abc_DEF-123');
     expect(releasePathFrom('Check in with https://example.com/checkin/verify?token=x')).toBeNull();
     expect(releasePathFrom('/release?token=<script>')).toBeNull();
   });
-  it('names a keeper by the part before the @', () => {
-    expect(keeperName('keeper-one@demo.invalid')).toBe('keeper-one');
+});
+
+describe('releaseLinkParts', () => {
+  const join = (parts: { text: string }[]) => parts.map((p) => p.text).join('');
+  it('makes the release URL in a release email a link to this origin, and keeps the rest as text', () => {
+    const url = 'https://last-will-exe.lastwill-exe.workers.dev/release?token=abc_DEF-123';
+    const body = COPY.release.releaseEmailBody('Alex', url);
+    const parts = releaseLinkParts(body);
+    expect(join(parts)).toBe(body);
+    const links = parts.filter((p) => p.href);
+    expect(links).toEqual([{ text: url, href: '/release?token=abc_DEF-123' }]);
+  });
+  it('links a bare release path at the start of a word', () => {
+    expect(releaseLinkParts('Open /release?token=t1 now')).toEqual([
+      { text: 'Open ' },
+      { text: '/release?token=t1', href: '/release?token=t1' },
+      { text: ' now' },
+    ]);
+  });
+  it('leaves every other URL as plain text', () => {
+    const body = 'Check in: https://example.com/checkin/verify?token=x and https://example.com/other/release?token=y.';
+    const parts = releaseLinkParts(body);
+    expect(parts.filter((p) => p.href)).toEqual([]);
+    expect(join(parts)).toBe(body);
+  });
+  it('returns the body as one text part when there is no link', () => {
+    expect(releaseLinkParts('Nothing here.')).toEqual([{ text: 'Nothing here.' }]);
+    expect(releaseLinkParts('')).toEqual([]);
   });
 });
 

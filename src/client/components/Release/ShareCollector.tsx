@@ -53,7 +53,7 @@ function releaseMessage(e: unknown): string {
  * "Open the vault" stays enabled: with too few shares it says how many are missing and moves focus to the
  * first empty field, instead of a button that silently does nothing.
  */
-export function ShareCollector({ token, onDemo }: { token: string | null; onDemo?: () => void }) {
+export function ShareCollector({ token, onDemo }: { token: string | null; onDemo?: (thresholdK: number) => void }) {
   const [info, setInfo] = useState<Verified | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
   const [shares, setShares] = useState<string[]>([]);
@@ -73,11 +73,11 @@ export function ShareCollector({ token, onDemo }: { token: string | null; onDemo
       .then((v) => {
         setInfo(v);
         setShares(Array(v.thresholdK ?? 2).fill(''));
-        // Only throwaway demo vaults expose their owner id, so this is the portal's demo signal.
-        if (v.demoOwnerId) onDemo?.();
+        // Only demo-mode vaults expose their owner id, so this is the portal's demo signal.
+        if (v.demoOwnerId) onDemo?.(v.thresholdK ?? 2);
       })
       .catch((e) => setFatal(releaseMessage(e)));
-    // The link is verified once per token; onDemo only flips a flag on the page.
+    // The link is verified once per token; onDemo only sets the bar on the page.
   }, [token]);
 
   useEffect(() => {
