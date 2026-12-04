@@ -17,14 +17,17 @@ export function DayRing({ label, small = false }: { label: string; small?: boole
   );
 }
 
-/** Demo Home: the newest messages (3 on desktop, 4 on a phone) and what comes next if nobody checks in. */
-export function OutboxPreview() {
+/**
+ * Demo Home: the newest messages (3 on desktop, 4 on a phone) and what comes next if nobody checks in.
+ * `narrow` (desktop, next to the open calavera) shows 2 rows and the short note, so Home stays one screen.
+ */
+export function OutboxPreview({ narrow = false }: { narrow?: boolean }) {
   const { me, outbox, contacts, breakpoint } = useOwner();
   const model = useStatusModel();
   if (!me.checkin || !model) return null;
   const desktop = breakpoint === 'desktop';
   const all = outbox.messages ?? [];
-  const rows = collapseBatches(all, me.email).slice(0, desktop ? 3 : 4);
+  const rows = collapseBatches(all, me.email).slice(0, desktop ? (narrow ? 2 : 3) : 4);
   const keepers = contacts.contacts?.length ?? 0;
   const next = upcomingLines(model.s, model.when, keepers, me.displayName ?? COPY.release.unnamedOwner);
   return (
@@ -33,7 +36,7 @@ export function OutboxPreview() {
         <h2 id="outbox-h" className={`m-0 font-display soft font-semibold text-bone ${desktop ? 'text-[21px]' : 'text-[18.5px]'}`}>
           {COPY.home.outboxHeading}
         </h2>
-        <span className="text-[13px] text-bone-muted">{desktop ? COPY.home.outboxNote : COPY.home.outboxNoteShort}</span>
+        <span className="text-[13px] text-bone-muted">{desktop && !narrow ? COPY.home.outboxNote : COPY.home.outboxNoteShort}</span>
         <Link to="/outbox" className="ml-auto inline-flex min-h-11 items-center text-[14px] font-bold">
           {desktop ? COPY.home.allMessages(all.length) : COPY.home.allShort(all.length)}
         </Link>

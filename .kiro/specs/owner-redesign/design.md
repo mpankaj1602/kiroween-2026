@@ -150,16 +150,19 @@ The server's `/?error=link` therefore lands on `/signin?error=link`.
 3. The next events as a list: a 58 px date column and the text.
 4. "Nothing has been sent to your keepers yet." (OVERDUE to GRACE).
 5. "Check in now" (full width, 56 px) and the helper "One press resets the clock to N days."
-6. The Calavera_Slot: open card, or the "Your calavera" link.
-7. Demo: the clock section, then the latest message.
+6. The Calavera_Slot: after a check-in, while the state is ACTIVE, the helper's line becomes one compact row, "Welcome back." (jade, bold) "Your calavera is ready." and a "Read it" link to Home that focuses the Calavera_Card. Same 13 px line, so the rail does not grow. The poem is never in the rail.
+7. Demo: the clock section (heading and rate, "Day N of T" with Running or Paused, then the buttons), then the latest message.
 8. The one-line disclaimer and its link.
+
+Height budget at 1280×900: the rail may be 726 px tall (900 minus the 152 px header and 22 px). The tallest demo state, Overdue, measures 705 px. To get there the rail lost its spare error gap (6 px, now only rendered with an error) and the clock's sentence under the readout (20 to 40 px), which repeated "Running" and the guide's step 3.
 
 ### Home
 
 - **Phone, not demo.** The status block, with the h1 state name in Fraunces 40 px: next due date in bold, time-left bar (10 px, jade on raised), "N of M days left", "Every M days · Change" and the mini line. Then "What happens next" (text list), "Already happened" and the Setup_Checklist or the "Next steps" ghost suggestion.
 - **Phone, demo.** The Demo_Guide, then the outbox preview (4 rows). The status lives in the dock (see the PNG).
-- **Desktop, not demo.** A visually hidden h1 "Home". Then "What happens next" with the To_Scale_Line (viewBox 828×170), then two columns: "Already happened" with the marigolds, and the Setup_Checklist or "Next steps".
-- **Desktop, demo.** The guide (dashed 1 px `line` border, radius 20, a 52 px ghost column), then the To_Scale_Line, then a grid `1fr 250px`: the outbox preview (3 rows, `rail` panel, radius 18) and the calavera card (`raised`, arched radius `126px 126px 16px 16px / 70px 70px 16px 16px`).
+- **Desktop, not demo.** A visually hidden h1 "Home". Then "What happens next" with the To_Scale_Line (viewBox 828×170), then two columns: "Already happened" with the marigolds (and the Calavera_Card under it once there has been a check-in in this tab), and the Setup_Checklist or "Next steps".
+- **Desktop, demo.** The guide (dashed 1 px `line` border, radius 20, a 52 px ghost column), then the To_Scale_Line, then a grid `1fr 250px`: the outbox preview (3 rows, `rail` panel, radius 18) and the Calavera_Card (`raised`, arched radius `126px 126px 16px 16px / 70px 70px 16px 16px`).
+- **Calavera_Card open.** After a check-in, or from "Read it" or "Show it again", the card becomes the full calavera (`CalaveraView`, wide arch, h2, Copy) with a Close button. In the demo the grid widens to `1fr 380px` so poem lines do not wrap, and the outbox preview drops to 2 rows and the short note, so Home stays 900 px through the release. Close folds it back to the small card and focus goes to "Show it again".
 
 ### To_Scale_Line geometry (from `B-Desktop-Trial.dc.html`)
 
@@ -380,7 +383,7 @@ Focus rings sit 2 px outside the control, so they are measured against the surro
 ### Keyboard and focus
 
 - **Skip links.** "Skip to status" and "Skip to content", visible on focus.
-- **Tab order.** Banner, then nav, then the Status_Panel (state, Check in now, Calavera_Slot, clock, latest), then `main`.
+- **Tab order.** Banner, then nav, then the Status_Panel (state, Check in now, Calavera_Slot, clock, latest), then `main`. On Desktop a check-in puts focus on the reward row; the next Tab stop is "Read it", which moves focus to the Calavera_Card heading on Home.
 - **Route changes.** Focus moves to the view's h1 (`tabindex="-1"`, no smooth scroll).
 - **After a check-in.** Focus moves to the result heading. Escape closes the phone result card and returns focus to "Check in now".
 - **Account menu.** A disclosure button with `aria-expanded`, Escape and links.
@@ -442,6 +445,6 @@ The numbers go into the task 10 journal line and the final report.
 ## Risks
 
 - **Phone height in the demo.** The dock, tab bar, banner and header take about 350 px. Mitigations: the header is not sticky, the banner is one line, and the dock hides while typing. If 375×667 is too tight, the dock's mini line is dropped first.
-- **Desktop Home at 900 px in the demo.** The guide, line, outbox and calavera card match the design at that height. If real copy overflows, the outbox preview drops to 2 rows.
+- **Desktop Home at 900 px in the demo.** The guide, line, outbox and calavera card match the design at that height. If real copy overflows, the outbox preview drops to 2 rows. It does so while the Calavera_Card is open.
 - **Lifting the vault key.** It moves from page state to layout state. The key is still memory-only, but it now survives route changes in the tab, which is the intended behaviour. `lock()`, sign out and closing the tab discard it.
 - **Many layout states.** The dock state table above is the reference, and task 10 checks each row it can reach in the demo.

@@ -88,6 +88,15 @@ All work is on the `redesign` branch. Commit each task as "Spec 4 task N: <title
   - Measure and report: Home `scrollHeight` at both sizes; whether the state name and "Check in now" are on the first screen at both sizes (and at 375×667); the scrolls needed per demo step (target 0 on desktop, at most 1 on a phone); that the flicker, relight and fades are absent with reduced motion; that no request goes to a Google host.
   - Write the numbers into the journal line, and list any requirement not met in the report.
   - _Requirements: 1.2, 1.3, 2.1, 3.1, 3.2, 25.1–25.4, 27.2, 29.2, 29.5_
+- [x] 11. Compact reward in the status rail
+  - Measured problem: at 1280×900 "Check in now" opened the full calavera inside the rail, which pushed the status word and the demo clock below the screen ("Start the clock" at y = 1,113) and scrolled the status word off the top of the rail while the clock ran. Overdue already overflowed the rail by 6 px, or 26 px with the clock paused, with no calavera open.
+  - `Status/StatusPanel.tsx`: replace the rail's calavera slot with one row in the helper's place under the button, shown after a check-in while the state is ACTIVE: "Welcome back. Your calavera is ready." and a "Read it" link to `/`. Focus moves to the row after a check-in. The rail never renders the poem. The phone dock's result card stays as it is.
+  - `hooks/useCheckIn.ts`: `reveal()`, `revealTick` and `takeReveal()`, so the Home card takes focus once per "Read it" or "Show it again", also after a route change.
+  - `Home/CalaveraCard.tsx`: opens by itself after a check-in with the full calavera (`CalaveraView` as an h2, Copy) and Close; closed, it is the small card with "Show it again". Desktop Home for a real account shows it under "Already happened" after a check-in. On demo Home the card's column widens to 380 px while open, and `OutboxPreview` drops to 2 rows and the short note, so Home stays at 900 px.
+  - Rail height: render the check-in error wrapper only when there is an error, and drop the clock's sentence under the readout (`status.clockPausedLine`, `demo.clockRunning`), which repeated "Running" and the guide's step 3.
+  - `copy.ts`: `status.rewardReady` and `status.readIt`; `status.checkedIn` now ends "Your calavera is ready."
+  - Check in headless Chrome (throwaway script outside the repo): at 1280×900, from "Try the demo" through the check-in, the Death Drill and the clock to Released, sample the rail every 200 ms. The rail's `scrollHeight` must not exceed its `clientHeight`, `scrollTop` must stay 0, and the status word, "Check in now" and "Start the clock" or "Pause the clock" must sit inside both the rail and the viewport. Home stays at most 900 px and the poem is never in the rail. Repeat with reduced motion, at 390×844, for a real account and with the keyboard only.
+  - _Requirements: 1.2, 3.1, 10.1, 10.9, 11.2–11.5_
 
 ## Notes
 

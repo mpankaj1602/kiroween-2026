@@ -1,9 +1,15 @@
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import { COPY } from '../copy';
 import { useCalavera, type CalaveraState } from '../hooks/useCalavera';
+import { isMilestone } from '../lib/marigolds';
 import { Icon } from './Frame/Icon';
 import { GhostSvg } from './Visual/GhostSvg';
 import { ui } from './ui';
+
+/** The header for every 10th check-in, such as "10th check-in". */
+export function milestoneLabel(count: number | undefined): string | null {
+  return count !== undefined && isMilestone(count) ? COPY.status.milestone(count) : null;
+}
 
 /**
  * The calavera card: an arched panel with the ghost, the lines, the credit and Copy. Plain text only: each line
@@ -13,12 +19,18 @@ export function CalaveraView({
   calavera,
   milestone,
   headingId,
+  headingLevel = 3,
+  headingRef,
   arch = 'wide',
 }: {
   calavera: CalaveraState;
   /** A header such as "10th check-in" for every 10th check-in. */
   milestone?: string | null;
   headingId?: string;
+  /** 2 when the card is a section of its own (desktop Home), 3 under a result heading. */
+  headingLevel?: 2 | 3;
+  /** Focus target, for a view that moves focus to the card. */
+  headingRef?: RefObject<HTMLHeadingElement | null>;
   arch?: 'wide' | 'tall';
 }) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -33,6 +45,7 @@ export function CalaveraView({
       setCopyState('failed');
     }
   };
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const radius = arch === 'wide' ? '179px 179px 14px 14px / 40px 40px 14px 14px' : '126px 126px 16px 16px / 70px 70px 16px 16px';
   return (
     <figure
@@ -44,9 +57,9 @@ export function CalaveraView({
     >
       <div className="flex flex-wrap items-center justify-center gap-[9px]">
         <GhostSvg size={30} />
-        <h3 id={headingId} className="m-0 font-display soft text-[20px] font-[620] text-bone">
+        <Heading id={headingId} ref={headingRef} tabIndex={headingRef ? -1 : undefined} className="m-0 font-display soft text-[20px] font-[620] text-bone">
           {COPY.calavera.heading}
-        </h3>
+        </Heading>
         {milestone && <span className="rounded-full border-[1.5px] border-jade px-2 py-0.5 text-xs font-bold text-jade">{milestone}</span>}
       </div>
       <blockquote className="m-0 mt-[9px] grid gap-[3px]">

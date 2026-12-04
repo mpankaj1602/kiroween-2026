@@ -16,11 +16,13 @@ import { useOwner } from '../owner/OwnerProvider';
  * (outside the demo), then the plan in words. In the demo, the guide leads and the outbox follows.
  */
 export default function HomePage() {
-  const { me, breakpoint } = useOwner();
+  const { me, breakpoint, checkIn } = useOwner();
   const desktop = breakpoint === 'desktop';
   const phone = breakpoint === 'phone';
   // The checklist shows while setup is unfinished, then gives way to the ghost's one suggestion.
   const nextUp = <SetupChecklist fallback={<NextSteps />} />;
+  // On desktop the calavera lives on Home (the rail only says it is ready). The open poem needs a wider column.
+  const poemOpen = checkIn.open && !!checkIn.calavera.lines;
 
   if (me.demoMode) {
     return (
@@ -29,8 +31,8 @@ export default function HomePage() {
         <DemoGuide />
         {!phone && <ToScaleLine />}
         {desktop ? (
-          <div className="grid grid-cols-[minmax(0,1fr)_250px] items-start gap-5">
-            <OutboxPreview />
+          <div className={`grid ${poemOpen ? 'grid-cols-[minmax(0,1fr)_380px]' : 'grid-cols-[minmax(0,1fr)_250px]'} items-start gap-5`}>
+            <OutboxPreview narrow={poemOpen} />
             <CalaveraCard />
           </div>
         ) : (
@@ -46,7 +48,10 @@ export default function HomePage() {
         <h1 className="sr-only">{COPY.frame.headings.home}</h1>
         <ToScaleLine />
         <div className="grid grid-cols-2 items-start gap-8">
-          <AlreadyHappened />
+          <div className="space-y-6">
+            <AlreadyHappened />
+            {checkIn.count > 0 && <CalaveraCard />}
+          </div>
           {nextUp}
         </div>
       </div>

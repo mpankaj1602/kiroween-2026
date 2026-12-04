@@ -2,10 +2,9 @@ import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } fr
 import { Link, useLocation } from 'react-router-dom';
 import { COPY } from '../../copy';
 import { useFreshDemo } from '../../hooks/useFreshDemo';
-import { isMilestone } from '../../lib/marigolds';
 import { collapseBatches, dayLabel, recipientLabel } from '../../lib/outboxRows';
 import { useOwner } from '../../owner/OwnerProvider';
-import { CalaveraView } from '../Calavera';
+import { CalaveraView, milestoneLabel } from '../Calavera';
 import { DisclaimerLine } from '../Frame/DisclaimerLine';
 import { Icon } from '../Frame/Icon';
 import { ui } from '../ui';
@@ -85,52 +84,20 @@ function CheckInError() {
   );
 }
 
-function milestoneLabel(count: number | undefined): string | null {
-  return count !== undefined && isMilestone(count) ? COPY.status.milestone(count) : null;
-}
-
-/** Desktop: the calavera opens in the rail under the button, and stays until closed. Then a link reopens it. */
-function RailCalaveraSlot() {
-  const { me, checkIn } = useOwner();
-  const heading = useRef<HTMLHeadingElement>(null);
-  const calId = useId();
-  const wasOpen = useRef(checkIn.open);
-  const lastCount = useRef(checkIn.count);
-  // Focus the result when it opens: after a check-in, or from "Your calavera" or Home's "Show it again".
-  useEffect(() => {
-    const opened = checkIn.open && (!wasOpen.current || checkIn.count !== lastCount.current);
-    wasOpen.current = checkIn.open;
-    lastCount.current = checkIn.count;
-    if (opened) heading.current?.focus();
-  }, [checkIn.open, checkIn.count]);
-  if (checkIn.open) {
-    return (
-      <section aria-labelledby={`${calId}-done`} className="card-in space-y-2.5">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h3 id={`${calId}-done`} ref={heading} tabIndex={-1} className="m-0 font-display soft text-[20px] font-[620] text-jade">
-              {COPY.status.doneHeading}
-            </h3>
-            <p className="m-0 mt-0.5 text-[14px] text-bone">{COPY.status.doneLine}</p>
-          </div>
-          <button
-            type="button"
-            aria-label={COPY.status.closeCalavera}
-            onClick={() => checkIn.setOpen(false)}
-            className="-mr-2 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent text-bone-muted"
-          >
-            <Icon name="close" size={20} strokeWidth={2} />
-          </button>
-        </div>
-        <CalaveraView calavera={checkIn.calavera} milestone={milestoneLabel(me.checkin?.checkinCount)} headingId={calId} arch="tall" />
-      </section>
-    );
-  }
-  if (!checkIn.calavera.lines) return null;
+/**
+ * Desktop: after a check-in, one compact row in the helper's place under the button. "Read it" moves focus to
+ * the "Your calavera" card on Home, which holds the poem. The rail never shows the poem itself, so it keeps
+ * its height and nothing below the button moves.
+ */
+function RailReward({ rowRef }: { rowRef: RefObject<HTMLParagraphElement | null> }) {
+  const { checkIn } = useOwner();
   return (
-    <button type="button" className={`${ui.textButton} self-start`} onClick={() => checkIn.setOpen(true)}>
-      {COPY.status.reopenCalavera}
-    </button>
+    <p ref={rowRef} tabIndex={-1} className="card-in m-0 mt-[7px] text-center text-[13px] text-bone">
+      <span className="font-bold text-jade">{COPY.status.doneHeading}</span> {COPY.status.rewardReady}{' '}
+      <Link to="/" className="font-bold" onClick={() => checkIn.reveal()}>
+        {COPY.status.readIt}
+      </Link>
+    </p>
   );
 }
 
@@ -155,7 +122,6 @@ function ClockSection() {
           {clock.running ? COPY.status.clockRunning : COPY.status.clockPaused}
         </span>
       </p>
-      <p className="m-0 mt-0.5 text-[13px] text-bone-muted">{clock.running ? COPY.demo.clockRunning : COPY.status.clockPausedLine}</p>
       {released ? (
         <button type="button" className={`${ui.primary} mt-2.5 w-full`} onClick={() => void fresh.start()} disabled={fresh.busy}>
           <Icon name="restart" size={18} />
@@ -215,9 +181,19 @@ function LatestMessage({ phone = false }: { phone?: boolean }) {
 function StatusRail() {
   const model = useStatusModel();
   const { me, checkIn } = useOwner();
+  const rewardRow = useRef<HTMLParagraphElement>(null);
+  const lastCount = useRef(checkIn.count);
+  // After a check-in, focus goes to the reward row, next to the button that was pressed.
+  useEffect(() => {
+    if (checkIn.count === lastCount.current) return;
+    lastCount.current = checkIn.count;
+    rewardRow.current?.focus({ preventScroll: true });
+  }, [checkIn.count]);
   if (!model) return null;
   const m = model;
   const count = me.checkin?.checkinCount ?? 0;
+  // The reward belongs to the check-in. Once the demo clock moves the state on, the helper comes back.
+  const rewarded = checkIn.count > 0 && m.c.state === 'ACTIVE';
   return (
     <div className="rail-surface flex flex-col gap-[11px] rounded-rail border border-hairline px-5 pb-3.5 pt-4">
       <StatusLive label={m.label} />
@@ -262,13 +238,18 @@ function StatusRail() {
       )}
       <div id="checkin">
         <CheckInButton m={m} variant="rail" />
-        {m.c.state !== 'RELEASED' && <p className="m-0 mt-[7px] text-center text-[13px] text-bone-muted">{COPY.status.helper(m.c.intervalDays)}</p>}
+        {rewarded ? (
+          <RailReward rowRef={rewardRow} />
+        ) : (
+          m.c.state !== 'RELEASED' && <p className="m-0 mt-[7px] text-center text-[13px] text-bone-muted">{COPY.status.helper(m.c.intervalDays)}</p>
+        )}
         {m.c.state === 'RELEASED' && me.demoMode && <p className="m-0 mt-[7px] text-[13px] text-bone-muted">{COPY.demo.releasedDemo}</p>}
-        <div className="mt-1.5">
-          <CheckInError />
-        </div>
+        {checkIn.error && (
+          <div className="mt-1.5">
+            <CheckInError />
+          </div>
+        )}
       </div>
-      <RailCalaveraSlot />
       {me.demoMode && <ClockSection />}
       {me.demoMode && (
         <section aria-labelledby="latest-h">

@@ -18,7 +18,7 @@ The work is done on the `redesign` branch and is not deployed. `design-ref/ux-re
 - **Check_In_State**: `me.checkin.state`: ACTIVE, OVERDUE, FINAL_REMINDER, GRACE or RELEASED. Its user-facing names are the existing `COPY.checkin.stateLabels`: "All is well", "Overdue", "Final reminder sent", "Grace period", "Released".
 - **Schedule**: the four boundary times the client derives from `/api/me`: due (the move to Overdue), final reminder (2 days later), grace (2 days after that) and release (one interval after grace starts). Times already recorded by the server replace the derived ones.
 - **Next_Event**: the first Schedule boundary still in the future, with its date and time and who it affects.
-- **Calavera**: the existing mock-epitaph shown after a check-in. **Calavera_Slot**: the place in the Status_Panel where it opens.
+- **Calavera**: the existing mock-epitaph shown after a check-in. **Calavera_Slot**: the place in the Status_Panel that answers a check-in: on Desktop one compact row in the Status_Rail, on Phone and Tablet the Status_Dock's result card. **Calavera_Card**: the "Your calavera" card on desktop Home, which holds the full Calavera.
 - **Marigold_Marks**: one small marigold drawn per past check-in, from `checkin_count`.
 - **To_Scale_Line**: the horizontal "What happens next" timeline on desktop Home, drawn one notch per day.
 - **Keeper_Candles**: unlit candles drawn at the end of the To_Scale_Line, one per keeper. They match the Memorial_Candles on the release portal.
@@ -165,6 +165,7 @@ The work is done on the `redesign` branch and is not deployed. `design-ref/ux-re
 6. ON a Phone, Home already shows the full status. WHILE in the ACTIVE state outside demo mode, THE Status_Dock on Home SHALL hold only "Check in now". On other views it SHALL hold the state name, the time left and "Check in now". In other states or in demo mode it SHALL also hold the next event and, in demo mode, a mini to-scale line, the Demo_Clock row and the latest message.
 7. WHEN the state area of the Status_Dock is pressed, THE App SHALL go to Home.
 8. WHILE demo mode is on, the Demo_Clock is paused and the state is ACTIVE, THE Status_Panel SHALL show a full candle and "The demo clock is paused", as today (`data-testid="clock-paused"`).
+9. WHEN shown at 1280×900, THE Status_Rail SHALL never need to scroll in any demo state. The state name, "Check in now" and "Start the clock" (or "Pause the clock") SHALL be inside the viewport after a check-in and while the Demo_Clock runs.
 
 ### Requirement 11: Check in now and the calavera
 
@@ -173,10 +174,10 @@ The work is done on the `redesign` branch and is not deployed. `design-ref/ux-re
 #### Acceptance Criteria
 
 1. WHEN "Check in now" is pressed, THE button SHALL read "Checking in…" until the existing `POST /api/checkin` returns.
-2. WHEN the check-in succeeds, at the same time: the state SHALL become "All is well" with the new due date, the candle SHALL refill, a marigold SHALL be added, and the Calavera SHALL open in the Calavera_Slot.
-3. ON Desktop, THE Calavera SHALL open in the Status_Rail under the button. ON Phone and Tablet, the Status_Dock SHALL expand upwards into a non-modal result card headed "Welcome back.", holding the Calavera, "Copy" and "Close".
-4. THE Calavera SHALL never close by itself. WHEN it is closed, THE slot SHALL keep a one-line "Your calavera" link that reopens it for the rest of the tab session.
-5. WHEN the check-in succeeds, focus SHALL move to the result heading, and a polite message SHALL say "Checked in. Your next check-in is due <date>. Your calavera is below." Escape SHALL close the phone result card.
+2. WHEN the check-in succeeds, at the same time: the state SHALL become "All is well" with the new due date, the candle SHALL refill, a marigold SHALL be added, and the Calavera_Slot SHALL answer.
+3. ON Desktop, THE Status_Rail SHALL show the reward as one compact row in place of the helper under the button, "Welcome back. Your calavera is ready." with a "Read it" link, WHILE the state is ACTIVE. "Read it" SHALL move focus to the Calavera_Card on Home (going to Home from other views). THE Calavera_Card SHALL open by itself after a check-in and show the full Calavera with "Copy". THE Status_Rail SHALL never show the full Calavera. ON Phone and Tablet, the Status_Dock SHALL expand upwards into a non-modal result card headed "Welcome back.", holding the Calavera, "Copy" and "Close".
+4. THE Calavera SHALL never close by itself. WHEN it is closed, a one-line link SHALL reopen it for the rest of the tab session: "Your calavera" in the Status_Dock, "Show it again" on the Calavera_Card.
+5. WHEN the check-in succeeds, focus SHALL move to the result (the rail's reward row on Desktop, the result heading on Phone and Tablet), and a polite message SHALL say "Checked in. Your next check-in is due <date>. Your calavera is ready." Escape SHALL close the phone result card.
 6. IF the check-in fails, THEN THE status SHALL stay unchanged, focus SHALL stay on the button and an inline error SHALL say what happened and what to do next.
 7. THE Calavera SHALL keep its current behaviour: a template at once, an AI upgrade only from items marked "AI may use this", the credit line and `data-testid="calavera"`.
 
