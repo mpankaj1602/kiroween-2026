@@ -28,3 +28,7 @@ research/data/
 
 # Private planning file: kept on disk, not published
 docs/hackathon-tracker.md
+# Demo video (spec 6): generated media, the user's Kiro screen recordings and the tooling's own packages
+video/out/
+video/assets/*.mov
+video/node_modules/

@@ -1,0 +1,46 @@
+{
+  "rate": 172,
+  "voices": ["Ava (Premium)", "Zoe (Premium)", "Samantha"],
+  "lines": [
+    {
+      "scene": 1,
+      "star": "Situation",
+      "text": "If Alex died tomorrow, Alex's parents in Lisbon would not know which bank to call, or who has the spare key. Most families find out what is missing when it is too late to ask."
+    },
+    {
+      "scene": 2,
+      "star": "Task",
+      "text": "Last Will.exe is a dead man's switch for your digital life. You check in. If the check-ins stop, your encrypted letters and instructions go to the people you trust."
+    },
+    {
+      "scene": 3,
+      "star": "Action",
+      "text": "Checking in is one press, and it earns a calavera: a playful mock epitaph, written by AI, in the Day of the Dead tradition."
+    },
+    {
+      "scene": 4,
+      "star": "Action",
+      "text": "The Death Drill rehearses your death today. AI reads only the entries you allowed, plays out what your family would face, and lists the gaps, like a bank with no instructions. Each gap has a button to fix it."
+    },
+    {
+      "scene": 5,
+      "star": "Action",
+      "text": "Now stop checking in. In the demo, a day passes every second. Day seven, a reminder. Day nine, a final one. Day eleven, a grace period. Property tests check that nothing is ever released early. On day eighteen, each keeper gets a link."
+    },
+    {
+      "scene": 6,
+      "star": "Action",
+      "text": "At setup, your vault key was split into shares, sent from your own email, so the server never sees them. Any two keepers together light the candles and open the vault, in their own browser, on a calm page with no jokes."
+    },
+    {
+      "scene": 7,
+      "star": "Action",
+      "text": "Every part was built with Kiro, spec first: requirements, design and tasks for each feature, steering for tone and data rules, a hook that journals every task, another that runs property tests on save, and docs over MCP. Kiro even scripted this video."
+    },
+    {
+      "scene": 8,
+      "star": "Result",
+      "text": "The result is live today: a complete app, nearly two hundred tests, and a family that knows which bank to call. Try the demo, no sign-up needed."
+    }
+  ]
+}
