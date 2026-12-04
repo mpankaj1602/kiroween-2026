@@ -1,0 +1,67 @@
+# Demo video tooling
+
+Scripts that make the Last Will.exe demo video from the live site: a scripted browser recording of the demo tour, a voice-over, two cards and captions. They live here with their own `package.json`, so the app's dependencies stay untouched. The spec is in `.kiro/specs/demo-video/`.
+
+## What you need
+
+- macOS, for the `say` voice. The scripts use "Ava (Premium)" if it is installed, else "Zoe (Premium)", else Samantha. Premium voices are in System Settings, Accessibility, Spoken Content.
+- Google Chrome, installed in the usual place.
+- Homebrew `ffmpeg` (with libx264 and aac).
+- Node 22.18 or later. The scripts import `src/client/copy.ts` directly, so they need Node's built-in type stripping.
+
+## Run it
+
+```bash
+cd video
+npm install
+node record.mjs   # about 3 minutes: makes the voice, then records one take of the live site
+node build.mjs    # about 1 minute: assembles the video, captions and contact sheet, then checks them
+```
+
+`build.mjs` can be run again on its own at any time, for example after you add a Kiro screen recording.
+
+## Outputs
+
+Everything goes to `video/out/`, which git ignores:
+
+| File | What it is |
+|---|---|
+| `last-will-exe-demo.mp4` | 1920x1080, 30 fps, H.264 `yuv420p` at crf 18, AAC 48 kHz, `+faststart` |
+| `last-will-exe-demo.srt` | Captions, at most 2 lines a cue |
+| `contact.jpg` | The middle frame of each scene, two across |
+| `cuts.jpg` | The frames either side of every cut, for review |
+| `report.json` | Scene times, cuts, checks, the facts on the Kiro card and the take's notes |
+| `takes.log` | Every take and retake, with reasons |
+
+## Scene 7: the Kiro clip or the card
+
+If `video/assets/kiro.mov` exists, scene 7 uses it, trimmed or slowed to fit the narration and scaled to fit 1920x1080 on the app's night colour. Otherwise scene 7 is the "Built with Kiro" card, `slides/kiro.html`, which every build rewrites from the repo: the specs and their task counts, the steering files, the hook names, the test count and the journal. `node build.mjs --card` uses the card even when the clip exists, and `node cards.mjs` writes a still of each card to `out/` for a quick look.
+
+## How the recording works
+
+- Chrome runs headless at 1600x900, the size the desktop layout was checked at, and a CDP screencast saves every frame with its timestamp. Chrome sends screencast frames at the CSS viewport size, so the build scales them to 1920x1080.
+- A visible cursor is drawn into each page, and every click is a real mouse move and press at the target's centre, so the tour's spotlight is exercised as a visitor would use it.
+- Waits are cut: the demo seeding, the new tab loading, and any moment when the app shows one of its busy messages from `copy.ts` (such as "Rehearsing…"). The page reports those itself, so no frame in the video shows one.
+- Each scene lasts as long as its action or its narration, whichever is longer, plus 0.4 s.
+- If the Death Drill falls back to the rule-based report, or the AI calavera falls back, the take is dropped and taken again after 60 s, for the AI provider's per-minute limit. Up to 4 takes.
+
+## Settings
+
+| Variable | Default | |
+|---|---|---|
+| `VIDEO_URL` | `https://last-will-exe.lastwill-exe.workers.dev` | The site to record |
+| `VIDEO_TAKES` | `4` | The most takes to try |
+
+## Files
+
+| File | Job |
+|---|---|
+| `narration.json` | The 8 narration lines, word for word |
+| `voice.mjs` | The voice-over and the caption timing (`node voice.mjs` makes the voice alone) |
+| `timeline.mjs` | Cuts, output time, frame choice and caption cues |
+| `record.mjs` | The take |
+| `cards.mjs` | The Kiro card and the card recording |
+| `build.mjs` | Assembly and checks |
+| `slides/` | The cards: `card.css`, `papel.js`, `end.html` and the generated `kiro.html` |
+
+`node --test` runs the checks for `timeline.mjs`.

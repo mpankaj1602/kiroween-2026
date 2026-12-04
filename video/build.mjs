@@ -1,0 +1,250 @@
+// Assembles the demo video (spec 6) from the Take in out/take/, the voice, the Kiro clip or card and the end card:
+// the MP4, the SRT, the contact sheet, the cut review sheet, and the checks. Re-run it alone at any time.
+// Run: node build.mjs            (uses assets/kiro.mov for scene 7 if it exists)
+//      node build.mjs --card     (uses the generated Kiro card even when the clip exists)
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ensureVoice, OUT, probeDuration, VOICE_DIR } from './voice.mjs';
+import { captionCues, loadingCuts, mergeCuts, outTime, selectFrames, toSrt } from './timeline.mjs';
+import { kiroFacts, recordCard, SLIDES, writeKiroCard } from './cards.mjs';
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const TAKE = path.join(OUT, 'take');
+const BUILD = path.join(OUT, 'build');
+const CLIP = path.join(HERE, 'assets', 'kiro.mov');
+const MP4 = path.join(OUT, 'last-will-exe-demo.mp4');
+const SRT = path.join(OUT, 'last-will-exe-demo.srt');
+const CONTACT = path.join(OUT, 'contact.jpg');
+const CUTS = path.join(OUT, 'cuts.jpg');
+const REPORT = path.join(OUT, 'report.json');
+const FADE = 0.35;
+/** Screencast JPEGs are full-range BT.601: convert every segment to limited-range BT.709, as the output is tagged. */
+const TV709 = 'out_range=tv:out_color_matrix=bt709';
+const FPS = 30;
+const W = 1920;
+const H = 1080;
+const useCard = process.argv.includes('--card') || !fs.existsSync(CLIP);
+const s3 = (ms) => (ms / 1000).toFixed(3);
+const clock = (sec) => `${Math.floor(sec / 60)}:${(sec % 60).toFixed(2).padStart(5, '0')}`;
+function ffmpeg(args, opts = {}) {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-y', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
+  if (r.status !== 0) throw new Error(`ffmpeg failed:\n${r.stderr.split('\n').slice(-30).join('\n')}`);
+  return r.stderr;
+}
+/** An ffconcat list with one entry per frame and its duration; the last frame is repeated, as the demuxer needs. */
+function writeConcat(file, dir, entries) {
+  const lines = ['ffconcat version 1.0'];
+  for (const e of entries) lines.push(`file '${path.join(dir, e.file)}'`, `duration ${(e.d / 1000).toFixed(6)}`);
+  lines.push(`file '${path.join(dir, entries.at(-1).file)}'`);
+  fs.writeFileSync(file, `${lines.join('\n')}\n`);
+}
+/** Top-level MP4 boxes in order, to check that +faststart put moov before mdat. */
+function topBoxes(file) {
+  const fd = fs.openSync(file, 'r');
+  const size = fs.fstatSync(fd).size;
+  const head = Buffer.alloc(16);
+  const out = [];
+  for (let off = 0; off < size && out.length < 12; ) {
+    fs.readSync(fd, head, 0, 16, off);
+    let len = head.readUInt32BE(0);
+    const type = head.toString('latin1', 4, 8);
+    if (len === 1) len = Number(head.readBigUInt64BE(8));
+    if (len === 0) len = size - off;
+    out.push(type);
+    off += len;
+  }
+  fs.closeSync(fd);
+  return out;
+}
+async function main() {
+  const voice = ensureVoice();
+  const timings = JSON.parse(fs.readFileSync(path.join(TAKE, 'timings.json'), 'utf8'));
+  const line = Object.fromEntries(voice.lines.map((l) => [l.scene, l]));
+  const warnings = [];
+  if (timings.voice !== voice.voice) warnings.push(`The take was timed for ${timings.voice}, the voice is now ${voice.voice}: record again.`);
+  for (const s of timings.scenes) {
+    if (Math.abs(s.narration - line[s.n].duration) > 50) warnings.push(`Scene ${s.n} was timed for ${s.narration} ms of narration, the line is now ${line[s.n].duration} ms: record again.`);
+  }
+  fs.rmSync(BUILD, { recursive: true, force: true });
+  fs.mkdirSync(BUILD, { recursive: true });
+  // Scenes 1 to 6: the Take, with its cuts closed up.
+  const loading = loadingCuts(timings.loading, timings.spans, timings.end);
+  const cuts = mergeCuts([...timings.cuts, ...loading]);
+  const appEntries = selectFrames({ frames: timings.frames, cuts, dirty: loading, T0: timings.T0, end: timings.end });
+  const appMs = outTime(timings.end, timings.T0, cuts);
+  writeConcat(path.join(BUILD, 'app.ffconcat'), path.join(TAKE, 'frames'), appEntries);
+  const scenes = timings.scenes.map((s) => ({
+    n: s.n,
+    star: line[s.n].star,
+    start: outTime(s.start, timings.T0, cuts),
+    end: outTime(s.end, timings.T0, cuts),
+    source: 'take',
+  }));
+  // Scene 1 opens on the first frame: the sign-in page, recorded before the scene mark a few ms later.
+  scenes[0].start = 0;
+  // Scene 7: the Kiro clip, else the Kiro card. The card is rewritten from the repo on every build either way.
+  const d7 = line[7].duration + 400;
+  const d8 = line[8].duration + 400;
+  const facts = kiroFacts();
+  const kiroHtml = writeKiroCard(facts, line[7]);
+  let kiroInput;
+  let kiroFilter;
+  let clipInfo = null;
+  if (useCard) {
+    const rec = await recordCard(kiroHtml, d7, path.join(BUILD, 'kiro-frames'));
+    const entries = selectFrames({ frames: rec.frames, cuts: [], dirty: [], T0: rec.T0, end: rec.T0 + d7 });
+    writeConcat(path.join(BUILD, 'kiro.ffconcat'), path.join(BUILD, 'kiro-frames'), entries);
+    kiroInput = ['-f', 'concat', '-safe', '0', '-i', path.join(BUILD, 'kiro.ffconcat')];
+    kiroFilter = `scale=${W}:${H}:flags=lanczos:${TV709},setsar=1,fps=${FPS},format=yuv420p`;
+  } else {
+    const clipSec = probeDuration(CLIP);
+    const factor = d7 / 1000 / clipSec;
+    clipInfo = { file: CLIP, seconds: clipSec, fit: factor > 1 ? `slowed ${factor.toFixed(3)}x` : `trimmed to ${s3(d7)} s` };
+    kiroInput = ['-i', CLIP];
+    kiroFilter = `${factor > 1 ? `setpts=(PTS-STARTPTS)*${factor.toFixed(6)},` : ''}scale=${W}:${H}:force_original_aspect_ratio=decrease:flags=lanczos:${TV709},pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:color=0x1B1420,setsar=1,fps=${FPS},format=yuv420p`;
+  }
+  scenes.push({ n: 7, star: line[7].star, start: appMs, end: appMs + d7, source: useCard ? 'kiro card' : 'kiro.mov' });
+  // Scene 8: the end card.
+  const endRec = await recordCard(path.join(SLIDES, 'end.html'), d8, path.join(BUILD, 'end-frames'));
+  const endEntries = selectFrames({ frames: endRec.frames, cuts: [], dirty: [], T0: endRec.T0, end: endRec.T0 + d8 });
+  writeConcat(path.join(BUILD, 'end.ffconcat'), path.join(BUILD, 'end-frames'), endEntries);
+  scenes.push({ n: 8, star: line[8].star, start: appMs + d7, end: appMs + d7 + d8, source: 'end card' });
+  const totalMs = appMs + d7 + d8;
+  const total = totalMs / 1000;
+  // Video: each segment at 1920x1080 and 30 fps, padded by the fade with its last frame, then two crossfades that
+  // start exactly where scenes 7 and 8 start.
+  const A = appMs / 1000;
+  const K = d7 / 1000;
+  const E = d8 / 1000;
+  const seg = (inp, pre, len, label) =>
+    `[${inp}:v]${pre},tpad=stop_mode=clone:stop_duration=2,trim=duration=${len.toFixed(4)},setpts=PTS-STARTPTS,settb=AVTB[${label}]`;
+  const videoGraph = [
+    seg(0, `scale=${W}:${H}:flags=lanczos:${TV709},setsar=1,fps=${FPS},format=yuv420p`, A + FADE, 'app'),
+    seg(1, kiroFilter, K + FADE, 'kiro'),
+    seg(2, `scale=${W}:${H}:flags=lanczos:${TV709},setsar=1,fps=${FPS},format=yuv420p`, E, 'end'),
+    `[app][kiro]xfade=transition=fade:duration=${FADE}:offset=${A.toFixed(4)}[ak]`,
+    `[ak][end]xfade=transition=fade:duration=${FADE}:offset=${(A + K).toFixed(4)},format=yuv420p[v]`,
+  ];
+  // Audio: each line at its scene's start, mixed without normalising, padded to the video, then loudnorm I=-16.
+  const wavs = scenes.map((s) => path.join(VOICE_DIR, line[s.n].file));
+  const placed = scenes.map((s, i) => `[${3 + i}:a]aresample=48000,adelay=delays=${Math.round(s.start)}:all=1[l${s.n}]`);
+  const mix = `${scenes.map((s) => `[l${s.n}]`).join('')}amix=inputs=${scenes.length}:normalize=0:duration=longest:dropout_transition=0,apad=whole_dur=${total.toFixed(4)},atrim=duration=${total.toFixed(4)}`;
+  const audioInputs = wavs.flatMap((w) => ['-i', w]);
+  const allInputs = ['-f', 'concat', '-safe', '0', '-i', path.join(BUILD, 'app.ffconcat'), ...kiroInput, '-f', 'concat', '-safe', '0', '-i', path.join(BUILD, 'end.ffconcat'), ...audioInputs];
+  // Pass 1: measure the mixed narration.
+  const pass1 = ffmpeg([...allInputs, '-filter_complex', [...placed, `${mix},loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json[a]`].join(';'), '-map', '[a]', '-f', 'null', '-']);
+  const m = JSON.parse(pass1.slice(pass1.lastIndexOf('{'), pass1.lastIndexOf('}') + 1));
+  const loud = `loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true:print_format=summary`;
+  const audioGraph = [...placed, `${mix},${loud},aresample=48000,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[a]`];
+  console.log(`Encoding ${clock(total)} (${appEntries.length} take frames, scene 7 from ${scenes[6].source})...`);
+  ffmpeg([
+    ...allInputs,
+    '-filter_complex',
+    [...videoGraph, ...audioGraph].join(';'),
+    '-map',
+    '[v]',
+    '-map',
+    '[a]',
+    '-c:v',
+    'libx264',
+    '-preset',
+    'slow',
+    '-crf',
+    '18',
+    '-pix_fmt',
+    'yuv420p',
+    '-profile:v',
+    'high',
+    '-color_range',
+    'tv',
+    '-colorspace',
+    'bt709',
+    '-color_primaries',
+    'bt709',
+    '-color_trc',
+    'bt709',
+    '-fps_mode',
+    'cfr',
+    '-r',
+    String(FPS),
+    '-c:a',
+    'aac',
+    '-b:a',
+    '192k',
+    '-ar',
+    '48000',
+    '-movflags',
+    '+faststart',
+    '-t',
+    total.toFixed(4),
+    MP4,
+  ]);
+  // Captions from the same placement as the audio.
+  const cues = captionCues(scenes.map((s) => ({ start: s.start, duration: line[s.n].duration, chunks: line[s.n].chunks.map((c) => ({ text: c.text, weight: c.duration })) })));
+  fs.writeFileSync(SRT, toSrt(cues));
+  // Contact sheet: the frame in the middle of each scene, 960x540, two across.
+  const mids = scenes.map((s) => Math.round(((s.start + s.end) / 2 / 1000) * FPS));
+  ffmpeg(['-i', MP4, '-vf', `select='${mids.map((n) => `eq(n\\,${n})`).join('+')}',scale=960:540:flags=lanczos,tile=2x4`, '-fps_mode', 'passthrough', '-frames:v', '1', '-q:v', '2', CONTACT]);
+  // Cut review: the last frame before and the first frame after each place where the take closes up.
+  const joins = cuts.filter((c) => c.b > timings.T0 && c.a < timings.end).map((c) => outTime(c.a, timings.T0, cuts) / 1000);
+  const around = [...new Set(joins.flatMap((t) => [Math.max(0, Math.round(t * FPS) - 1), Math.round(t * FPS) + 1]))].sort((a, b) => a - b);
+  const rows = Math.ceil(around.length / 4);
+  ffmpeg(['-i', MP4, '-vf', `select='${around.map((n) => `eq(n\\,${n})`).join('+')}',scale=480:270:flags=lanczos,tile=4x${rows}`, '-fps_mode', 'passthrough', '-frames:v', '1', '-q:v', '3', CUTS]);
+  // Checks.
+  const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', MP4], { encoding: 'utf8' }));
+  const v = probe.streams.find((x) => x.codec_type === 'video');
+  const a = probe.streams.find((x) => x.codec_type === 'audio');
+  const duration = Number(probe.format.duration);
+  const after = ffmpeg(['-i', MP4, '-af', 'loudnorm=print_format=json', '-vn', '-f', 'null', '-']);
+  const final = JSON.parse(after.slice(after.lastIndexOf('{'), after.lastIndexOf('}') + 1));
+  const boxes = topBoxes(MP4);
+  const checks = {
+    duration: { value: duration, ok: duration <= 150, target: duration >= 110 && duration <= 130 },
+    size: { value: `${v.width}x${v.height}`, ok: v.width === W && v.height === H },
+    fps: { value: v.r_frame_rate, ok: v.r_frame_rate === '30/1' && v.avg_frame_rate === '30/1' },
+    video: { value: `${v.codec_name} ${v.profile} ${v.pix_fmt} ${v.color_range}`, ok: v.codec_name === 'h264' && v.pix_fmt === 'yuv420p' && v.color_range === 'tv' },
+    audio: { value: `${a.codec_name} ${a.sample_rate} Hz ${a.channels} ch`, ok: a.codec_name === 'aac' && a.sample_rate === '48000' },
+    streams: {
+      value: `video ${Number(v.duration).toFixed(2)} s (${v.nb_frames} frames), audio ${Number(a.duration).toFixed(2)} s, expected ${total.toFixed(2)} s`,
+      ok: Math.abs(Number(v.duration) - total) < 0.1 && Math.abs(Number(a.duration) - total) < 0.1,
+    },
+    faststart: { value: boxes.join(' '), ok: boxes.indexOf('moov') >= 0 && boxes.indexOf('moov') < boxes.indexOf('mdat') },
+    loudness: { value: `${final.input_i} LUFS`, ok: Math.abs(Number(final.input_i) + 16) <= 1 },
+    productOnScreenBy5s: { value: `the first take frame (the sign-in page) is at ${s3(appEntries[0].t)} s`, ok: appEntries[0].t === 0 && scenes[0].start === 0 },
+  };
+  const narration = scenes.map((s, i) => {
+    const start = s.start;
+    const end = s.start + line[s.n].duration;
+    const nextStart = i + 1 < scenes.length ? scenes[i + 1].start : totalMs;
+    return { scene: s.n, start, end, sceneStart: s.start, sceneEnd: s.end, ok: start >= s.start && start < s.end && end <= nextStart && end <= s.end };
+  });
+  checks.narration = { value: `${narration.filter((x) => x.ok).length} of ${narration.length} lines inside their scenes`, ok: narration.every((x) => x.ok) };
+  checks.captions = { value: `${cues.length} cues, at most ${Math.max(...cues.map((c) => c.lines.length))} lines, longest line ${Math.max(...cues.flatMap((c) => c.lines.map((l) => l.length)))} chars`, ok: cues.every((c) => c.lines.length <= 2) };
+  const report = {
+    voice: voice.voice,
+    take: timings.take,
+    retakes: timings.retakes,
+    frameSize: timings.frameSize,
+    scaledTo: `${W}x${H}`,
+    kiroClip: clipInfo,
+    cuts: cuts.map((c) => ({ at: s3(outTime(c.a, timings.T0, cuts)), length: s3(c.b - c.a), kinds: c.kinds })),
+    scenes: scenes.map((s) => ({ ...s, start: s3(s.start), end: s3(s.end), length: s3(s.end - s.start) })),
+    narration: narration.map((x) => ({ ...x, start: s3(x.start), end: s3(x.end), sceneStart: s3(x.sceneStart), sceneEnd: s3(x.sceneEnd) })),
+    checks,
+    kiroCard: facts,
+    notes: timings.notes,
+    warnings,
+    outputs: { mp4: MP4, srt: SRT, contact: CONTACT, cuts: CUTS, kiroCard: kiroHtml },
+  };
+  fs.writeFileSync(REPORT, JSON.stringify(report, null, 2));
+  console.log(`\nVoice: ${voice.voice}. Take ${timings.take}${timings.retakes.length ? `, after ${timings.retakes.length} retake(s)` : ''}. Duration ${clock(duration)}.`);
+  console.log('\nScene  STAR       Start     End       Source');
+  for (const s of scenes) console.log(`${String(s.n).padEnd(6)} ${s.star.padEnd(10)} ${clock(s.start / 1000).padEnd(9)} ${clock(s.end / 1000).padEnd(9)} ${s.source}`);
+  console.log('\nChecks');
+  for (const [k, c] of Object.entries(checks)) console.log(`  ${c.ok ? 'ok  ' : 'FAIL'} ${k}: ${c.value}${k === 'duration' && !c.target ? ' (outside the 1:50 to 2:10 target)' : ''}`);
+  for (const w of warnings) console.log(`  WARN ${w}`);
+  console.log(`\n${MP4}\n${SRT}\n${CONTACT}\n${CUTS}\n${REPORT}`);
+  if (!Object.values(checks).every((c) => c.ok)) process.exitCode = 1;
+}
+await main();

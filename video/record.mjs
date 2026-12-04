@@ -63,6 +63,16 @@ function initScript({ loading }) {
       '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 1.5 L2 18.6 L6.6 14.4 L9.7 21 L12.7 19.7 L9.8 13.2 L16.1 13.2 Z" fill="#F3E9D7" stroke="#1B1420" stroke-width="1.6" stroke-linejoin="round"/></svg>';
     document.documentElement.appendChild(cursor);
     place();
+    // A still page sends no screencast frames. This 2 px corner flips between 1% and 2% black every 100 ms
+    // (invisible), so a page that goes still right after a cut still yields a clean frame within 100 ms.
+    const beat = document.createElement('div');
+    beat.id = '__video-beat';
+    beat.setAttribute('aria-hidden', 'true');
+    beat.style.cssText = 'position:fixed;right:0;bottom:0;width:2px;height:2px;background:#000;opacity:0.01;pointer-events:none;z-index:2147483647';
+    document.documentElement.appendChild(beat);
+    setInterval(() => {
+      beat.style.opacity = beat.style.opacity === '0.01' ? '0.02' : '0.01';
+    }, 100);
   };
   addEventListener(
     'mousemove',
@@ -96,7 +106,7 @@ function initScript({ loading }) {
       const t = n.nodeValue;
       if (!t || !loading.some((s) => t.includes(s))) continue;
       const el = n.parentElement;
-      if (!el || el.closest('#__video-cursor')) continue;
+      if (!el || el.closest('#__video-cursor, #__video-beat')) continue;
       const b = el.getBoundingClientRect();
       if (b.width < 2 || b.height < 2) continue;
       if (b.bottom <= 0 || b.top >= innerHeight || b.right <= 0 || b.left >= innerWidth) continue;
@@ -132,7 +142,9 @@ function initScript({ loading }) {
   };
   const start = () => {
     install();
-    new MutationObserver(queue).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true });
+    new MutationObserver((records) => {
+      if (records.some((r) => r.target.id !== '__video-beat')) queue();
+    }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true });
     setInterval(check, 100);
     check();
   };
@@ -155,6 +167,7 @@ class Take {
     this.pages = new Map();
     this.active = null;
     this.frameSize = null;
+    this.badFrames = [];
     this.T0 = null;
     this.notes = {};
   }
@@ -189,6 +202,16 @@ class Take {
       await this.active.cdp.detach().catch(() => {});
     }
     const cdp = await page.context().newCDPSession(page);
+    // Without this, a tab brought back to the front is captured at its window's content size (1600x813: the
+    // window is 1600x900 including 87 px of headless browser chrome), with the page shrunk into it.
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: VIEWPORT.width,
+      height: VIEWPORT.height,
+      deviceScaleFactor: 1.2,
+      mobile: false,
+      screenWidth: VIEWPORT.width,
+      screenHeight: VIEWPORT.height,
+    });
     const rec = { page, cdp, stopped: false, idx: this.pageIndex(page) };
     const from = Date.now();
     this.spans.push({ page: rec.idx, from, to: null });
@@ -200,6 +223,9 @@ class Take {
       const file = `${String(this.frames.length + 1).padStart(6, '0')}.jpg`;
       this.frames.push({ file, ts, page: rec.idx });
       this.frameSize ??= { w: f.metadata.deviceWidth, h: f.metadata.deviceHeight };
+      if (f.metadata.deviceWidth !== VIEWPORT.width || f.metadata.deviceHeight !== VIEWPORT.height) {
+        this.badFrames.push(`${file} ${f.metadata.deviceWidth}x${f.metadata.deviceHeight}`);
+      }
       this.writes.push(fs.promises.writeFile(path.join(this.framesDir, file), Buffer.from(f.data, 'base64')));
     });
     await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1 });
@@ -453,6 +479,8 @@ async function runTake(n, voice, dir) {
     take.pageIndex(keeper);
     keeper.on('pageerror', (e) => log(`take ${n}: keeper page error: ${e.message}`));
     await keeper.bringToFront();
+    // The new tab starts as a blank dark page while the portal loads: cut until its share fields are on screen.
+    const portalLoad = take.cutStart('portal');
     await take.attach(keeper);
     await keeper.waitForLoadState('domcontentloaded');
     await keeper.mouse.move(at.x, at.y);
@@ -460,6 +488,8 @@ async function runTake(n, voice, dir) {
     await field(0).waitFor({ timeout: 30_000 });
     await keeper.evaluate(() => document.fonts.ready);
     await take.waitNoLoading(keeper);
+    await sleep(250);
+    take.cutEnd(portalLoad);
     await take.hold(600);
     // One clipboard: each share that "Copy share" copied goes back on it just before its paste.
     take.notes.pasted = true;
@@ -497,6 +527,7 @@ async function runTake(n, voice, dir) {
     await take.sceneEnd(s, narr[6]);
     take.end = s.end;
     await take.stop();
+    if (take.badFrames.length) throw new Error(`${take.badFrames.length} frames were not ${VIEWPORT.width}x${VIEWPORT.height}: ${take.badFrames.slice(0, 3).join(', ')}`);
     return take;
   } catch (e) {
     if (page) await page.screenshot({ path: path.join(OUT, `take-${n}-failed.png`) }).catch(() => {});

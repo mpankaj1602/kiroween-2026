@@ -15,7 +15,7 @@ Tooling only, under `video/`. The app does not change and nothing is deployed. C
 - [x] 3. Cards
   - `video/slides/card.css`, `papel.js`, `end.html`; `video/cards.mjs` (the Kiro card generator writing `slides/kiro.html`, the Card screencast, review stills).
   - _Requirements: 10.1–10.5_
-- [ ] 4. Assembly, captions and contact sheet
+- [x] 4. Assembly, captions and contact sheet
   - `video/build.mjs`: Card recording, concat lists, the ffmpeg graph (scale, fps, crossfades, audio placement, two-pass loudnorm), the SRT, `contact.jpg`, `cuts.jpg`, the ffprobe and narration checks and `out/report.json`.
   - `video/README.md`.
   - _Requirements: 1.1–1.3, 2.1, 2.2, 4.3, 4.4, 10.4, 11.2, 12.1, 13.1, 13.2_

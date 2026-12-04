@@ -174,6 +174,8 @@ export async function recordCard(htmlFile, durationMs, dir) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     const cdp = await page.context().newCDPSession(page);
+    // As in record.mjs: without this the capture can be the window's content size, not the viewport.
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false, screenWidth: 1920, screenHeight: 1080 });
     const frames = [];
     const writes = [];
     let size = null;
@@ -182,6 +184,7 @@ export async function recordCard(htmlFile, durationMs, dir) {
       cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
       const file = `${String(frames.length + 1).padStart(6, '0')}.jpg`;
       frames.push({ file, ts: Math.max(f.metadata.timestamp * 1000, T0) });
+      if (f.metadata.deviceWidth !== 1920 || f.metadata.deviceHeight !== 1080) size = { w: f.metadata.deviceWidth, h: f.metadata.deviceHeight, bad: true };
       size ??= { w: f.metadata.deviceWidth, h: f.metadata.deviceHeight };
       writes.push(fs.promises.writeFile(path.join(dir, file), Buffer.from(f.data, 'base64')));
     });
@@ -194,6 +197,7 @@ export async function recordCard(htmlFile, durationMs, dir) {
     await Promise.all(writes);
     // A still card may send a single frame; make sure the last state is on disk.
     if (!frames.length) throw new Error(`no screencast frames for ${htmlFile}`);
+    if (size.bad) throw new Error(`${htmlFile} was captured at ${size.w}x${size.h}, not 1920x1080`);
     return { frames, T0, end, size };
   } finally {
     await browser.close();
