@@ -6,6 +6,9 @@
  * Contrast ratios for every pair are recorded in .kiro/specs/owner-redesign/design.md.
  */
 @theme {
+  /* No default palette: a default colour class (slate, violet…) produces no CSS. test/designTokens.test.ts checks too. */
+  --color-*: initial;
+
   /* Candlelit night (owner) */
   --color-night: #1b1420;
   --color-night-deep: #150f19;
@@ -82,6 +85,11 @@
   }
   .calm :focus-visible {
     outline-color: var(--color-ink);
+  }
+  /* The release portal: linen behind everything, even when the page is pulled past its end. */
+  html:has(.calm),
+  html:has(.calm) body {
+    background-color: var(--color-linen);
   }
   .calm a {
     color: var(--color-moss);

@@ -47,7 +47,7 @@ export default function SignIn() {
           <span aria-hidden="true">{GHOST} </span>
           {COPY.signIn.heading}
         </h1>
-        <p className="text-slate-400">{COPY.app.tagline}</p>
+        <p className="text-bone-muted">{COPY.app.tagline}</p>
         <form onSubmit={submit} className="space-y-3">
           <label className="block text-sm">
             {COPY.signIn.emailLabel}
@@ -61,16 +61,16 @@ export default function SignIn() {
             />
           </label>
           {error && <ErrorText>{error}</ErrorText>}
-          {sent && <p className="text-emerald-300">{COPY.signIn.sent}</p>}
+          {sent && <p className="text-jade">{COPY.signIn.sent}</p>}
           <button className={buttonClass} disabled={busy}>
             {COPY.signIn.submit}
           </button>
         </form>
-        <div className="space-y-1 border-t border-slate-800 pt-4">
+        <div className="space-y-1 border-t border-hairline pt-4">
           <button className={ghostButtonClass} onClick={() => void tryDemo()} disabled={seeding}>
             {seeding ? COPY.demo.seeding : COPY.signIn.tryDemo}
           </button>
-          <p className="text-xs text-slate-500">{COPY.signIn.tryDemoHint}</p>
+          <p className="text-xs text-bone-muted">{COPY.signIn.tryDemoHint}</p>
         </div>
       </Card>
     </OwnerShell>

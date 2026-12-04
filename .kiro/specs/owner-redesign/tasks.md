@@ -68,7 +68,7 @@ All work is on the `redesign` branch. Commit each task as "Spec 4 task N: <title
   - Rework `pages/CheckinVerify.tsx`: no API call on load; "Yes, I'm still here" sends the POST; working, success (template calavera, due date, "Back to your vault") and error states; the disclaimer line; the papel picado strip.
   - _Requirements: 21.1–21.9, 22.1–22.4, 29.1_
 
-- [ ] 8. Restyle the release portal in the calm register
+- [x] 8. Restyle the release portal in the calm register
   - `ReleasePage.tsx` and `ShareCollector.tsx` from `B-Phone-Release.dc.html`: header mark, copy, labelled share fields, "Share entered", help `<details>`, the sticky footer, the enabled "Open the vault" with the missing-share message and focus, the reading view grouped by type, the demo fill kept, the calm allowlist kept.
   - `MemorialCandles.tsx` redrawn on `candleShapes.ts` in the light colours (lit flame and halo, dashed unlit outline, the 600 ms fade kept), with all `memorial-*` test ids kept.
   - `copy.ts`: "Take your time." in `release.intro`, plus the new calm strings.

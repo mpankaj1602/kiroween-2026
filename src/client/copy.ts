@@ -470,7 +470,21 @@ export const COPY = {
   release: {
     heading: 'A message left for you',
     intro: (name: string) =>
-      `You have been trusted with part of ${name}\u2019s vault. Enter your share when you are ready.`,
+      `You have been trusted with part of ${name}\u2019s vault. Enter your share when you are ready. Take your time.`,
+    shareFieldLabel: (n: number) => `Share ${n}`,
+    shareYours: 'yours',
+    shareOther: 'from another trusted person',
+    shareEntered: 'Share entered',
+    moreShares: (n: number) => (n === 1 ? 'Enter 1 more share to open the vault.' : `Enter ${n} more shares to open the vault.`),
+    opening: 'Opening\u2026',
+    cantFind: 'Can\u2019t find a share?',
+    cantFindText: (name: string) =>
+      `Each trusted person received their share by email from ${name}, before any of this happened. Ask the others to search their inbox for \u201cA piece of ${name}\u2019s key\u201d. Nothing is lost by waiting: the vault stays closed until enough shares are entered here.`,
+    whatIsThis: 'What is this?',
+    whatIsThisText: (name: string, k: number) =>
+      `${name} used Last Will.exe to leave messages and instructions for the people they trust. They are locked with a key split into pieces, one for each trusted person. Any ${k} pieces together open them, here in your browser. One piece alone opens nothing.`,
+    groups: { letter: 'Letters', account: 'Account instructions', wish: 'Wishes', contact: 'Contact notes' },
+    afterReading: 'This link keeps working for an hour after the vault is first opened. Save or print anything you want to keep.',
     loading: 'One moment. Checking your link.',
     unnamedOwner: 'someone who trusted you',
     enterShares: (n: number) =>
