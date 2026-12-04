@@ -80,7 +80,7 @@ All work is on the `redesign` branch. Commit each task as "Spec 4 task N: <title
   - After `createAndSeedDemo()` resolves, from sign-in and from "Start a fresh demo" alike, call `PUT /api/settings/disclaimer-ack`, then load `/`. Real accounts keep the modal.
   - _Requirements: 12.6, 24.1–24.3, 20.3_
 
-- [ ] 10. Verify
+- [x] 10. Verify
   - Run `npx vitest run`, `npx tsc --noEmit` and `npm run build`. Check that `dist` makes no request to Google font hosts.
   - Run `npx wrangler dev` with the local database, and drive local Chrome (headless, through the DevTools protocol, with a throwaway script outside the repo):
     - at 1280×900 and 390×844, each with reduced motion off and on: the demo from "Try the demo" through step 1 (calavera), step 2 (unlock and Death Drill, gap link to the editor and back), step 3 (clock to Released, Outbox, "Open keeper-one's link", "Fill in the demo shares", Open the vault), and a check-in link opened (no check-in) then pressed (check-in);

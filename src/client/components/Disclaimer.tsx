@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import disclaimerMarkdown from '../../../DISCLAIMER.md?raw';
 import { COPY } from '../copy';
 import { ui } from './ui';
@@ -54,10 +54,45 @@ export function DisclaimerText({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
   return <div className="space-y-3 text-[15.5px] leading-relaxed text-bone">{blocks}</div>;
 }
 
+/**
+ * A modal overlay. On open, focus moves to its last button (the action that continues); Tab and Shift+Tab stay
+ * inside it; on close, focus returns to where it was. Without this a keyboard user would have to Tab through the
+ * whole page behind it to reach the dialog.
+ */
 function Overlay({ children, label }: { children: ReactNode; label: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusables = () => [...(box.current?.querySelectorAll<HTMLElement>('button, a[href], input, textarea, select') ?? [])].filter((e) => !e.hasAttribute('disabled'));
+    focusables().at(-1)?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!box.current?.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (previous?.isConnected) previous.focus();
+    };
+  }, []);
   return (
     <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-50 flex items-center justify-center bg-night/90 p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl space-y-5 overflow-y-auto rounded-rail border border-hairline bg-rail p-6">{children}</div>
+      <div ref={box} className="max-h-[90vh] w-full max-w-2xl space-y-5 overflow-y-auto rounded-rail border border-hairline bg-rail p-6">
+        {children}
+      </div>
     </div>
   );
 }

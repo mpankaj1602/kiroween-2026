@@ -35,17 +35,20 @@ export function Candle({
   mode,
   size = 'rail',
   relight = 0,
+  relightOnMount = false,
   rays = false,
 }: {
   fraction: number;
   mode: CandleMode;
   size?: CandleSize;
   relight?: number;
+  /** Relight once as soon as it appears: the phone result card's candle is new on every check-in. */
+  relightOnMount?: boolean;
   rays?: boolean;
 }) {
   const clipId = useId();
   const [relighting, setRelighting] = useState(false);
-  const first = useRef(relight);
+  const first = useRef(relightOnMount ? Number.NaN : relight);
   useEffect(() => {
     if (relight === first.current) return;
     setRelighting(true);

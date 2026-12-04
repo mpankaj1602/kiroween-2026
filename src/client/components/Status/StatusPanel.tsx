@@ -313,7 +313,7 @@ function ResultCard({ onClose }: { onClose: () => void }) {
     <section aria-labelledby={`${calId}-done`} className="card-in max-h-[62dvh] overflow-y-auto">
       <div className="flex items-end gap-3 border-b-2 border-line">
         <div className="-mb-[3px]">
-          {model && <Candle fraction={model.candle.fraction} mode={model.candle.mode} size="card" relight={checkIn.count} rays />}
+          {model && <Candle fraction={model.candle.fraction} mode={model.candle.mode} size="card" relight={checkIn.count} relightOnMount rays />}
         </div>
         <div className="min-w-0 flex-1 pb-2">
           <h2 id={`${calId}-done`} ref={heading} tabIndex={-1} className="m-0 font-display soft text-[23px] font-[620] leading-[1.1] text-jade">
