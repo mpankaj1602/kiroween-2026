@@ -7,6 +7,7 @@ import { useCheckIn, type CheckInApi } from '../hooks/useCheckIn';
 import { useContacts, type ContactsApi } from '../hooks/useContacts';
 import { useDemoClock, type DemoClock } from '../hooks/useDemoClock';
 import { useEntries, type EntriesApi } from '../hooks/useEntries';
+import { useGuideProgress, type GuideProgressApi } from '../hooks/useGuideProgress';
 import { useOutbox, type OutboxApi } from '../hooks/useOutbox';
 import { useVaultKey, type VaultKeyApi } from '../hooks/useVaultKey';
 
@@ -22,6 +23,8 @@ export interface OwnerContextValue {
   readout: Readout | null;
   outbox: OutboxApi;
   checkIn: CheckInApi;
+  /** The demo guide's ticks for this tab session. */
+  guide: GuideProgressApi;
   breakpoint: Breakpoint;
   /** The current time, updated once a second (countdowns, the clock readout, the line's "now"). */
   now: number;
@@ -60,6 +63,7 @@ export function OwnerProvider({ me, refresh, children }: { me: Me; refresh: () =
     refresh,
     announce: (t) => announce('result', t),
   });
+  const guide = useGuideProgress(me.ownerId, me.checkin?.state ?? null, checkIn.count);
   const breakpoint = useBreakpoint();
   const now = useNow(1000);
 
@@ -77,6 +81,7 @@ export function OwnerProvider({ me, refresh, children }: { me: Me; refresh: () =
     readout,
     outbox,
     checkIn,
+    guide,
     breakpoint,
     now,
     announce,

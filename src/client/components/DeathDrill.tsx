@@ -23,7 +23,7 @@ interface DrillView {
  * "Rehearse my death". The rule-based drill needs only metadata. The closing line is built here from
  * all unfinished "Before I die" items, decrypted locally; it never leaves the browser.
  */
-export function DeathDrill({ vaultKey }: { vaultKey: CryptoKey }) {
+export function DeathDrill({ vaultKey, onRehearsed }: { vaultKey: CryptoKey; onRehearsed?: () => void }) {
   const [view, setView] = useState<DrillView | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,6 +41,7 @@ export function DeathDrill({ vaultKey }: { vaultKey: CryptoKey }) {
       // Nothing flagged for AI: the rule drill is the whole answer, and no request is made.
       if (rule.note) {
         setView({ story: rule.story, gaps: rule.gaps, closing, source: 'rule', note: rule.note });
+        onRehearsed?.();
         return;
       }
       // Decrypt only AI-flagged rows, for this one request. The server stores and logs none of it.
@@ -51,6 +52,7 @@ export function DeathDrill({ vaultKey }: { vaultKey: CryptoKey }) {
       } else {
         setView({ story: rule.story, gaps: rule.gaps, closing, source: 'rule', note: COPY.ai.fallback[r.reason] });
       }
+      onRehearsed?.();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : COPY.errors.serverError);
     } finally {

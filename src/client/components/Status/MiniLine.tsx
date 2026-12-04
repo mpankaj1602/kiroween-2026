@@ -8,7 +8,7 @@ const X0 = 6;
 const X1 = 352;
 const Y = 14;
 
-interface Label {
+export interface Label {
   x: number;
   text: string;
   anchor: 'start' | 'middle' | 'end';
@@ -16,11 +16,12 @@ interface Label {
 }
 
 /** Drop labels that would overlap a label already placed (rough widths at 12 px bold). */
-function placeLabels(labels: Label[]): Label[] {
+export function placeLabels(labels: Label[], charWidth = 6.6): Label[] {
   const placed: { from: number; to: number }[] = [];
-  const width = (l: Label) => l.text.length * 6.6;
+  const width = (l: Label) => l.text.length * charWidth;
   const out: Label[] = [];
   for (const l of labels) {
+    if (!l.text) continue;
     const w = width(l);
     const from = l.anchor === 'start' ? l.x : l.anchor === 'end' ? l.x - w : l.x - w / 2;
     const to = from + w;
@@ -54,6 +55,7 @@ export function MiniLine({
   released,
   label,
   bg = '#261C2C',
+  phaseLabels = false,
 }: {
   s: Schedule;
   /** Where now is, in nominal days. */
@@ -62,6 +64,8 @@ export function MiniLine({
   /** How to label a boundary: "7" (demo) or a short date. */
   label: (b: Boundary | 'start' | 'end') => string;
   bg?: string;
+  /** Home's version names the phases above the line: All is well, Reminders, Grace period. */
+  phaseLabels?: boolean;
 }) {
   const g = lineGeometry(s, X0, X1);
   const nowX = g.x(day);
@@ -72,8 +76,23 @@ export function MiniLine({
     { x: 0, text: label('start'), anchor: 'start', colour: '#C7B8A4' },
     ...ticks.map((b) => ({ x: g.x(b.day), text: label(b), anchor: 'middle' as const, colour: '#C7B8A4' })),
   ]);
+  const mid = (a: number, b: number) => (g.x(a) + g.x(b)) / 2;
+  const phases = phaseLabels
+    ? placeLabels([
+        { x: mid(0, s.due.day), text: COPY.checkin.stateLabels.ACTIVE, anchor: 'middle', colour: '#7FD1C7' },
+        { x: mid(s.due.day, s.grace.day), text: COPY.home.phaseReminders, anchor: 'middle', colour: '#C7B8A4' },
+        { x: mid(s.grace.day, s.release.day), text: COPY.checkin.stateLabels.GRACE, anchor: 'middle', colour: '#C7B8A4' },
+      ])
+    : [];
+  const top = phaseLabels ? 18 : 0;
   return (
-    <svg aria-hidden="true" focusable="false" viewBox={`0 0 ${W} 40`} width="100%" className="block overflow-visible">
+    <svg aria-hidden="true" focusable="false" viewBox={`0 0 ${W} ${40 + top}`} width="100%" className="block overflow-visible">
+      {phases.map((l) => (
+        <text key={l.text} x={l.x} y="11" fill={l.colour} textAnchor={l.anchor} fontWeight="700" fontSize="12">
+          {l.text}
+        </text>
+      ))}
+      <g transform={top ? `translate(0 ${top})` : undefined}>
       {g.notches.map((x) => (
         <path key={x} d={`M${x} ${Y + 5} V${Y + 7.5}`} stroke="#4A3A52" strokeWidth="1" />
       ))}
@@ -108,6 +127,7 @@ export function MiniLine({
           {l.text}
         </text>
       ))}
+      </g>
     </svg>
   );
 }

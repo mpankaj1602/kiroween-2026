@@ -1,6 +1,6 @@
 import type { CheckinInfo } from '../api';
 import { COPY } from '../copy';
-import { schedule } from './schedule';
+import { schedule, type Boundary, type Schedule } from './schedule';
 
 /** One email in the demo outbox, as `/api/demo/outbox` returns it. */
 export interface OutboxMessage {
@@ -36,6 +36,55 @@ export function messageKind(subject: string): MessageKind {
   if (matchesTemplate(subject, COPY.release.releaseEmailSubject)) return 'release';
   if (matchesTemplate(subject, COPY.contacts.noticeSubject)) return 'notice';
   return 'other';
+}
+
+/** The notice and the release email go to every keeper at once: one batch per kind. */
+function isKeeperBatch(m: OutboxMessage, ownerEmail: string | null): boolean {
+  const kind = messageKind(m.subject);
+  return (kind === 'notice' || kind === 'release') && !isToOwner(m.recipient, ownerEmail);
+}
+
+/** Show each keeper batch once (its newest copy), keeping newest-first order. The full outbox lists every copy. */
+export function collapseBatches(messages: OutboxMessage[], ownerEmail: string | null): OutboxMessage[] {
+  const seen = new Set<MessageKind>();
+  return messages.filter((m) => {
+    if (!isKeeperBatch(m, ownerEmail)) return true;
+    const kind = messageKind(m.subject);
+    if (seen.has(kind)) return false;
+    seen.add(kind);
+    return true;
+  });
+}
+
+/** "To you", "To keeper-one@…", or "To 3 keepers" for a batch that went to several keepers. */
+export function recipientLabel(m: OutboxMessage, all: OutboxMessage[], ownerEmail: string | null, keepers: number): string {
+  if (isToOwner(m.recipient, ownerEmail)) return COPY.outbox.toYou;
+  if (isKeeperBatch(m, ownerEmail)) {
+    const kind = messageKind(m.subject);
+    const copies = all.filter((x) => isKeeperBatch(x, ownerEmail) && messageKind(x.subject) === kind).length;
+    if (copies > 1) return COPY.home.toKeepers(Math.max(keepers, copies));
+  }
+  return COPY.outbox.toKeeper(m.recipient);
+}
+
+const SUBJECT_TO_YOU: Record<'due' | 'final' | 'grace', string> = {
+  due: COPY.email.overdueSubject,
+  final: COPY.email.finalSubject,
+  grace: COPY.email.graceSubject,
+};
+
+/**
+ * "Next, only if nobody checks in": the emails still to come, in order, with when and to whom.
+ * Taken from the schedule only; nothing is predicted beyond what the state machine does.
+ */
+export function upcomingLines(s: Schedule, when: (b: Boundary) => string, keepers: number, ownerName: string): string[] {
+  return s.boundaries
+    .filter((b) => !b.recorded)
+    .map((b) =>
+      b.kind === 'release'
+        ? COPY.home.nextToKeepers(when(b), keepers, COPY.release.releaseEmailSubject(ownerName))
+        : COPY.home.nextToYou(when(b), SUBJECT_TO_YOU[b.kind]),
+    );
 }
 
 type DayInput = Pick<

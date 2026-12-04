@@ -35,7 +35,7 @@ All work is on the `redesign` branch. Commit each task as "Spec 4 task N: <title
   - Remove `CheckInBanner.tsx` and `Demo/AdvanceClock.tsx`, and their places in the views.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 3.3, 4.1, 4.3, 4.4, 8.2, 10.1–10.8, 11.1–11.7, 12.3–12.6_
 
-- [ ] 4. Home
+- [x] 4. Home
   - Phone status block: h1 state name, next due, the bar with `role="meter"`, "N of M days left", "Every M days · Change", the mini line.
   - Create `lib/lineGeometry.ts` with `test/lineGeometry.test.ts`, and `components/Home/ToScaleLine.tsx` (desktop, geometry and colours from the design, emails above the line, marigolds, "You are here", three dashed Keeper_Candles, labelled breaks, the visually hidden `<ol>`).
   - `WhatHappensNext` (phone text list), `AlreadyHappened` (dated past events, marigolds, count).

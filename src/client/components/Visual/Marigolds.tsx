@@ -1,7 +1,7 @@
 import { marigoldMarks } from '../../lib/marigolds';
 
 /** One marigold (cempasúchil) built from circles, as in design-ref/option-b. `s` is its diameter. */
-function flower(cx: number, cy: number, s: number, key: string) {
+export function flower(cx: number, cy: number, s: number, key: string) {
   const outer = Array.from({ length: 11 }, (_, i) => {
     const a = (i * 2 * Math.PI) / 11;
     return <circle key={`o${i}`} cx={cx + 0.265 * s * Math.cos(a)} cy={cy + 0.265 * s * Math.sin(a)} r={0.19 * s} fill="#F2A31B" />;

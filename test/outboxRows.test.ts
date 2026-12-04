@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { CheckinInfo } from '../src/client/api';
 import { COPY } from '../src/client/copy';
-import { dayLabel, isToOwner, messageKind } from '../src/client/lib/outboxRows';
+import { collapseBatches, dayLabel, isToOwner, messageKind, recipientLabel, upcomingLines } from '../src/client/lib/outboxRows';
+import { schedule } from '../src/client/lib/schedule';
 
 const MS = 1000;
 const T0 = 1_800_000_000_000;
@@ -41,6 +42,37 @@ describe('dayLabel', () => {
     expect(dayLabel({ subject: COPY.email.finalSubject, createdAt: T0 + 10_400 }, demo, MS)).toBe('Day 9');
     expect(dayLabel({ subject: COPY.email.graceSubject, createdAt: T0 + 12_600 }, demo, MS)).toBe('Day 11');
     expect(dayLabel({ subject: COPY.release.releaseEmailSubject('Alex'), createdAt: T0 + 20_000 }, demo, MS)).toBe('Day 18');
+  });
+});
+
+describe('upcomingLines', () => {
+  it('lists only the emails not sent yet, with day and recipient', () => {
+    const s = schedule(demo, MS);
+    const lines = upcomingLines(s, (b) => `Day ${Math.round(b.day)}`, 3, 'Alex');
+    expect(lines).toEqual(['Day 18, to all 3 keepers: \u201cThe vault of Alex has been released\u201d.']);
+    const fresh = schedule({ ...demo, overdueAt: null, finalReminderAt: null, graceStartAt: null }, MS);
+    expect(upcomingLines(fresh, (b) => `Day ${Math.round(b.day)}`, 3, 'Alex')).toEqual([
+      'Day 7, to you: \u201cTime to check in\u201d.',
+      'Day 9, to you: \u201cFinal reminder: please check in\u201d.',
+      'Day 11, to you: \u201cYour vault will be released soon\u201d.',
+      'Day 18, to all 3 keepers: \u201cThe vault of Alex has been released\u201d.',
+    ]);
+  });
+});
+
+describe('collapseBatches and recipientLabel', () => {
+  const notice = (n: number) => ({ id: `n${n}`, recipient: `keeper-${n}@demo.invalid`, subject: COPY.contacts.noticeSubject('Alex'), body: '', createdAt: T0 - 9000 + n });
+  const reminder = { id: 'r', recipient: 'demo-owner@last-will.invalid', subject: COPY.email.overdueSubject, body: '', createdAt: T0 + 8200 };
+  const all = [reminder, notice(3), notice(2), notice(1)];
+
+  it('shows a batch sent to every keeper once, keeping newest-first order', () => {
+    expect(collapseBatches(all, null).map((m) => m.id)).toEqual(['r', 'n3']);
+  });
+
+  it('labels a batch "To 3 keepers", owner mail "To you", and a single keeper mail by address', () => {
+    expect(recipientLabel(notice(3), all, null, 3)).toBe('To 3 keepers');
+    expect(recipientLabel(reminder, all, null, 3)).toBe('To you');
+    expect(recipientLabel(notice(1), [notice(1)], null, 3)).toBe('To keeper-1@demo.invalid');
   });
 });
 

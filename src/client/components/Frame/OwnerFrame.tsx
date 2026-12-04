@@ -49,11 +49,22 @@ export function OwnerFrame({ status, children }: { status?: ReactNode; children:
   useRouteFocus();
   const phone = breakpoint === 'phone';
   const desktop = breakpoint === 'desktop';
+  // The rail may be no taller than the screen below the header, so a long rail (calavera open) scrolls inside
+  // itself instead of making the page taller than one screen.
+  const frame = useRef<HTMLDivElement>(null);
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = header.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => frame.current?.style.setProperty('--header-h', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <div className="owner-frame" data-breakpoint={breakpoint}>
+    <div ref={frame} className="owner-frame" data-breakpoint={breakpoint}>
       <Grain />
       <SkipLinks hasStatus={!!status} />
-      <header className="owner-header relative z-10">
+      <header ref={header} className="owner-header relative z-10">
         <PapelPicado height={phone ? 26 : 36} />
         <DemoBanner compact={phone} />
         {phone ? <PhoneHeader /> : <TopNav />}

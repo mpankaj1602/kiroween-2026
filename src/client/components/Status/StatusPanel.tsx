@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { COPY } from '../../copy';
 import { useFreshDemo } from '../../hooks/useFreshDemo';
 import { isMilestone } from '../../lib/marigolds';
-import { dayLabel, isToOwner } from '../../lib/outboxRows';
+import { collapseBatches, dayLabel, recipientLabel } from '../../lib/outboxRows';
 import { useOwner } from '../../owner/OwnerProvider';
 import { CalaveraView } from '../Calavera';
 import { DisclaimerLine } from '../Frame/DisclaimerLine';
@@ -108,9 +108,15 @@ function RailCalaveraSlot() {
   const { me, checkIn } = useOwner();
   const heading = useRef<HTMLHeadingElement>(null);
   const calId = useId();
+  const wasOpen = useRef(checkIn.open);
+  const lastCount = useRef(checkIn.count);
+  // Focus the result when it opens: after a check-in, or from "Your calavera" or Home's "Show it again".
   useEffect(() => {
-    if (checkIn.count > 0) heading.current?.focus({ preventScroll: false });
-  }, [checkIn.count]);
+    const opened = checkIn.open && (!wasOpen.current || checkIn.count !== lastCount.current);
+    wasOpen.current = checkIn.open;
+    lastCount.current = checkIn.count;
+    if (opened) heading.current?.focus();
+  }, [checkIn.open, checkIn.count]);
   if (checkIn.open) {
     return (
       <section aria-labelledby={`${calId}-done`} className="card-in space-y-2.5">
@@ -198,11 +204,12 @@ function ClockSection() {
 
 /** The newest outbox message, linking to the outbox. */
 function LatestMessage({ phone = false }: { phone?: boolean }) {
-  const { me, outbox } = useOwner();
-  const latest = outbox.messages?.[0];
+  const { me, outbox, contacts } = useOwner();
+  const all = outbox.messages ?? [];
+  const latest = collapseBatches(all, me.email)[0];
   if (!latest || !me.checkin) return null;
   const day = dayLabel(latest, me.checkin, me.msPerDay);
-  const to = isToOwner(latest.recipient, me.email) ? COPY.outbox.toYou : COPY.outbox.toKeeper(latest.recipient);
+  const to = recipientLabel(latest, all, me.email, contacts.contacts?.length ?? 0);
   return (
     <Link to="/outbox" className={`flex items-center gap-2.5 text-bone no-underline hover:text-bone ${phone ? 'min-h-[50px] pt-0.5' : 'min-h-12'}`}>
       <Icon name="mail" size={22} color="#F2A31B" />
