@@ -97,6 +97,13 @@ All work is on the `redesign` branch. Commit each task as "Spec 4 task N: <title
   - `copy.ts`: `status.rewardReady` and `status.readIt`; `status.checkedIn` now ends "Your calavera is ready."
   - Check in headless Chrome (throwaway script outside the repo): at 1280×900, from "Try the demo" through the check-in, the Death Drill and the clock to Released, sample the rail every 200 ms. The rail's `scrollHeight` must not exceed its `clientHeight`, `scrollTop` must stay 0, and the status word, "Check in now" and "Start the clock" or "Pause the clock" must sit inside both the rail and the viewport. Home stays at most 900 px and the poem is never in the rail. Repeat with reduced motion, at 390×844, for a real account and with the keyboard only.
   - _Requirements: 1.2, 3.1, 10.1, 10.9, 11.2–11.5_
+- [x] 12. Back to the demo from the portal
+  - Problem: a visitor who opened a keeper's link from the demo outbox landed on the release portal with no way back except the browser's Back button.
+  - `pages/ReleasePage.tsx`: for a demo vault, a calm bar at the top in the calm register: "Demo: this is what a keeper would see." and a "Back to the demo" link to `/`. No ghost and no jokes. It stays on the reading view.
+  - `Release/ShareCollector.tsx`: an `onDemo` callback, called when the verify response has `demoOwnerId`. Only throwaway demo vaults expose it, so real vaults never show the bar. No server change.
+  - `copy.ts`: `release.demoBar` and `release.backToDemo`.
+  - Check in headless Chrome at 1280×900 and 390×844: after the demo release, a keeper's link from the outbox shows the bar as the page's first element, the bar stays after "Open the vault", and "Back to the demo" lands on the owner's Home.
+  - _Requirements: 23.5, 23.9_
 
 ## Notes
 

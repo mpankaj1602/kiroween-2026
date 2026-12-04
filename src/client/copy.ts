@@ -492,6 +492,8 @@ export const COPY = {
     enterShares: (n: number) =>
       `Enter the share you received by email. ${n > 1 ? `${n} shares are needed in total, so you may need to gather the others from the other trusted people.` : ''}`.trim(),
     fillDemoShares: 'Fill in the demo shares',
+    demoBar: 'Demo: this is what a keeper would see.',
+    backToDemo: 'Back to the demo',
     shareLabel: 'Your share',
     addShare: 'Add another share',
     sharesNeeded: (have: number, need: number) => `${have} of ${need} shares entered.`,

@@ -306,6 +306,8 @@ Built exactly from `B-Phone-Release.dc.html`, column at most 36em wide:
 
 The reading view uses the same column: type eyebrow, title in Fraunces 21, body in 16.5/1.6.
 
+Demo vaults only (the verify response carries `demoOwnerId`, which real vaults never get): a bar above the header in the same 36em column, `paper` with a `linen-line` bottom rule, "Demo: this is what a keeper would see." in 15 px ink and "Back to the demo" as a 44 px moss link to `/`. It stays on the reading view. Ink on paper is 14.11:1 and moss on paper 5.99:1, both already in the table below. No server change.
+
 ## Server changes
 
 ### Migration `migrations/0004_checkin_count.sql`

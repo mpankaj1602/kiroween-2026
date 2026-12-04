@@ -334,10 +334,11 @@ The work is done on the `redesign` branch and is not deployed. `design-ref/ux-re
 2. THE portal SHALL have a calm sticky footer holding the Memorial_Candles, "N of k candles lit." (a polite live region), "Each candle stands for one share received." and a full-width moss "Open the vault" button.
 3. "Open the vault" SHALL stay enabled. WHEN it is pressed with fewer than k shares, focus SHALL move to the first empty field and the page SHALL say "Enter 1 more share." (or the right number).
 4. "Can't find a share?" and "What is this?" SHALL open calm, in-page explanations.
-5. THE portal SHALL show no ghost, no jokes, no papel picado, no timers, no demo banner and no owner-side errors. It SHALL keep the calm error allowlist.
+5. THE portal SHALL show no ghost, no jokes, no papel picado, no timers, no owner Demo_Banner and no owner-side errors. It SHALL keep the calm error allowlist.
 6. THE portal SHALL show the same data as today, keep the 1-hour reuse window, keep "Fill in the demo shares" for demo vaults, and keep `data-testid` `memorial-candles`, `memorial-candle`, `memorial-label` and `released-entry`.
 7. THE reading view SHALL group entries by type in one column at most 36em wide.
 8. THE unlit Memorial_Candle SHALL share its outline with the Keeper_Candles on desktop Home, so the owner's unlit candles become the keeper's candles.
+9. WHILE the vault belongs to a demo account, THE portal SHALL show a calm bar at the top, "Demo: this is what a keeper would see.", with a "Back to the demo" link to `/`. Real vaults SHALL NOT show it.
 
 ### Requirement 24: Demo disclaimer folded into "Try the demo"
 
